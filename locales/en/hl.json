@@ -1,0 +1,6 @@
+{
+  "hl.rps": "Throughput",
+  "hl.avgMs": "Response time (average)",
+  "hl.maxMs": "Response time (maximum)",
+  "hl.errorPct": "Error rate"
+}

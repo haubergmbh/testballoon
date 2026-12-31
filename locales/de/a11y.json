@@ -1,0 +1,13 @@
+{
+  "a11y.question": "Können alle Menschen deine Seite bedienen?",
+  "a11y.lab": "Mit axe geprüft: nur der automatisch prüfbare Teil, keine Konformitätsgarantie.",
+  "a11y.part.severe": "Schwere Hürden",
+  "a11y.part.medium": "Mittlere Hürden",
+  "a11y.part.minor": "Kleine Hürden",
+  "a11y.hint.severe": "Schließen Menschen von Inhalten aus.",
+  "a11y.hint.medium": "Erschweren die Bedienung.",
+  "a11y.hint.minor": "Zur Kenntnis, ohne Einfluss auf die Ampel.",
+  "a11y.h.ok": "Keine schweren Hürden gefunden",
+  "a11y.h.warn": "Bedienbar, aber mit Hürden",
+  "a11y.h.down": "Einige Menschen können deine Seite nicht richtig nutzen"
+}

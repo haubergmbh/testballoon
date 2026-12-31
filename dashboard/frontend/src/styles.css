@@ -1,0 +1,2889 @@
+/* TestBalloon dashboard. Sand/off-white surfaces, black text, brown used sparingly for primary
+   actions. Layout: sticky top main-nav, left section sidebar on desktop, fixed bottom bar on phones. */
+:root {
+  --tb-paper: #f6f2eb;
+  --tb-surface: #fffdf9;
+  --tb-ink: #24221e;
+  --tb-muted: #686158;
+  --tb-line: #ded7cc;
+  --tb-field: #8a8073;
+  --tb-primary: #71513e;
+  --tb-primary-hover: #5d4232;
+  --tb-tint: #ece5db;
+  --tb-passed-bg: #e7eee4;
+  --tb-passed-text: #36543a;
+  --tb-failed-bg: #f7e6df;
+  --tb-failed-text: #843d27;
+  --tb-warn-bg: #fbeccb;
+  --tb-warn-text: #6b4700;
+  --tb-neutral-text: #574f46;
+  --tb-on-primary: #fff;
+  --tb-shadow: 36, 34, 30;
+  /* The scale of the traffic light, severities, charts */
+  --tb-scale-ok: #5f8a62;
+  --tb-scale-warn: #d9a63a;
+  --tb-scale-down: #b5542a;
+  --tb-scale-unknown: #6c7b8c;
+  --tb-sev-critical: #8f2d1b;
+  --tb-sev-low: #a39a8c;
+  --tb-sev-info: #cfc6b8;
+  --tb-chart-axis: #686158;
+  --tb-chart-second: #b9a48f;
+  --tb-chart-outage: rgba(181, 84, 42, 0.35);
+  --tb-chart-gap: rgba(87, 79, 70, 0.14);
+  --tb-zone-1: #2f6fb0;
+  --tb-zone-2: #c07a00;
+  --tb-zone-3: #a3336f;
+  /* Areas */
+  --tb-area-qa: #c4714a;
+  --tb-area-load: #7d8a6b;
+  --tb-area-security: #6b3f2b;
+  --tb-area-accessibility: #8b5c7e;
+  --tb-area-seo: #d7a765;
+  --tb-area-seo-line: #b07a2a;
+  --tb-area-monitoring: #5f7f8c;
+  --tb-topnav-h: 3.75rem;
+  --tb-sidenav-w: 13rem;
+}
+
+/* ---- Dark appearance and high contrast. Only colours: theme.js sets the attributes on <html>. ------ */
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --tb-paper: #1a1815;
+  --tb-surface: #25221e;
+  --tb-ink: #f1ebe1;
+  --tb-muted: #b8aea1;
+  --tb-line: #443e37;
+  --tb-field: #94897b;
+  --tb-primary: #d9b08c;
+  --tb-primary-hover: #e8c7a8;
+  --tb-on-primary: #24180f;
+  --tb-tint: #38322b;
+  --tb-passed-bg: #26382a;
+  --tb-passed-text: #a9d3ac;
+  --tb-failed-bg: #4a2a20;
+  --tb-failed-text: #f3b39d;
+  --tb-warn-bg: #43350f;
+  --tb-warn-text: #f2cf7a;
+  --tb-neutral-text: #d6ccbf;
+  --tb-shadow: 0, 0, 0;
+  --tb-scale-ok: #7fb083;
+  --tb-scale-warn: #dcae4a;
+  --tb-scale-down: #d9734a;
+  --tb-scale-unknown: #93a2b3;
+  --tb-sev-critical: #f08a6c;
+  --tb-sev-info: #6f675c;
+  --tb-chart-axis: #8d8375;
+  --tb-chart-second: #8f7a66;
+  --tb-chart-outage: rgba(217, 115, 74, 0.4);
+  --tb-chart-gap: rgba(241, 235, 225, 0.12);
+  --tb-zone-1: #6ea8e0;
+  --tb-zone-2: #dc9a2e;
+  --tb-zone-3: #dc7fb0;
+  --tb-area-qa: #d6835c;
+  --tb-area-load: #95a383;
+  --tb-area-security: #b87d60;
+  --tb-area-accessibility: #b588a8;
+  --tb-area-seo: #dcb077;
+  --tb-area-seo-line: #d7a765;
+  --tb-area-monitoring: #7fa1af;
+}
+[data-contrast='high'] {
+  --tb-paper: #fff;
+  --tb-surface: #fff;
+  --tb-ink: #000;
+  --tb-muted: #3b362f;
+  --tb-line: #6b6258;
+  --tb-field: var(--tb-muted);
+  --tb-primary: #4d3323;
+  --tb-primary-hover: #2f1d12;
+  --tb-tint: #efe8dd;
+  --tb-passed-text: #1f3d24;
+  --tb-failed-text: #6b2612;
+  --tb-warn-text: #4d3300;
+  --tb-neutral-text: #3b362f;
+  --tb-scale-ok: #3f6b43;
+  --tb-scale-warn: #966400;
+  --tb-scale-down: #9c3d17;
+  --tb-scale-unknown: #4f5d6d;
+  --tb-chart-axis: #3b362f;
+  --tb-chart-second: #7d6751;
+  --tb-zone-1: #1d5590;
+  --tb-zone-2: #8a5600;
+  --tb-zone-3: #8c2259;
+  --tb-area-qa: #9a4a27;
+  --tb-area-load: #56623f;
+  --tb-area-accessibility: #6f4163;
+  --tb-area-seo: #8a5a12;
+  --tb-area-seo-line: #8a5a12;
+  --tb-area-monitoring: #3f5f6c;
+}
+[data-bs-theme='dark'][data-contrast='high'] {
+  --tb-paper: #000;
+  --tb-surface: #0c0b0a;
+  --tb-ink: #fff;
+  --tb-muted: #ddd5ca;
+  --tb-line: #9a9083;
+  --tb-primary: #f0cda9;
+  --tb-primary-hover: #fff;
+  --tb-on-primary: #000;
+  --tb-tint: #2e2923;
+  --tb-passed-bg: #10230f;
+  --tb-passed-text: #bdeabf;
+  --tb-failed-bg: #35150c;
+  --tb-failed-text: #ffc9b7;
+  --tb-warn-bg: #2e2300;
+  --tb-warn-text: #ffdf8f;
+  --tb-neutral-text: #ddd5ca;
+  --tb-scale-ok: #8fc993;
+  --tb-scale-warn: #ecc05c;
+  --tb-scale-down: #f08a61;
+  --tb-scale-unknown: #b3c1d0;
+  --tb-chart-axis: #ddd5ca;
+  --tb-chart-second: #b59c84;
+  --tb-zone-1: #8ec2f5;
+  --tb-zone-2: #f0b04a;
+  --tb-zone-3: #f29cc8;
+  --tb-area-qa: #e08e68;
+  --tb-area-load: #a9b894;
+  --tb-area-security: #c98f72;
+  --tb-area-accessibility: #c795ba;
+  --tb-area-seo: #e6bc80;
+  --tb-area-seo-line: #e6bc80;
+  --tb-area-monitoring: #92b6c4;
+}
+/* Bootstrap follows our colours, light too in high contrast. */
+[data-bs-theme='dark'],
+[data-contrast='high'] {
+  --bs-body-bg: var(--tb-surface);
+  --bs-body-color: var(--tb-ink);
+  --bs-emphasis-color: var(--tb-ink);
+  --bs-secondary-color: var(--tb-muted);
+  --bs-tertiary-bg: var(--tb-tint);
+  --bs-border-color: var(--tb-line);
+  --bs-border-color-translucent: var(--tb-line);
+  --bs-link-color: var(--tb-primary);
+  --bs-link-hover-color: var(--tb-primary-hover);
+}
+[data-bs-theme='dark'] :is(.bg-white, .bg-body) {
+  background-color: var(--tb-surface) !important;
+}
+[data-bs-theme='dark'] :is(.bg-light, .badge.text-bg-light) {
+  background-color: var(--tb-tint) !important;
+  color: var(--tb-ink) !important;
+}
+[data-bs-theme='dark'] .btn-light {
+  --bs-btn-bg: var(--tb-tint);
+  --bs-btn-color: var(--tb-ink);
+  --bs-btn-hover-bg: var(--tb-line);
+  --bs-btn-hover-color: var(--tb-ink);
+}
+:is([data-bs-theme='dark'], [data-contrast='high']) .link-secondary {
+  color: var(--tb-muted) !important;
+}
+/* On the light brown the marks of Bootstrap have to be dark. */
+[data-bs-theme='dark'] .form-check-input[type='checkbox']:checked {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%2324180f' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+}
+[data-bs-theme='dark'] .form-check-input[type='radio']:checked {
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%2324180f'/%3e%3c/svg%3e");
+}
+[data-bs-theme='dark'] .form-switch .form-check-input[type='checkbox']:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2324180f'/%3e%3c/svg%3e");
+}
+[data-bs-theme='dark'] .form-switch .form-check-input:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23b8aea1'/%3e%3c/svg%3e");
+}
+/* High contrast: edges instead of tints alone, links always underlined, a strong focus ring. */
+[data-contrast='high'] a:not(.btn, .sqa-menu-item) {
+  text-decoration: underline;
+}
+[data-contrast='high'] :is(.sqa-light, .sqa-biglight, .sqa-verdict, .badge) {
+  border: 1px solid currentColor;
+}
+[data-contrast='high'] .sqa-table-search {
+  border-color: var(--tb-field);
+}
+[data-contrast='high'] :focus-visible {
+  outline: 3px solid var(--tb-ink) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+.sqa-themeswitch {
+  display: grid;
+  gap: 0.6rem;
+  flex: 1;
+}
+
+body {
+  background: var(--tb-paper);
+  color: var(--tb-ink);
+}
+.sqa-muted {
+  color: var(--tb-muted);
+}
+
+/* Brown primary actions (sparingly). Override Bootstrap's blue for .btn-primary. */
+.btn-primary {
+  --bs-btn-bg: var(--tb-primary);
+  --bs-btn-color: var(--tb-on-primary);
+  --bs-btn-hover-color: var(--tb-on-primary);
+  --bs-btn-active-color: var(--tb-on-primary);
+  --bs-btn-disabled-color: var(--tb-on-primary);
+  --bs-btn-border-color: var(--tb-primary);
+  --bs-btn-hover-bg: var(--tb-primary-hover);
+  --bs-btn-hover-border-color: var(--tb-primary-hover);
+  --bs-btn-active-bg: var(--tb-primary-hover);
+  --bs-btn-active-border-color: var(--tb-primary-hover);
+  --bs-btn-disabled-bg: var(--tb-primary);
+  --bs-btn-disabled-border-color: var(--tb-primary);
+}
+
+/* Chromium paints a button without colours of its own in its own grey, too light in the dark appearance. */
+:where(button) {
+  background-color: var(--tb-tint);
+  color: var(--tb-ink);
+}
+.list-group {
+  --bs-list-group-active-bg: var(--tb-primary);
+  --bs-list-group-active-border-color: var(--tb-primary);
+  --bs-list-group-active-color: var(--tb-on-primary);
+}
+.badge.text-bg-primary {
+  background-color: var(--tb-primary) !important;
+  color: var(--tb-on-primary) !important;
+}
+/* The buttons of the page map are white by default. */
+.react-flow .react-flow__controls-button {
+  border-color: var(--tb-line);
+  background: var(--tb-surface);
+}
+.react-flow .react-flow__controls-button:hover {
+  background: var(--tb-tint);
+}
+/* The filled red, green and grey of Bootstrap stay below 7:1. */
+[data-contrast='high'] :is(.badge.text-bg-secondary, .badge.bg-secondary) {
+  background-color: var(--tb-muted) !important;
+  color: var(--tb-surface) !important;
+}
+[data-contrast='high'] .badge.bg-success {
+  background-color: var(--tb-passed-text) !important;
+  color: var(--tb-surface) !important;
+}
+[data-contrast='high'] .badge.bg-danger {
+  background-color: var(--tb-failed-text) !important;
+  color: var(--tb-surface) !important;
+}
+[data-contrast='high'] :is(.btn-success, .btn-danger) {
+  --tb-fill: var(--tb-passed-text);
+  --bs-btn-bg: var(--tb-fill);
+  --bs-btn-border-color: var(--tb-fill);
+  --bs-btn-color: var(--tb-surface);
+  --bs-btn-hover-bg: var(--tb-ink);
+  --bs-btn-hover-border-color: var(--tb-ink);
+  --bs-btn-hover-color: var(--tb-surface);
+  --bs-btn-active-bg: var(--tb-ink);
+  --bs-btn-active-border-color: var(--tb-ink);
+  --bs-btn-active-color: var(--tb-surface);
+  --bs-btn-disabled-bg: var(--tb-fill);
+  --bs-btn-disabled-border-color: var(--tb-fill);
+  --bs-btn-disabled-color: var(--tb-surface);
+}
+[data-contrast='high'] .btn-danger {
+  --tb-fill: var(--tb-failed-text);
+}
+
+/* Warm status badges: verdict tones from the reference palette (still text + colour, never colour alone). */
+.badge.text-bg-success {
+  background-color: var(--tb-passed-bg) !important;
+  color: var(--tb-passed-text) !important;
+}
+.badge.text-bg-danger {
+  background-color: var(--tb-failed-bg) !important;
+  color: var(--tb-failed-text) !important;
+}
+
+/* Brown outline for the "primary" outline buttons (Export CSV, account manage links) — warm, not blue. */
+.btn-outline-primary {
+  --bs-btn-color: var(--tb-primary);
+  --bs-btn-border-color: var(--tb-primary);
+  --bs-btn-hover-bg: var(--tb-primary);
+  --bs-btn-hover-color: var(--tb-on-primary);
+  --bs-btn-active-color: var(--tb-on-primary);
+  --bs-btn-hover-border-color: var(--tb-primary);
+  --bs-btn-active-bg: var(--tb-primary-hover);
+  --bs-btn-active-border-color: var(--tb-primary-hover);
+  --bs-btn-disabled-color: var(--tb-primary);
+  --bs-btn-disabled-border-color: var(--tb-primary);
+}
+/* Quiet buttons and links in a text: our grey and brown instead of Bootstrap's, which are too pale on the paper. */
+.btn-outline-secondary {
+  --bs-btn-color: var(--tb-muted);
+  --bs-btn-border-color: var(--tb-muted);
+  --bs-btn-hover-bg: var(--tb-tint);
+  --bs-btn-hover-color: var(--tb-ink);
+  --bs-btn-hover-border-color: var(--tb-muted);
+  --bs-btn-active-bg: var(--tb-muted);
+  --bs-btn-active-color: var(--tb-surface);
+  --bs-btn-active-border-color: var(--tb-muted);
+  --bs-btn-disabled-color: var(--tb-muted);
+  --bs-btn-disabled-border-color: var(--tb-muted);
+}
+.btn-link {
+  --bs-btn-color: var(--tb-primary);
+  --bs-btn-hover-color: var(--tb-primary-hover);
+  --bs-btn-active-color: var(--tb-primary-hover);
+}
+/* The edge of a field says where to type, so it needs 3:1. */
+.form-control:not(:focus, .is-invalid, .is-valid),
+.form-select:not(:focus, .is-invalid, .is-valid),
+.form-check-input {
+  border-color: var(--tb-field);
+}
+/* Bootstrap turns the input itself blue. */
+.form-check-input:checked {
+  background-color: var(--tb-primary);
+  border-color: var(--tb-primary);
+}
+.text-primary {
+  color: var(--tb-primary) !important;
+}
+.text-warning {
+  color: var(--tb-warn-text) !important;
+}
+.btn-outline-dark {
+  --bs-btn-color: var(--tb-ink);
+  --bs-btn-border-color: var(--tb-ink);
+  --bs-btn-hover-bg: var(--tb-ink);
+  --bs-btn-hover-color: var(--tb-surface);
+}
+/* Good and bad in a text or on a quiet button, in the tones of the badges. */
+.text-success {
+  color: var(--tb-passed-text) !important;
+}
+.text-danger {
+  color: var(--tb-failed-text) !important;
+}
+.btn-outline-success {
+  --bs-btn-color: var(--tb-passed-text);
+  --bs-btn-border-color: var(--tb-passed-text);
+  --bs-btn-hover-bg: var(--tb-passed-text);
+  --bs-btn-hover-border-color: var(--tb-passed-text);
+  --bs-btn-hover-color: var(--tb-surface);
+  --bs-btn-active-bg: var(--tb-passed-text);
+  --bs-btn-active-border-color: var(--tb-passed-text);
+  --bs-btn-active-color: var(--tb-surface);
+  --bs-btn-disabled-color: var(--tb-passed-text);
+  --bs-btn-disabled-border-color: var(--tb-passed-text);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--tb-failed-text);
+  --bs-btn-border-color: var(--tb-failed-text);
+  --bs-btn-hover-bg: var(--tb-failed-text);
+  --bs-btn-hover-border-color: var(--tb-failed-text);
+  --bs-btn-hover-color: var(--tb-surface);
+  --bs-btn-active-bg: var(--tb-failed-text);
+  --bs-btn-active-border-color: var(--tb-failed-text);
+  --bs-btn-active-color: var(--tb-surface);
+  --bs-btn-disabled-color: var(--tb-failed-text);
+  --bs-btn-disabled-border-color: var(--tb-failed-text);
+}
+code {
+  color: var(--tb-failed-text);
+}
+/* Links inherit the warm brown. */
+a {
+  color: var(--tb-primary);
+}
+a:hover {
+  color: var(--tb-primary-hover);
+}
+
+/* Brand: the logo and beside it the running edition. */
+.sqa-brand {
+  display: inline-flex;
+  gap: 0.75rem;
+}
+.sqa-logo {
+  display: block;
+  height: 3rem;
+}
+/* The edition stands on the line of the name, the version on the line of the slogan. */
+.sqa-edition {
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding-left: 0.75rem;
+  border-left: 1.5px solid var(--tb-line);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--tb-neutral-text);
+}
+.sqa-edition small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1rem;
+  color: var(--tb-muted);
+}
+@media (max-width: 575.98px) {
+  .sqa-logo {
+    height: 2.25rem;
+  }
+  .sqa-edition {
+    margin-top: 0;
+    font-size: 0.85rem;
+  }
+}
+/* The longest name, without a license, wraps there instead of pushing the menu out. */
+@media (max-width: 359.98px) {
+  .sqa-brand {
+    min-width: 0;
+    gap: 0.5rem;
+  }
+  .sqa-edition {
+    padding-left: 0.5rem;
+    line-height: 1rem;
+    white-space: normal;
+  }
+}
+.sqa-langswitch .form-select {
+  min-width: 4.5rem;
+}
+
+/* An opened run scrolls below the sticky head of the page. */
+.sqa-run-detail {
+  scroll-margin-top: 0.5rem;
+}
+
+/* ---- Keyboard -------------------------------------------------------------------------------------- */
+/* What gets the focus is never hidden below the sticky head or the bar at the bottom. */
+html {
+  scroll-padding: calc(var(--tb-topnav-h) + 0.5rem) 0 1rem;
+}
+@media (max-width: 991.98px) {
+  html {
+    scroll-padding-bottom: 5rem;
+  }
+}
+/* One visible ring for everything, also where Bootstrap draws only a pale glow. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:is(.btn, .form-control, .form-select, .form-check-input, .form-range, .nav-link, .btn-close, .list-group-item):focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 2px;
+}
+:is(.btn-outline-light, .btn-light, .bg-transparent):focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 5px var(--tb-ink);
+}
+/* Inside a card that cuts off what stands over its edge. */
+:is(.sqa-card-header, .sqa-finding > summary, .list-group-item):focus-visible {
+  outline-offset: -3px;
+}
+/* Small buttons over a picture stay easy to hit. */
+.sqa-shot-btn {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}
+/* Page, heading and dialog only take the focus so that reading goes on there. */
+:is(#content, #page-title, [role='dialog']):focus-visible {
+  outline: 0;
+}
+.sqa-skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--tb-surface);
+  color: var(--tb-ink);
+}
+.sqa-skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* ---- Top main-nav ---------------------------------------------------------------------------------- */
+.sqa-topnav {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--tb-surface);
+  border-bottom: 1px solid var(--tb-line);
+}
+.sqa-topnav-inner {
+  min-height: var(--tb-topnav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem;
+}
+.sqa-brand {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--tb-ink);
+  white-space: nowrap;
+}
+/* Visible keyboard focus ring across every nav control (nav always keyboard-operable). The
+   offset keeps the ring clear of items whose active state fills the background with --tb-primary. */
+.sqa-burger:focus-visible,
+.sqa-menu-item:focus-visible,
+.sqa-sidenav-label:focus-visible,
+.sqa-sidenav-caret:focus-visible,
+.sqa-sidenav-child:focus-visible,
+.sqa-subnav-item:focus-visible,
+.sqa-bottomnav-item:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* Account/global burger dropdown — one menu for both viewports (brand-right). A transparent full-screen
+   backdrop catches the outside click; the dropdown itself is anchored under the top-right burger. */
+.sqa-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1035;
+  background: transparent;
+}
+.sqa-menu-dropdown {
+  position: fixed;
+  top: var(--tb-topnav-h);
+  right: 0.5rem;
+  z-index: 1036;
+  min-width: 15rem;
+  max-width: calc(100vw - 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.4rem;
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(var(--tb-shadow), 0.18);
+}
+.sqa-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--tb-ink);
+  text-align: left;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.sqa-menu-item:hover {
+  background: var(--tb-tint);
+  color: var(--tb-ink);
+}
+.sqa-menu-item.active {
+  background: var(--tb-primary);
+  color: var(--tb-on-primary);
+}
+.sqa-menu-item.sqa-menu-static:hover {
+  background: transparent;
+}
+.sqa-menu-item .bi {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.sqa-menu-sep {
+  height: 1px;
+  background: var(--tb-line);
+  margin: 0.35rem 0.2rem;
+}
+
+/* ---- Section nav: desktop sidebar ------------------------------------------------------------------ */
+.sqa-sidenav {
+  position: fixed;
+  top: var(--tb-topnav-h);
+  left: 0;
+  bottom: 0;
+  width: var(--tb-sidenav-w);
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 0.5rem;
+  overflow-y: auto;
+  background: var(--tb-surface);
+  border-right: 1px solid var(--tb-line);
+}
+.sqa-sidenav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+/* A section row holds the label button (flex-grows) and, for sections with children, a caret toggle. */
+.sqa-sidenav-item {
+  display: flex;
+  align-items: center;
+  border-radius: 0.4rem;
+  color: var(--tb-ink);
+}
+.sqa-sidenav-item:hover {
+  background: var(--tb-tint);
+}
+.sqa-sidenav-item.active {
+  background: var(--tb-primary);
+  color: var(--tb-on-primary);
+}
+.sqa-sidenav-item.active .sqa-sidenav-label,
+.sqa-sidenav-item.active .sqa-sidenav-caret {
+  color: var(--tb-on-primary);
+}
+.sqa-sidenav-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 0.95rem;
+}
+/* Before a caret, or the longest name (SEO & speed) needs a second line. */
+.sqa-sidenav-label:has(+ .sqa-sidenav-caret) {
+  gap: 0.5rem;
+  padding-right: 0;
+}
+.sqa-sidenav-caret {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--tb-muted);
+}
+.sqa-sidenav-item .bi {
+  font-size: 1.05rem;
+}
+/* Child (sub-item) rows: indented under the parent. */
+.sqa-sidenav-child {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.75rem 0.4rem 2rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--tb-ink);
+  text-align: left;
+  font-size: 0.9rem;
+}
+.sqa-sidenav-child:hover {
+  background: var(--tb-tint);
+}
+.sqa-sidenav-child.active {
+  background: var(--tb-primary);
+  color: var(--tb-on-primary);
+}
+.sqa-sidenav-child .bi {
+  font-size: 0.95rem;
+}
+/* Sub-item pills (phone): the mobile counterpart to the desktop sidebar tree — a horizontal segmented control
+   at the top of the content column for the active section's sub-pages. */
+.sqa-subnav {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+  flex-wrap: wrap;
+}
+.sqa-subnav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--tb-ink);
+  font-size: 0.9rem;
+}
+.sqa-subnav-item:hover {
+  background: var(--tb-tint);
+}
+.sqa-subnav-item.active {
+  background: var(--tb-primary);
+  color: var(--tb-on-primary);
+}
+.sqa-subnav-item .bi {
+  font-size: 1rem;
+}
+
+/* ---- Content column -------------------------------------------------------------------------------- */
+.sqa-content {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+@media (min-width: 992px) {
+  .sqa-content {
+    margin-left: var(--tb-sidenav-w);
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+@media (max-width: 991.98px) {
+  .sqa-content {
+    padding-bottom: 5rem;
+  } /* clear the fixed bottom bar */
+}
+
+/* Printing a page leaves out everything that only leads elsewhere or starts something. */
+@media print {
+  .sqa-skip, /* fixed: it would stand on every page */
+  .sqa-topnav,
+  .sqa-sidenav,
+  .sqa-bottomnav,
+  .sqa-subnav,
+  .sqa-footer,
+  .sqa-site,
+  .sqa-start,
+  .btn:not(.btn-link) {
+    display: none !important;
+  }
+  .sqa-content {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  /* Tables without their controls. A filter that is set stays: it says why rows are missing. */
+  .sqa-icon-btn,
+  .sqa-row-check,
+  .sqa-row-actions,
+  .sqa-part .sqa-text-btn,
+  .sqa-table-foot select,
+  .sqa-table-foot [aria-live],
+  .sqa-table-search:has(input:placeholder-shown) {
+    display: none !important;
+  }
+  /* A chart keeps the pixels of the screen, so in a narrower column it would cover its neighbour. */
+  [_echarts_instance_],
+  [_echarts_instance_] > div {
+    width: 100% !important;
+    height: auto !important;
+  }
+  [_echarts_instance_] canvas {
+    position: static !important;
+    display: block;
+    max-width: 100% !important;
+    height: auto !important;
+    margin-inline: auto;
+  }
+  .sqa-live .sqa-live-charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Chromium does not draw buttons in a table head that it repeats on the next page. */
+  .sqa-table .sqa-sort {
+    display: contents;
+  }
+  .sqa-sort > .bi {
+    display: none;
+  }
+  /* A long message must not push the last column off the page or squeeze the address. */
+  .sqa-cell-page {
+    min-width: 11rem;
+  }
+  .sqa-table .sqa-clip {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-width: none;
+    white-space: normal;
+  }
+  .sqa-print-whole {
+    break-inside: avoid;
+  }
+  .sqa-log-steps {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* ---- Section nav: bar at the bottom on phones -------------------------------------------------- */
+.sqa-bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1030;
+  display: flex;
+  justify-content: space-around;
+  background: var(--tb-surface);
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-bottomnav-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: 3.25rem;
+  padding: 0.35rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--tb-muted);
+  font-size: 0.7rem;
+}
+.sqa-bottomnav-item .bi {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+.sqa-bottomnav-item.active {
+  color: var(--tb-primary);
+  font-weight: 600;
+}
+.sqa-bottomnav-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Areas: a drawn tile, a tinted page head and menu item --------- */
+/* The colour only says which area it is, never how good a result is: no text, badge or result in these colours. */
+[data-area='smoke'] {
+  --area: var(--tb-area-qa);
+}
+[data-area='load'] {
+  --area: var(--tb-area-load);
+}
+[data-area='security'] {
+  --area: var(--tb-area-security);
+}
+[data-area='accessibility'] {
+  --area: var(--tb-area-accessibility);
+}
+[data-area='lighthouse'] {
+  --area: var(--tb-area-seo);
+  --area-line: var(--tb-area-seo-line);
+}
+[data-area='monitoring'] {
+  --area: var(--tb-area-monitoring);
+}
+[data-area] {
+  --area-tint: 14%;
+}
+.sqa-area {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  vertical-align: middle;
+  background: var(--area-line, var(--area));
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.sqa-area--large {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.sqa-area-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: color-mix(in srgb, var(--area) var(--area-tint), var(--tb-surface));
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+}
+.sqa-area-head .sqa-muted {
+  color: var(--tb-ink);
+}
+[data-area] > .sqa-sidenav-item.active,
+[data-area] > .sqa-sidenav-child.active,
+.sqa-subnav[data-area] .sqa-subnav-item.active {
+  background: color-mix(in srgb, var(--area) var(--area-tint), var(--tb-surface));
+  color: var(--tb-ink);
+}
+[data-area] > .sqa-sidenav-item.active .sqa-sidenav-label,
+[data-area] > .sqa-sidenav-item.active .sqa-sidenav-caret {
+  color: var(--tb-ink);
+}
+
+/* ---- Cards ----------------------------------------------------------------------------------------- */
+.sqa-card {
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.sqa-card-header {
+  background: transparent;
+  color: var(--tb-ink);
+  padding: 0.8rem 1.1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+/* The heading around the head of a card that opens and closes. */
+.sqa-card-toggle {
+  margin: 0;
+  font: inherit;
+}
+.sqa-card-title {
+  line-height: 1.2;
+}
+.sqa-card-header:is(:not(button):last-child, [aria-expanded='false']) {
+  padding-bottom: 0.8rem;
+} /* a closed card */
+.sqa-card-header :is(h2, h6, .sqa-card-title) {
+  font-size: 1.05rem !important;
+  font-weight: 600;
+  color: var(--tb-ink);
+  text-transform: none !important;
+}
+.sqa-card-body {
+  padding: 0.8rem 1.1rem 1rem;
+}
+
+/* ---- Tables: one look everywhere, hairlines instead of boxes ----------------- */
+.sqa-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem;
+}
+.sqa-table-head :is(h2, h6) {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.sqa-table-count {
+  font-weight: 400;
+  color: var(--tb-muted);
+}
+.sqa-check-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 1.1rem 0.8rem;
+}
+.sqa-part .sqa-text-btn {
+  margin-left: -0.5rem;
+}
+.sqa-table-bar {
+  padding: 0 1.1rem;
+}
+.sqa-table-bar > :last-child {
+  margin-bottom: 0.8rem;
+}
+.sqa-table-text {
+  margin: 0;
+  padding: 0 1.1rem 1rem;
+  color: var(--tb-muted);
+}
+.sqa-table-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--tb-paper);
+  color: var(--tb-muted);
+}
+.sqa-table-search:focus-within {
+  border-color: var(--tb-primary);
+}
+.sqa-table-search input {
+  width: 12rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--tb-ink);
+  font-size: 0.875rem;
+}
+.sqa-table-search input::placeholder {
+  color: var(--tb-muted);
+}
+
+.sqa-table {
+  width: 100%;
+  font-size: 0.9375rem;
+}
+.sqa-table th,
+.sqa-table td {
+  padding: 0.6rem;
+  vertical-align: middle;
+}
+.sqa-table tr > :first-child {
+  padding-left: 1.1rem;
+}
+.sqa-table tr > :last-child {
+  padding-right: 1.1rem;
+}
+.sqa-table--flush tr > :first-child {
+  padding-left: 0;
+}
+.sqa-table--flush tr > :last-child {
+  padding-right: 0;
+}
+.sqa-table thead th {
+  padding-top: 0.35rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--tb-muted);
+  white-space: nowrap;
+}
+.sqa-table tbody tr {
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-stack td {
+  overflow-wrap: anywhere;
+}
+.sqa-stack .sqa-cell-words {
+  overflow-wrap: normal;
+}
+.sqa-phone {
+  display: none;
+}
+.sqa-table strong {
+  font-weight: 500;
+}
+.sqa-sort {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sqa-sort:hover,
+.sqa-sort.active {
+  color: var(--tb-ink);
+}
+.sqa-row-click {
+  cursor: pointer;
+}
+.sqa-row-click:hover,
+.sqa-table tr.active {
+  background: color-mix(in srgb, var(--tb-tint) 45%, transparent);
+}
+.sqa-table tr.active {
+  background: var(--tb-tint);
+}
+.sqa-row-hidden > td:not(.sqa-row-actions) {
+  opacity: 0.55;
+}
+.sqa-row-check {
+  width: 1%;
+}
+.sqa-stop + .sqa-icon-btn {
+  margin-left: 0.4rem;
+}
+.sqa-log {
+  padding: 0.25rem 0 0.5rem;
+}
+.sqa-log-steps {
+  max-height: 18rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.sqa-log-steps li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding: 0.2rem 0;
+  overflow-wrap: anywhere;
+}
+.sqa-log-steps .current {
+  font-weight: 500;
+}
+.sqa-log-time {
+  color: var(--tb-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sqa-table .sqa-row-actions {
+  width: 1%;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.sqa-row-ask {
+  white-space: normal;
+  min-width: 14rem;
+}
+.sqa-table-group th {
+  padding-top: 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sqa-table-empty td {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--tb-muted);
+}
+.sqa-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem 0.45rem 1.1rem;
+  border-top: 1px solid var(--tb-line);
+  font-size: 0.8125rem;
+  color: var(--tb-muted);
+}
+.sqa-table-foot select {
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+}
+.sqa-clip {
+  display: block;
+  max-width: 24rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sqa-run-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sqa-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 500;
+  color: var(--tb-muted);
+}
+.sqa-run-list .sqa-status {
+  white-space: nowrap;
+}
+.sqa-status--ok {
+  color: var(--tb-passed-text);
+}
+.sqa-status--down {
+  color: var(--tb-failed-text);
+}
+.sqa-status .spinner-border {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-width: 2px;
+}
+
+.sqa-icon-btn,
+.sqa-text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--tb-muted);
+}
+.sqa-text-btn {
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tb-primary);
+}
+.sqa-icon-btn:hover:not(:disabled),
+.sqa-text-btn:hover:not(:disabled),
+.sqa-icon-btn[aria-expanded='true'] {
+  background: var(--tb-tint);
+  color: var(--tb-ink);
+}
+.sqa-icon-btn:disabled,
+.sqa-text-btn:disabled {
+  opacity: 0.4;
+}
+.sqa-icon-btn:focus-visible,
+.sqa-text-btn:focus-visible,
+.sqa-sort:focus-visible,
+.sqa-action-menu button:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 1px;
+}
+
+.sqa-action-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 13rem;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.6rem;
+  background: var(--tb-surface);
+  box-shadow: 0 10px 28px rgba(var(--tb-shadow), 0.16);
+}
+/* Buttons of plugins look like the others, whatever classes they bring. */
+.sqa-action-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--tb-ink);
+  font-size: 0.9rem;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+.sqa-action-menu button .bi {
+  color: var(--tb-muted);
+}
+.sqa-action-menu button:hover:not(:disabled),
+.sqa-action-menu button:focus-visible {
+  background: var(--tb-tint);
+}
+.sqa-action-menu button:disabled {
+  opacity: 0.45;
+}
+.sqa-action-menu .sqa-menu-danger,
+.sqa-action-menu .sqa-menu-danger .bi {
+  color: var(--tb-failed-text);
+}
+@media (min-width: 768px) {
+  .sqa-action-menu .d-md-none {
+    display: none;
+  }
+}
+
+.sqa-run-url {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.35rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* Icons: one uniform glyph size across icon buttons. */
+.bi {
+  font-size: 1rem;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* Annotation note panel (visual products): full width stacked, fixed sidebar width beside the screenshot. */
+.sqa-note-panel {
+  width: 100%;
+}
+@media (min-width: 992px) {
+  .sqa-note-panel {
+    width: 380px;
+  }
+}
+
+/* ---- Run-trigger confirm modal (Warm Minimal) ------------------------------------------------------ */
+.sqa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1095;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.sqa-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%; /* of the backdrop: a long dialog scrolls, its buttons stay reachable */
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(var(--tb-shadow), 0.25);
+}
+
+.sqa-modal--steps {
+  max-width: 640px;
+}
+.sqa-steps-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--tb-surface);
+  border-top: 1px solid var(--tb-line);
+} /* stays in view while a long step scrolls */
+.sqa-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--tb-muted);
+}
+.sqa-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  outline: 0;
+}
+.sqa-steps .btn-link {
+  color: inherit;
+}
+.sqa-steps .active {
+  color: var(--tb-ink);
+  font-weight: 600;
+}
+.sqa-steps-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--tb-muted);
+  border-radius: 50%;
+  font-size: 0.8rem;
+}
+.sqa-steps .active .sqa-steps-no,
+.sqa-steps .done .sqa-steps-no {
+  background: var(--tb-primary);
+  border-color: var(--tb-primary);
+  color: var(--tb-surface);
+}
+/* Looks disabled, but a click or the keyboard still gets the reason */
+.btn[aria-disabled='true'],
+.sqa-text-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+/* The one note while no domain is proven */
+.sqa-nodomain {
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+.sqa-nodomain > span {
+  flex: 1 1 12rem;
+}
+/* Quick start on the overview */
+.sqa-quick-ok {
+  color: var(--tb-passed-text);
+}
+.sqa-quick .sqa-card-header {
+  flex-wrap: nowrap;
+}
+.sqa-quick .sqa-card-title {
+  flex: 1;
+  min-width: 0;
+}
+.sqa-quick-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem 2.5rem;
+}
+.sqa-quick-ways > div {
+  display: flex;
+  flex-direction: column;
+}
+.sqa-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+@media (max-width: 575.98px) {
+  .sqa-quick-actions .btn {
+    width: 100%;
+  }
+}
+.sqa-zonemap-zone:not(.away) {
+  cursor: pointer;
+}
+.sqa-zonemap-zone text {
+  font-size: 22px;
+  font-weight: 600;
+  fill: var(--tb-ink);
+  stroke: var(--tb-surface);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.sqa-zonemap-point {
+  fill: var(--tb-surface);
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.on > .sqa-zonemap-point,
+.sqa-zonemap-zone:not(.away):hover > .sqa-zonemap-point {
+  fill: currentColor;
+}
+.sqa-zonemap-zone.away .sqa-zonemap-point {
+  stroke: var(--tb-muted);
+  stroke-dasharray: 3 3;
+}
+.sqa-zonemap-zone.away text {
+  fill: var(--tb-muted);
+  font-weight: 400;
+}
+.sqa-zonemap-tick {
+  fill: none;
+  stroke: var(--tb-surface);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sqa-zonelist {
+  display: grid;
+  gap: 0.4rem;
+}
+.sqa-zonelist--cloud {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+.sqa-zonelist--cloud .form-check {
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
+}
+.sqa-zonelist--cloud .form-check-input {
+  margin-top: 0;
+  flex: none;
+}
+.sqa-zonelist-name {
+  flex: 1 1 10rem;
+}
+.sqa-zonelist-off {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+.sqa-zonelist-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.sqa-zonelist-head:hover {
+  background: var(--tb-tint);
+}
+.sqa-zonelist-head strong {
+  flex: 1;
+}
+.sqa-zonelist-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+}
+.sqa-zonelist-row.on {
+  border-color: var(--tb-primary);
+  background: var(--tb-tint);
+}
+.sqa-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sqa-stepper .btn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  background: var(--tb-surface);
+}
+.sqa-stepper .btn:hover:not(:disabled) {
+  background: var(--tb-tint);
+}
+.sqa-stepper output {
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sqa-times {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--tb-tint);
+}
+.sqa-summary div {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--tb-line);
+}
+.sqa-summary dt {
+  flex: 0 0 5rem;
+  font-weight: 400;
+  color: var(--tb-muted);
+}
+.sqa-summary dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Comparison of runs: selection bar + page ----------------------------------------------------- */
+.sqa-compare-bar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 1020;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-primary);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(var(--tb-shadow), 0.2);
+}
+.sqa-compare-head .form-control {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 600;
+}
+.sqa-compare-head .btn,
+.sqa-compare-head .badge {
+  flex-shrink: 0;
+}
+.sqa-compare .sqa-badge-base {
+  background: var(--tb-primary);
+  color: var(--tb-on-primary);
+}
+.sqa-compare .list-group {
+  --bs-list-group-active-bg: var(--tb-primary);
+  --bs-list-group-active-border-color: var(--tb-primary);
+}
+.sqa-compare-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--tb-tint);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+}
+@media (max-width: 991.98px) {
+  .sqa-compare-bar {
+    bottom: 4.5rem;
+  } /* clear the fixed bottom nav */
+}
+
+/* ---- App-wide run toast (Warm Minimal) ------------------------------------------------------------- */
+.sqa-toast {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 1092;
+  max-width: 360px;
+  width: calc(100% - 2rem);
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 8px 24px rgba(var(--tb-shadow), 0.2);
+}
+.sqa-toast--done .bi {
+  color: var(--tb-passed-text);
+}
+.sqa-toast--error .bi {
+  color: var(--tb-failed-text);
+}
+@media (max-width: 991.98px) {
+  .sqa-toast {
+    bottom: 4.5rem;
+  } /* clear the fixed bottom nav on phones */
+}
+
+/* ---- Footer (legal + version) ---------------------------------------------------------------------- */
+.sqa-footer {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+  border-top: 1px solid var(--tb-line);
+  text-align: center;
+}
+@media (min-width: 992px) {
+  .sqa-footer {
+    margin-left: var(--tb-sidenav-w);
+  }
+}
+@media (max-width: 991.98px) {
+  .sqa-footer {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* Result building blocks, shared by all sections. */
+.sqa-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.list-group-item .sqa-light {
+  white-space: normal;
+} /* a long one on a phone */
+.sqa-light--compact {
+  padding: 0.2rem;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+.sqa-light--compact .bi {
+  line-height: 1;
+}
+.sqa-light--ok {
+  background: var(--tb-passed-bg);
+  color: var(--tb-passed-text);
+}
+.sqa-light--warn {
+  background: var(--tb-warn-bg);
+  color: var(--tb-warn-text);
+}
+.sqa-light--down {
+  background: var(--tb-failed-bg);
+  color: var(--tb-failed-text);
+}
+.sqa-light--unknown,
+.sqa-light--info {
+  background: var(--tb-tint);
+  color: var(--tb-neutral-text);
+}
+.sqa-verdict {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+}
+.sqa-verdict > .bi {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+.sqa-verdict > .bi::before {
+  display: block;
+}
+.sqa-result-top .sqa-verdict {
+  margin: 0 !important;
+  border-radius: 0;
+}
+.sqa-result-top > header {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.35rem;
+}
+.sqa-result-top dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.25rem;
+  margin: 0;
+}
+.sqa-result-top dt {
+  color: var(--tb-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.sqa-result-top dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sqa-result-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.9rem 1.35rem;
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-result-foot:empty {
+  display: none;
+}
+.sqa-result-foot > * {
+  margin: 0 !important;
+} /* spacing of the plugins */
+/* The tile of the open run and what follows about it read as one box. */
+[data-part='runs']:has(+ [data-part='result'] .sqa-result-top) > .sqa-last.open {
+  margin-bottom: 0 !important;
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-part='runs']:has(> .sqa-last.open) + [data-part='result'] .sqa-result-top {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+[data-part='runs']:has(> .sqa-last.open) + [data-part='result'] .sqa-result-top > header {
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-verdict-text {
+  color: var(--tb-ink);
+}
+.sqa-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.25rem 2rem;
+}
+.sqa-part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.sqa-part-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.sqa-part-value small {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.sqa-part .sqa-scale {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+.sqa-scale-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: 0.35rem 0;
+}
+.sqa-scale-track span {
+  height: 8px;
+  background: var(--tb-scale-down);
+  border-radius: 4px 0 0 4px;
+}
+.sqa-scale-track span:nth-child(2) {
+  background: var(--tb-scale-warn);
+  border-radius: 0;
+}
+.sqa-scale-track span:nth-child(3) {
+  background: var(--tb-scale-ok);
+  border-radius: 0 4px 4px 0;
+}
+.sqa-scale-track i {
+  position: absolute;
+  top: -5px;
+  width: 6px;
+  height: 18px;
+  margin-left: -3px;
+  background: var(--tb-ink);
+  border: 1px solid var(--tb-surface);
+  border-radius: 3px;
+}
+.sqa-metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 7rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-metric:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.sqa-history .btn-link {
+  --bs-btn-color: var(--tb-primary);
+  --bs-btn-hover-color: var(--tb-ink);
+}
+.sqa-finding {
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  background: var(--tb-surface);
+}
+.sqa-finding:last-child {
+  margin-bottom: 0;
+}
+.sqa-finding summary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.sqa-finding summary > .flex-grow-1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sqa-finding summary::-webkit-details-marker {
+  display: none;
+}
+.sqa-finding[open] summary .bi-chevron-down {
+  rotate: 180deg;
+}
+.sqa-finding-body {
+  padding: 0 0.75rem 0.75rem;
+}
+.sqa-finding dl > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0 1rem;
+  margin-bottom: 0.35rem;
+}
+.sqa-finding dt {
+  font-weight: 600;
+}
+.sqa-finding dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+  .sqa-metric {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sqa-metric .sqa-scale {
+    grid-column: 1 / -1;
+  }
+  .sqa-finding dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sqa-history {
+    font-size: 0.8125rem;
+  }
+  .sqa-history th {
+    white-space: normal !important;
+  }
+}
+/* Phones: every row is a title, at most two quiet lines and the actions on the right. What is not needed there carries sqa-wide. */
+@media (max-width: 767.98px) {
+  .sqa-stack thead,
+  .sqa-stack .sqa-wide,
+  .sqa-table-head .sqa-wide {
+    display: none !important;
+  }
+  .sqa-stack,
+  .sqa-stack tbody {
+    display: block;
+  }
+  .sqa-stack tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0.75rem 0.6rem 0.75rem 1.1rem;
+  }
+  .sqa-stack.sqa-table--flush tbody tr {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .sqa-stack.sqa-table tbody tr > :is(td, th) {
+    grid-column: 2;
+    padding: 0;
+  }
+  .sqa-phone {
+    display: inline;
+  }
+  .sqa-stack .sqa-cell-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sqa-stack td:not(.sqa-row-check, .sqa-row-actions, .sqa-cell-main) {
+    font-size: 0.875rem;
+    color: var(--tb-muted);
+  }
+  .sqa-stack td:first-child,
+  .sqa-stack .sqa-row-check + td {
+    font-size: 1rem !important;
+    color: var(--tb-ink) !important;
+  }
+  .sqa-stack td[data-label]::before {
+    content: attr(data-label) ': ';
+  }
+  .sqa-stack .sqa-run-time,
+  .sqa-stack .sqa-run-time .sqa-muted {
+    color: inherit;
+  }
+  .sqa-stack.sqa-table tbody tr > .sqa-row-check {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: auto;
+    padding-right: 0.75rem;
+  }
+  .sqa-stack.sqa-table tbody tr > .sqa-row-actions {
+    grid-column: 3;
+    grid-row: 1 / span 4;
+    width: auto;
+    padding-left: 0.5rem;
+  }
+  .sqa-stack .sqa-table-empty {
+    display: block;
+  }
+  .sqa-stack.sqa-table tbody .sqa-log-row {
+    display: block;
+  }
+  .sqa-icon-btn,
+  .sqa-row-actions .sqa-text-btn {
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+  .sqa-action-menu button {
+    min-height: 2.75rem;
+  }
+  .sqa-row-ask {
+    min-width: 0;
+    max-width: 12rem;
+  }
+  .sqa-card--table .sqa-table-search {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .sqa-table-head > .me-auto {
+    flex: 1 1 8rem;
+  }
+}
+/* Start page of a section: website in the head, last run, lines of a list, start dialog. */
+.sqa-area-title {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sqa-site {
+  position: relative;
+  width: 21rem;
+  max-width: 100%;
+}
+.sqa-site-button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.6rem;
+  background: var(--tb-surface);
+  color: var(--tb-ink);
+  text-align: start;
+}
+button.sqa-site-button:hover,
+.sqa-site-button[aria-expanded='true'] {
+  border-color: var(--tb-primary);
+}
+.sqa-site-button > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+.sqa-site-button .bi,
+.sqa-site-item .bi {
+  color: var(--tb-muted);
+}
+.sqa-site small {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--tb-muted);
+}
+.sqa-site strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sqa-site-menu {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  left: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.6rem;
+  background: var(--tb-surface);
+  box-shadow: 0 10px 28px rgba(var(--tb-shadow), 0.16);
+}
+.sqa-site-item {
+  display: flex;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--tb-ink);
+  text-align: start;
+  line-height: 1.3;
+}
+.sqa-site-item[aria-selected='true'] .bi {
+  color: var(--tb-primary);
+}
+.sqa-site-item:hover,
+.sqa-site-item[aria-selected='true'] {
+  background: var(--tb-tint);
+}
+.sqa-site-item:last-child:not(:first-child) {
+  margin-top: 0.35rem;
+  border-top: 1px solid var(--tb-line);
+  border-radius: 0 0 0.4rem 0.4rem;
+}
+.sqa-site-button:focus-visible,
+.sqa-site-item:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 1px;
+}
+/* A field in a dialog that looks like the website in the head: small label and bold value in one box. */
+.sqa-boxfield {
+  position: relative;
+}
+.sqa-boxfield > label {
+  position: absolute;
+  z-index: 1;
+  margin: 0.4rem 0 0 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--tb-muted);
+  pointer-events: none;
+}
+.sqa-boxfield > .form-select,
+.sqa-boxfield > .form-control {
+  min-height: 3.1rem;
+  padding: 1.4rem 0.85rem 0.35rem;
+  border-radius: 0.6rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.sqa-boxfield > .form-select {
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+.sqa-boxfield > .bi {
+  position: absolute;
+  z-index: 1;
+  margin: 0.8rem 0 0 0.9rem;
+  color: var(--tb-muted);
+  pointer-events: none;
+}
+.sqa-boxfield--site > label {
+  margin-left: 2.6rem;
+}
+.sqa-boxfield--site > .form-select {
+  padding-left: 2.6rem;
+}
+.sqa-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  border-radius: 0.6rem;
+  white-space: nowrap;
+}
+.sqa-start .bi {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.sqa-last {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem auto;
+  gap: 1rem 2.25rem;
+  align-items: center;
+  min-height: 9rem;
+  padding: 1.25rem 1.35rem;
+}
+.sqa-last > :last-child {
+  grid-column: -2;
+}
+.sqa-last.lit {
+  grid-template-columns: auto minmax(0, 1fr) 13rem auto;
+  gap: 1rem 1.75rem;
+}
+.sqa-biglight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 7.5rem;
+  padding: 0.9rem;
+  border-radius: 0.625rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sqa-biglight .bi {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+.sqa-biglight .bi::before {
+  display: block;
+}
+.sqa-last-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+/* Page through the runs: the outer buttons end with the box below. */
+.sqa-run-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.sqa-run-nav .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 11.5rem;
+  background: var(--tb-surface);
+}
+.sqa-run-nav .btn:hover:not(:disabled) {
+  background: var(--bs-btn-hover-bg);
+}
+.sqa-run-nav > :first-child {
+  justify-self: start;
+}
+.sqa-run-nav > :last-child {
+  justify-self: end;
+}
+.sqa-run-nav .sqa-narrow {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .sqa-run-nav .sqa-wide {
+    display: none;
+  }
+  .sqa-run-nav .sqa-narrow {
+    display: inline;
+  }
+}
+.sqa-last-actions > :empty {
+  display: none;
+}
+.sqa-last-actions .btn {
+  width: 100%;
+  white-space: nowrap;
+}
+.sqa-menu-note {
+  max-width: 17rem;
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.6rem 0.25rem;
+  border-top: 1px solid var(--tb-line);
+  color: var(--tb-muted);
+  font-size: 0.8rem;
+}
+/* The buttons of the head and of the run stand in one column. */
+@media (min-width: 992px) {
+  .sqa-start,
+  .sqa-last-actions {
+    width: 11.5rem;
+  }
+  .sqa-last {
+    padding-right: 1rem;
+  }
+}
+.sqa-norun {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+.sqa-norun .sqa-area {
+  margin-bottom: 1rem;
+}
+.sqa-result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.sqa-result-bar > :first-child {
+  margin-right: auto;
+}
+.sqa-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sqa-lines li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-lines strong {
+  font-weight: 500;
+}
+.sqa-lines small {
+  display: block;
+  color: var(--tb-muted);
+}
+.sqa-line-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sqa-lines .form-select {
+  width: 21rem;
+  max-width: 100%;
+}
+.sqa-line-actions .btn {
+  white-space: nowrap;
+}
+.sqa-line-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.sqa-lines:has(.form-select) .sqa-line-actions {
+  min-width: 10.5rem;
+}
+.sqa-options {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.sqa-option {
+  position: relative;
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.55rem;
+  line-height: 1.3;
+}
+.sqa-option > div {
+  flex: 1;
+  min-width: 0;
+}
+.sqa-option label {
+  display: block;
+  cursor: pointer;
+}
+.sqa-option:not(.active) label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.sqa-option strong {
+  font-weight: 500;
+}
+.sqa-option small {
+  display: block;
+  color: var(--tb-muted);
+}
+.sqa-option .form-check-input {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  border-color: var(--tb-muted);
+}
+.sqa-option .form-check-input:checked {
+  border-color: var(--tb-primary);
+  background-color: var(--tb-primary);
+}
+.sqa-option.active {
+  border-color: var(--tb-primary);
+  background: color-mix(in srgb, var(--tb-tint) 45%, transparent);
+}
+@media (max-width: 991.98px) {
+  .sqa-area-head {
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+  .sqa-area-head > .sqa-site {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .sqa-last {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem 1.1rem;
+  }
+  .sqa-last.lit {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .sqa-last.lit > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .sqa-biglight {
+    align-self: start;
+    min-width: 6rem;
+    padding: 0.7rem 0.5rem;
+    font-size: 1rem;
+  }
+  .sqa-biglight .bi {
+    font-size: 2.75rem;
+  }
+  .sqa-last-actions {
+    flex-flow: row wrap;
+  }
+  .sqa-run-nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sqa-run-nav .btn {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 0.4rem;
+    white-space: nowrap;
+  }
+  .sqa-last.open {
+    min-height: 0;
+  }
+  .sqa-last-actions > * {
+    flex: 1 1 40%;
+  }
+  .sqa-result-top > header,
+  .sqa-result-foot {
+    padding-inline: 1.1rem;
+  }
+  .sqa-lines li:has(.form-select) {
+    flex-wrap: wrap;
+  }
+  .sqa-lines li:has(.form-select) .sqa-line-text {
+    flex: 1 1 70%;
+  }
+  .sqa-lines:has(.form-select) .sqa-line-actions {
+    min-width: 0;
+  }
+  .sqa-subnav {
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sqa-subnav-item {
+    padding: 0.5rem 0.3rem;
+    font-size: 0.8rem;
+  }
+  .sqa-subnav-item .bi {
+    display: none;
+  }
+}
+
+/* Tiles: sections on the overview, checks in the monitoring. Two in a row on phones, one for the checks. */
+.sqa-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1200px) {
+  .sqa-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1300px) {
+  .sqa-tiles--many {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.sqa-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.75rem;
+  background: var(--tb-surface);
+  color: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.sqa-tile:hover {
+  border-color: var(--tb-primary);
+}
+.sqa-tile:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 2px;
+}
+.sqa-tile--empty {
+  background: transparent;
+  border-style: dashed;
+}
+.sqa-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.sqa-tile-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+}
+.sqa-tile[data-state] > :is(.sqa-tile-head, .sqa-tile-main) {
+  padding-right: 7.25rem;
+}
+.sqa-tile .sqa-biglight {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 6.75rem;
+  min-width: 0;
+  padding: 0.6rem 0;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.sqa-tile .sqa-biglight .bi {
+  font-size: 2.5rem;
+}
+.sqa-tile-value {
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.sqa-tile-foot {
+  margin-top: auto;
+}
+.sqa-tile-address {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .sqa-tiles {
+    gap: 0.6rem;
+  }
+  .sqa-tiles--checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sqa-tile {
+    gap: 0.45rem;
+    padding: 0.75rem;
+  }
+  .sqa-tile-head {
+    gap: 0.45rem;
+  }
+  .sqa-tile-main {
+    min-height: 0;
+  }
+  .sqa-tile[data-state] > :is(.sqa-tile-head, .sqa-tile-main) {
+    padding-right: 0;
+  }
+  .sqa-tile .sqa-biglight {
+    position: static;
+    flex-direction: row;
+    order: -1;
+    width: 100%;
+    padding: 0.35rem 0.25rem;
+  }
+  .sqa-tile .sqa-biglight .bi {
+    font-size: 1.75rem;
+  }
+  .sqa-tile-value {
+    font-size: 1.5rem;
+  }
+}
+@media (max-width: 359.98px) {
+  .sqa-tile .sqa-biglight {
+    font-size: 0.6875rem;
+  }
+  .sqa-tile .sqa-biglight .bi {
+    font-size: 1.25rem;
+  }
+}
+.sqa-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+.sqa-filter .btn {
+  --bs-btn-border-radius: 99px;
+}
+@media (max-width: 767.98px) {
+  .sqa-filter .btn {
+    min-height: 2.75rem;
+  }
+}
+
+/* ---- Live view of a load test -------------------------------------------------------- */
+.sqa-waiting {
+  list-style: none;
+  padding: 0;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.5rem;
+}
+.sqa-waiting > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0.75rem;
+}
+.sqa-waiting > li + li {
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sqa-map-land {
+  fill: var(--tb-tint);
+  stroke: var(--tb-line);
+  stroke-width: 0.8;
+}
+.sqa-map-arc {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+  opacity: 0.55;
+}
+.sqa-map-ring,
+.sqa-map-dot {
+  stroke: var(--tb-surface);
+  stroke-width: 1.5;
+}
+.sqa-map-target {
+  fill: var(--tb-ink);
+  stroke: var(--tb-surface);
+  stroke-width: 2;
+}
+.sqa-map-key {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 0.5rem 0 0.15rem;
+  background: var(--tb-ink);
+  transform: rotate(45deg);
+}
+.sqa-map--pick {
+  cursor: crosshair;
+  outline: 2px dashed var(--tb-primary);
+  outline-offset: -2px;
+  border-radius: 0.375rem;
+}
+.sqa-place {
+  max-width: 26rem;
+  margin: 0.5rem 0;
+  color: var(--tb-ink);
+}
+.sqa-live .btn-link {
+  --bs-btn-color: var(--tb-primary);
+  --bs-btn-hover-color: var(--tb-ink);
+}
+.progress {
+  --bs-progress-bg: var(--tb-tint);
+  --bs-progress-bar-bg: var(--tb-primary);
+}
+.sqa-live-progress {
+  height: 0.4rem;
+}
+.sqa-live-zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.sqa-live-zone {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.375rem;
+}
+.sqa-live-now {
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+}
+.sqa-live-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.25rem;
+}
+.sqa-zone-key,
+.sqa-code-key {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border-radius: 0.2rem;
+}
+.sqa-zones th[scope='row'] {
+  font-weight: 500;
+}
+.sqa-zones-scroll {
+  padding-right: 1px;
+} /* a fractional table width would keep the last column from scrolling fully into view */
+.sqa-zones th,
+.sqa-zones td {
+  white-space: nowrap;
+}
+.sqa-zones th:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--tb-surface);
+} /* stays while the values scroll on a phone */
+.sqa-zones th:not(:first-child),
+.sqa-zones td {
+  text-align: right;
+}
+.sqa-zones .sqa-step-name {
+  max-width: min(22rem, 45vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sqa-codes {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+.sqa-codes-bar {
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+}
+.sqa-code {
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 0.15rem;
+}
+.sqa-code--2xx {
+  background: #5f8f63;
+}
+.sqa-code--3xx {
+  background: #a89f92;
+}
+.sqa-code--4xx {
+  background: #c79a3e;
+}
+.sqa-code--5xx {
+  background: #a8452a;
+}
+.sqa-code--none {
+  background: #4a453e;
+}
+@media (max-width: 575.98px) {
+  .sqa-map {
+    width: calc(100% + 1.5rem);
+    margin: 0 -0.75rem;
+  }
+  .sqa-live-now {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .sqa-codes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+
+/* ---- AI answers -------------------------------------------------------------------------- */
+.sqa-ai-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sqa-ai-text > :last-child {
+  margin-bottom: 0;
+}
+.sqa-ai-text > * {
+  margin-bottom: 0.6rem;
+}
+.sqa-ai-text ol,
+.sqa-ai-text ul {
+  padding-left: 1.4rem;
+}
+.sqa-ai-text li + li {
+  margin-top: 0.25rem;
+}
+.sqa-ai-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem 0;
+}
+.sqa-ai-steps li > :first-child {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  line-height: 1;
+}
+.sqa-ai-code {
+  background: var(--tb-paper);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.375rem;
+  font-size: 0.85em;
+  text-align: right;
+}
+.sqa-ai-code .btn {
+  font-size: inherit;
+}
+.sqa-ai-code pre {
+  margin: 0;
+  padding: 0 0.75rem 0.6rem;
+  font-size: inherit;
+  text-align: left;
+  white-space: pre;
+}
+
+/* ---- Website monitoring ------------------------------------------------------------------- */
+/* Moodle tab: one line per plugin. */
+.nav-tabs .nav-link:not(.active) {
+  color: var(--tb-primary);
+}
+.sqa-version-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.6rem 0.5rem;
+}
+.sqa-version-row + .sqa-version-row {
+  border-top: 1px solid var(--tb-line);
+}
+.sqa-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+  vertical-align: -0.1em;
+}
+.sqa-plan-names {
+  max-height: 11rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Help behind a question mark (components/Help.jsx) */
+.sqa-field-label {
+  margin-bottom: 0.5rem;
+}
+.sqa-field-label > .form-label {
+  display: inline;
+}
+.sqa-help {
+  display: inline-flex;
+  vertical-align: middle;
+  font-size: 1rem;
+  line-height: 1;
+}
+.sqa-help > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tb-primary);
+}
+.sqa-help > button:hover {
+  background: var(--tb-tint);
+}
+.sqa-help > button:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: -1px;
+}
+@media (pointer: coarse) {
+  .sqa-help > button {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -0.5rem 0;
+  }
+}
+.sqa-help-text {
+  position: fixed;
+  right: auto;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.6rem;
+  background: var(--tb-surface);
+  color: var(--tb-ink);
+  box-shadow: 0 0.5rem 1.5rem rgba(var(--tb-shadow), 0.18);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  white-space: pre-line;
+}
+.sqa-help-text:focus {
+  outline: none;
+}
+.sqa-help-text > strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+/* A number of the overview that leads somewhere. */
+.sqa-stat-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+.sqa-stat-link:hover {
+  border-color: var(--tb-primary);
+}
+.sqa-stat-link:focus-visible {
+  outline: 2px solid var(--tb-primary);
+  outline-offset: 2px;
+}
+.sqa-stat-link .sqa-light {
+  padding: 0.25rem 0.6rem;
+  font-size: 1rem;
+  white-space: normal;
+}

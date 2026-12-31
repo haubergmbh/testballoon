@@ -1,0 +1,20 @@
+{
+  "pd.section": "Gallery: parameter dimensions",
+  "pd.mode": "Mode",
+  "pd.modeAuto": "Automatic (preset)",
+  "pd.modeCustom": "Custom",
+  "pd.modeOff": "Off",
+  "pd.autoNone": "There is no preset for this test, grouping stays off.",
+  "pd.autoUses": "Uses the preset: {dims}",
+  "pd.offNote": "Every parameter variant shows as its own tile.",
+  "pd.param": "Parameter",
+  "pd.paramPh": "e.g. lang",
+  "pd.values": "Values (comma-separated)",
+  "pd.valuesPh": "e.g. de, en",
+  "pd.label": "Label (optional)",
+  "pd.labelPh": "e.g. Language",
+  "pd.add": "Add dimension",
+  "pd.remove": "Remove",
+  "pd.applyPreset": "Apply preset",
+  "pd.noRows": "No dimensions yet. Add one or apply the preset."
+}

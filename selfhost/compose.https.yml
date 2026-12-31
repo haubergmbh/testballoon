@@ -1,0 +1,9 @@
+# Ports 80 and 443 of this server; the web server fetches and renews the HTTPS certificate itself.
+services:
+  web:
+    environment: {DOMAIN: "${DOMAIN:?}"}
+    ports: ["80:80", "443:443"]
+    volumes: ["./web/https.Caddyfile:/etc/caddy/Caddyfile:ro", "certs:/data"]
+
+volumes:
+  certs:

@@ -1,0 +1,13 @@
+{
+  "a11y.question": "Can everyone use your page?",
+  "a11y.lab": "Checked with axe: only the part that can be tested automatically, no guarantee of conformity.",
+  "a11y.part.severe": "Severe barriers",
+  "a11y.part.medium": "Medium barriers",
+  "a11y.part.minor": "Small barriers",
+  "a11y.hint.severe": "Shut people out of content.",
+  "a11y.hint.medium": "Make the page harder to use.",
+  "a11y.hint.minor": "For information, no effect on the traffic light.",
+  "a11y.h.ok": "No severe barriers found",
+  "a11y.h.warn": "Usable, but with barriers",
+  "a11y.h.down": "Some people cannot use your page properly"
+}

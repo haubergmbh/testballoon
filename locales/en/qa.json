@@ -1,0 +1,21 @@
+{
+  "qa.passrate": "Passed tests in %",
+  "qa.question": "Does your page work as it should?",
+  "qa.lab": "Only what the tests describe is checked.",
+  "qa.historyHint": "Same address and same kind of test",
+  "qa.part.failed": "Failed",
+  "qa.part.flaky": "Flaky",
+  "qa.part.passed": "Passed",
+  "qa.hint.failed": "Tests that did not reach their goal.",
+  "qa.hint.flaky": "Tests that only work on a second attempt.",
+  "qa.hint.passed": "Tests that reached their goal.",
+  "qa.h.ok": "Everything works",
+  "qa.h.warn": "Everything works, but not always at the first attempt",
+  "qa.h.down": "Not everything works",
+  "qa.h.runFailed": "The run failed",
+  "qa.failedWhy": "Visitors probably fail at the same point.",
+  "qa.failedTodo": "Repeat the steps in your browser. If everything works, the test no longer matches the page and needs an update.",
+  "qa.flakyTitle": "Tests only work on a second attempt",
+  "qa.flakyWhy": "Usually something loads at varying speed. Visitors may see the same glitch.",
+  "qa.flakyTodo": "Check slow parts of the page, or let the test wait for visible content instead of fixed times."
+}

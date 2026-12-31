@@ -1,0 +1,14 @@
+{
+  "qs.done": "done",
+  "qs.askAdmin": "An admin of your dashboard does this.",
+  "qs.openDomains": "Open domains",
+  "qs.title": "QuickStart: Confirm your first domain",
+  "qs.lead": "Then you can test its pages. Choose one of the two ways.",
+  "qs.name": "QuickStart",
+  "qs.file": "With a text file",
+  "qs.fileText": "For any website. Put a small file on your website, the dashboard shows you its content.",
+  "qs.plugin": "With the Moodle plugin",
+  "qs.pluginText": "Install the plugin in your Moodle and enter the pairing code there. The domain then confirms itself.",
+  "qs.github": "Plugin on GitHub",
+  "qs.code": "Create a pairing code"
+}

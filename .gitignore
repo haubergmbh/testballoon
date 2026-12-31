@@ -1,0 +1,10 @@
+# Build + dependency artifacts — CI restores via `npm ci` from the lockfiles; never commit these.
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+dashboard/frontend/src/locales.gen.js
+.venv/
+dashboard/static
+dev/.env

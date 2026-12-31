@@ -1,0 +1,13 @@
+{
+  "words.timezone": "time zone clock",
+  "words.credentials": "credentials user name password sign-in account role",
+  "words.ai": "AI provider model API key address instruction prompt OpenAI ChatGPT Anthropic Claude Google Gemini Mistral",
+  "words.registration": "registration first name last name country move privacy usage analysis",
+  "words.registered": "registration number usage analysis privacy",
+  "words.notices": "notices sender recipient encryption user name password test mail notification",
+  "words.pages": "pages addresses courses sign-in test account",
+  "words.pairing": "pairing code website versions",
+  "words.engine": "load test zones address license",
+  "words.weekly": "schedule scheduled automatic week weekday time appointment",
+  "words.download": "export JSON file data results backup"
+}

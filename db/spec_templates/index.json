@@ -1,0 +1,26 @@
+[
+  {
+    "id": "reachable",
+    "file": "reachable.spec.ts"
+  },
+  {
+    "id": "navigation",
+    "file": "navigation.spec.ts"
+  },
+  {
+    "id": "links",
+    "file": "links.spec.ts"
+  },
+  {
+    "id": "form",
+    "file": "form.spec.ts"
+  },
+  {
+    "id": "search",
+    "file": "search.spec.ts"
+  },
+  {
+    "id": "login",
+    "file": "login.spec.ts"
+  }
+]

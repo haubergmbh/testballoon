@@ -1,0 +1,8 @@
+TestBalloon embeds the Playwright Trace Viewer.
+
+  Playwright — Copyright (c) Microsoft Corporation.
+  Licensed under the Apache License, Version 2.0.
+  https://github.com/microsoft/playwright  ·  http://www.apache.org/licenses/LICENSE-2.0
+
+Changes at build time: index.html of the viewer loads tb-brand.js, and the logo is replaced by tb-logo.svg.
+The license and the third-party notices of Playwright are in the image next to the viewer.

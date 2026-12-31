@@ -1,0 +1,5 @@
+# Your own web server terminates HTTPS and forwards to this port, reachable from this server only.
+services:
+  web:
+    ports: ["127.0.0.1:${HTTP_PORT:?}:8081"]
+    volumes: ["./web/proxy.Caddyfile:/etc/caddy/Caddyfile:ro"]

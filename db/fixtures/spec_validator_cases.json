@@ -1,0 +1,18 @@
+{
+  "_comment": "Shared spec validator cases. reason '' = valid.",
+  "cases": [
+    {"name": "valid", "spec": "import { test, expect } from '@playwright/test';\ntest('flow', async ({ page }) => {\n  await page.goto('https://example.com/');\n});\n", "reason": ""},
+    {"name": "valid test.describe", "spec": "import { test } from '@playwright/test';\ntest.describe('x', () => {});\n", "reason": ""},
+    {"name": "valid other playwright module", "spec": "import { test } from '@playwright/test';\nimport { devices } from '@playwright/experimental-ct-core';\ntest('a', async () => {});\n", "reason": ""},
+    {"name": "empty", "spec": "  \n\t ", "reason": "empty spec"},
+    {"name": "no playwright import", "spec": "const x = require('fs');\nconsole.log(x);\n", "reason": "not a Playwright test (missing @playwright/test import)"},
+    {"name": "no test call", "spec": "import { expect } from '@playwright/test';\nconst a = 1;\n", "reason": "no test() found"},
+    {"name": "disallowed import", "spec": "import { test } from '@playwright/test';\nimport { exec } from 'child_process';\ntest('a', async () => {});\n", "reason": "disallowed import: child_process"},
+    {"name": "require", "spec": "import { test } from '@playwright/test';\nconst fs = require('fs');\ntest('a', async () => {});\n", "reason": "require() is not allowed"},
+    {"name": "dynamic import", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { await import('fs'); });\n", "reason": "dynamic import() is not allowed"},
+    {"name": "eval", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { eval('1'); });\n", "reason": "eval() is not allowed"},
+    {"name": "eval with space", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { eval ('1'); });\n", "reason": "eval() is not allowed"},
+    {"name": "word boundary (myeval is ok)", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { myeval('1'); xrequire('a'); });\n", "reason": ""}
+  ],
+  "too_large": {"prefix": "import { test } from '@playwright/test';\ntest('a', async () => {});\n//", "pad_char": "x", "total_bytes": 102401, "reason": "spec too large (max 100 KB)"}
+}

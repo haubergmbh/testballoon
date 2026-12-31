@@ -1,0 +1,20 @@
+{
+  "last.title": "Letzter Lauf",
+  "last.older": "Älterer Lauf",
+  "last.open": "Ergebnis öffnen",
+  "last.runs": "Alle Läufe",
+  "last.previous": "Vorheriger Lauf",
+  "last.previousShort": "Vorheriger",
+  "last.next": "Nächster Lauf",
+  "last.nextShort": "Nächster",
+  "last.failed": "Fehlgeschlagen: {what}",
+  "last.before": "davor: {status} ({time})",
+  "last.none": "Noch kein Lauf",
+  "last.noneOn": "Noch kein Lauf für {site}",
+  "last.hidden": "Ausgeblendete Läufe anzeigen ({n})",
+  "last.why.smoke": "Der erste Test zeigt, ob deine Seite funktioniert.",
+  "last.why.load": "Ein kleiner Lasttest zeigt, wie schnell deine Seite mit vielen Besuchern antwortet.",
+  "last.why.security": "Die erste Prüfung zeigt, ob deine Seite bekannte Lücken hat.",
+  "last.why.accessibility": "Die erste Prüfung zeigt, wo Menschen an deiner Seite scheitern.",
+  "last.why.lighthouse": "Die erste Messung zeigt, ob deine Seite gefunden wird und schnell lädt."
+}

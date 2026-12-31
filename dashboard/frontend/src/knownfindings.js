@@ -1,0 +1,165 @@
+// Findings of accessibility (axe) and security (ZAP, Nuclei, base check) that have a plain explanation: texts
+// finding.<id>.title, .why, .todo. names: finding names or references in lower case, a trailing * matches the start.
+// A finding without an entry keeps the original name and description of the tool.
+export const A11Y_FINDINGS = [
+  {
+    id: 'buttons-without-a-name',
+    who: 'dev',
+    names: ['buttons must have discernible text', 'input buttons must have discernible text', 'summary elements must have discernible text'],
+  },
+  { id: 'links-without-text', who: 'self', names: ['links must have discernible text'] },
+  {
+    id: 'images-without-a-description',
+    who: 'self',
+    names: [
+      'images must have alternative text',
+      'image buttons must have alternative text',
+      '<svg> elements with an img*',
+      '[role="img"]*',
+      '<object> elements must have alternative text',
+      'active <area> elements must have alternative text',
+    ],
+  },
+  {
+    id: 'form-fields-without-a-label',
+    who: 'dev',
+    names: [
+      'form elements must have labels',
+      'select element must have an accessible name',
+      'aria input fields must have an accessible name',
+      'aria toggle fields must have an accessible name',
+    ],
+  },
+  {
+    id: 'too-little-contrast',
+    who: 'dev',
+    names: ['elements must meet minimum color contrast ratio thresholds', 'elements must meet enhanced color contrast ratio thresholds'],
+  },
+  { id: 'links-recognisable-by-colour-only', who: 'dev', names: ['links must be distinguishable without relying on color'] },
+  {
+    id: 'language-of-the-page-is-missing-or-wrong',
+    who: 'dev',
+    names: [
+      '<html> element must have a lang attribute',
+      '<html> element must have a valid value for the lang attribute',
+      'lang attribute must have a valid value',
+      'html elements with lang and xml:lang*',
+    ],
+  },
+  { id: 'page-title-is-missing', who: 'self', names: ['documents must have <title> element to aid in navigation'] },
+  {
+    id: 'embedded-content-without-a-name',
+    who: 'dev',
+    names: ['frames must have an accessible name', 'frames must have a unique title attribute', 'frames with focusable content must not have tabindex=-1'],
+  },
+  { id: 'no-direct-way-to-the-content', who: 'dev', names: ['page must have means to bypass repeated blocks'] },
+  {
+    id: 'lists-are-built-incorrectly',
+    who: 'dev',
+    names: ['<ul> and <ol> must only*', '<li> elements must be contained*', '<dl> elements must only*', '<dt> and <dd> elements must be contained*'],
+  },
+  {
+    id: 'tables-without-clear-header-cells',
+    who: 'dev',
+    names: ['table cell headers attributes*', 'table headers in a data table*', 'data or header cells must not*', 'non-empty <td> elements*'],
+  },
+  { id: 'zooming-is-blocked', who: 'dev', names: ['zooming and scaling must not be disabled'] },
+  { id: 'page-reloads-by-itself', who: 'dev', names: ['delayed refresh*'] },
+  { id: 'area-cannot-be-reached-by-keyboard', who: 'dev', names: ['scrollable region must have keyboard access', 'server-side image maps must not be used'] },
+  {
+    id: 'hidden-content-can-still-be-focused',
+    who: 'dev',
+    names: ['aria hidden element must not be focusable*', 'aria-hidden="true" must not be present on the document body'],
+  },
+  { id: 'controls-are-nested', who: 'dev', names: ['interactive controls must not be nested'] },
+  { id: 'buttons-too-small-or-too-close', who: 'dev', names: ['all touch targets must be 24px large*'] },
+  { id: 'video-or-audio-without-captions', who: 'self', names: ['<video> elements must have captions', '<audio> elements must have a captions track'] },
+  {
+    id: 'content-starts-or-moves-by-itself',
+    who: 'self',
+    names: ['<video> or <audio> elements must not play automatically', '<blink> elements*', '<marquee> elements*'],
+  },
+  { id: 'autofill-is-set-up-incorrectly', who: 'dev', names: ['autocomplete attribute must be used correctly'] },
+  {
+    id: 'custom-controls-without-a-name',
+    who: 'dev',
+    names: ['aria commands must have an accessible name', 'aria meter nodes*', 'aria progressbar nodes*', 'aria tab nodes*', 'aria tooltip nodes*'],
+  },
+  {
+    id: 'hints-for-screen-readers-are-wrong',
+    who: 'dev',
+    names: [
+      'elements must only use supported aria attributes',
+      'elements must only use permitted aria attributes',
+      'required aria attributes must be provided',
+      'aria attributes must *',
+      'aria roles used must*',
+      'certain aria roles must*',
+      'deprecated aria roles*',
+      'aria-roledescription must*',
+      'aria-braille attributes*',
+      'ids used in aria and labels must be unique',
+      'ids of active elements must be unique',
+    ],
+  },
+  { id: 'text-spacing-cannot-be-adjusted', who: 'dev', names: ['inline text spacing must be adjustable with custom stylesheets'] },
+  { id: 'form-fields-with-several-labels', who: 'dev', names: ['form field must not have multiple label elements'] },
+  { id: 'visible-text-and-announced-name-do-not-match', who: 'dev', names: ['elements must have their visible text as part of their accessible name'] },
+  { id: 'page-works-in-one-screen-orientation-only', who: 'dev', names: ['css media queries must not lock display orientation'] },
+  { id: 'headings-are-only-bold-text', who: 'self', names: ['styled <p> elements must not be used as headings'] },
+]
+
+export const SECURITY_FINDINGS = [
+  {
+    id: 'certificate-is-invalid-or-expires-soon',
+    who: 'host',
+    names: ['https certificate not trusted', 'certificate could not be read', 'certificate expires*'],
+  },
+  { id: 'page-is-also-reachable-without-encryption', who: 'host', names: ['http does not redirect to https', 'secure pages include mixed content*'] },
+  { id: 'encryption-is-not-enforced', who: 'host', names: ['strict-transport-security*', 'hsts*'] },
+  {
+    id: 'no-sufficient-protection-against-injected-scripts',
+    who: 'dev',
+    names: ['content security policy (csp) header not set', 'content-security-policy missing', 'csp: *'],
+  },
+  {
+    id: 'page-can-be-embedded-in-other-sites',
+    who: 'host',
+    names: ['missing anti-clickjacking header', 'clickjacking protection missing', 'multiple x-frame-options header entries'],
+  },
+  { id: 'browser-guesses-the-file-type', who: 'host', names: ['x-content-type-options*'] },
+  {
+    id: 'additional-protective-headers-are-missing',
+    who: 'host',
+    names: [
+      'referrer-policy missing',
+      'permissions-policy missing',
+      'permissions policy header not set',
+      'insufficient site isolation*',
+      'cross-origin-*',
+      'http missing security headers',
+    ],
+  },
+  { id: 'cookies-are-not-protected-well-enough', who: 'dev', names: ['cookie *', 'cookie without*', 'cookie no*'] },
+  {
+    id: 'server-reveals-technical-details',
+    who: 'host',
+    names: ['server leaks*', 'x-aspnet-version*', 'x-debug-token*', 'x-backend-server*', 'x-chromelogger-data*', 'x-powered-by*'],
+  },
+  { id: 'outdated-library-with-a-known-hole', who: 'dev', names: ['vulnerable js library*'] },
+  { id: 'server-encryption-with-a-known-hole', who: 'host', names: ['heartbleed*'] },
+  { id: 'scripts-from-other-servers', who: 'dev', names: ['cross-domain javascript source file inclusion', 'sub resource integrity attribute missing'] },
+  { id: 'other-sites-may-fetch-data', who: 'dev', names: ['cross-domain misconfiguration', 'cors *'] },
+  { id: 'forms-without-protection-against-forged-actions', who: 'dev', names: ['absence of anti-csrf tokens'] },
+  {
+    id: 'page-reveals-internal-information',
+    who: 'dev',
+    names: ['application error disclosure', 'information disclosure - *', 'private ip disclosure', 'timestamp disclosure*', 'big redirect detected*'],
+  },
+  {
+    id: 'internal-files-are-publicly-accessible',
+    who: 'host',
+    names: ['directory browsing*', 'directory listing*', 'hidden file found', 'git-config', 'git configuration*', 'env file*', 'generic-env', 'exposed *'],
+  },
+  { id: 'pages-may-be-cached', who: 'host', names: ['re-examine cache-control directives', 'retrieved from cache', 'storable*', 'non-storable content'] },
+]

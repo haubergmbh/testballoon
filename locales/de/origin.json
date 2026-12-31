@@ -1,0 +1,6 @@
+{
+  "origin.manual": "Manuell",
+  "origin.scheduled": "Geplant",
+  "origin.event": "Automatisch",
+  "origin.webhook": "Webhook"
+}

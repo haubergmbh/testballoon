@@ -1,0 +1,11 @@
+# Style of the Python code: ruff check . && ruff format .
+line-length = 160
+src = ["dashboard", "db", "ingest"]
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "W", "I", "UP"]
+ignore = [
+  "E501",  # the formatter wraps; long texts stay
+  "UP031",  # %s in SQL and in texts from the language packs
+]

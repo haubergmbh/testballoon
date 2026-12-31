@@ -1,0 +1,6 @@
+{
+  "tz.title": "Zeitzone",
+  "tz.label": "Zeitzone des Dashboards",
+  "tz.auto": "Automatisch ({zone})",
+  "tz.now": "Aktuelle Uhrzeit"
+}

@@ -1,0 +1,21 @@
+{
+  "qa.passrate": "Bestandene Tests in %",
+  "qa.question": "Funktioniert deine Seite so, wie sie soll?",
+  "qa.lab": "Geprüft wird nur, was in den Tests steht.",
+  "qa.historyHint": "Gleiche Adresse und gleiche Testart",
+  "qa.part.failed": "Fehlgeschlagen",
+  "qa.part.flaky": "Wackelig",
+  "qa.part.passed": "Bestanden",
+  "qa.hint.failed": "Tests, die ihr Ziel nicht erreicht haben.",
+  "qa.hint.flaky": "Tests, die erst beim zweiten Versuch klappen.",
+  "qa.hint.passed": "Tests, die ihr Ziel erreicht haben.",
+  "qa.h.ok": "Alles funktioniert",
+  "qa.h.warn": "Alles funktioniert, aber nicht immer auf Anhieb",
+  "qa.h.down": "Nicht alles funktioniert",
+  "qa.h.runFailed": "Der Lauf ist fehlgeschlagen",
+  "qa.failedWhy": "Besucher scheitern wahrscheinlich an derselben Stelle.",
+  "qa.failedTodo": "Spiele die Schritte im Browser nach. Funktioniert alles, passt der Test nicht mehr zur Seite und muss angepasst werden.",
+  "qa.flakyTitle": "Tests klappen erst beim zweiten Versuch",
+  "qa.flakyWhy": "Meist lädt etwas unterschiedlich schnell. Besucher können denselben Aussetzer erleben.",
+  "qa.flakyTodo": "Prüfe langsame Seitenteile oder lass den Test auf sichtbare Inhalte warten statt auf feste Zeiten."
+}

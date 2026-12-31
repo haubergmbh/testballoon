@@ -1,0 +1,6 @@
+{
+  "dl.title": "Download results",
+  "dl.intro": "All results in one JSON file, to keep or for other programs: runs with findings, single checks, AI evaluations and notes, plus the monitoring.",
+  "dl.without": "Screenshots, traces, saved tests, settings and passwords are not included. The file cannot be imported again. Hidden entries are included and marked.",
+  "dl.button": "Download JSON file"
+}

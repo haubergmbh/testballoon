@@ -1,0 +1,8 @@
+{
+  "acc.admin": "Admin-Konto",
+  "acc.email": "E-Mail",
+  "acc.emailHint": "Ändern: DASH_ADMIN_EMAIL in der .env anpassen und das Dashboard neu starten.",
+  "acc.install": "Installation",
+  "acc.edition": "Ausgabe",
+  "acc.version": "Version"
+}

@@ -1,0 +1,11 @@
+{
+  "mailtext.confirm.subject": "TestBalloon: Adresse bestätigen",
+  "mailtext.confirm.text": "Jemand hat diese Adresse eingetragen, um Hinweise aus einem TestBalloon-Dashboard zu erhalten. Öffne den Link und bestätige, um sie zu bekommen. War das nicht für dich gedacht, ignoriere diese Mail. Der Link ist 7 Tage gültig.",
+  "mailtext.anomaly.subject": "TestBalloon: Bitte sieh dir das an",
+  "mailtext.anomaly.text": "Eine überwachte Seite oder ein Test zeigt etwas Neues, das du dir ansehen solltest. Die Details stehen im Dashboard.",
+  "mailtext.test.subject": "TestBalloon: Testmail",
+  "mailtext.test.text": "Der Mailserver ist richtig eingerichtet. Dein Dashboard kann Mails verschicken.",
+  "mailtext.clear.subject": "TestBalloon: Entwarnung",
+  "mailtext.clear.text": "Was auffällig war, ist wieder in Ordnung.",
+  "mailtext.stop": "Diese Mails abbestellen"
+}

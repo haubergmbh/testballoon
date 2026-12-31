@@ -1,0 +1,21 @@
+# Pull requests for newer versions, once a month and grouped. Versions younger than a week wait.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/dashboard/frontend, /dashboard/smoke, /runner]
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      npm: {patterns: ["*"]}
+  - package-ecosystem: docker
+    directories: [/dashboard, /ingest, /runner]
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      images: {patterns: ["*"]}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      actions: {patterns: ["*"]}

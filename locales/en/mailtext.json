@@ -1,0 +1,11 @@
+{
+  "mailtext.confirm.subject": "TestBalloon: confirm your address",
+  "mailtext.confirm.text": "Someone entered this address to receive notices from a TestBalloon dashboard. Open the link and confirm to receive them. If this was not meant for you, ignore this mail. The link is valid for 7 days.",
+  "mailtext.anomaly.subject": "TestBalloon: something needs your attention",
+  "mailtext.anomaly.text": "A monitored page or a test shows something new that needs a look. You find the details in the dashboard.",
+  "mailtext.test.subject": "TestBalloon: test mail",
+  "mailtext.test.text": "The mail server is set up correctly. Your dashboard can send mails.",
+  "mailtext.clear.subject": "TestBalloon: all clear",
+  "mailtext.clear.text": "What needed attention is fine again.",
+  "mailtext.stop": "Stop these mails"
+}

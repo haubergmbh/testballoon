@@ -1,0 +1,11 @@
+{
+  "name": "testballoon-dashboard-smoke",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Browser tests of the dashboard interface with Playwright (not part of the image).",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}

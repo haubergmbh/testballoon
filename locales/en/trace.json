@@ -1,0 +1,7 @@
+{
+  "trace.title": "Trace",
+  "trace.frame": "TestBalloon QA trace",
+  "trace.credit": "Trace viewer based on Playwright · Apache-2.0",
+  "trace.newTab": "Open in new tab",
+  "trace.close": "Close"
+}

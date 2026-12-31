@@ -1,0 +1,6 @@
+{
+  "again.start": "Erneut starten",
+  "again.planGone": "Der gespeicherte Test von damals ist nicht mehr da. Wähle, was getestet werden soll.",
+  "again.check": "Nicht alles aus dem alten Lauf ist noch bekannt. Bitte prüfe, was getestet werden soll.",
+  "again.fail": "Die Einstellungen dieses Laufs konnten nicht geladen werden."
+}

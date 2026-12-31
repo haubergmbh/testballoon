@@ -1,0 +1,18 @@
+{
+  "rep.create": "Report erstellen",
+  "rep.run": "Ein Lauf",
+  "rep.runText": "Urteil, Prüfungen und Befunde",
+  "rep.compare": "Ein Vergleich",
+  "rep.compareText": "Was hat sich geändert?",
+  "rep.section": "Ganzer Bereich",
+  "rep.sectionText": "Letzter Stand, Verlauf und Läufe",
+  "rep.list": "Alle Läufe",
+  "rep.listText": "Liste der Läufe",
+  "rep.noRuns": "Noch kein Lauf",
+  "rep.noCompare": "Noch kein gespeicherter Vergleich",
+  "rep.ai": "KI-Auswertungen",
+  "rep.aiNone": "Noch keine KI-Auswertung. Du startest sie im Ergebnis eines Laufs.",
+  "rep.runOf": "Lauf von {time}",
+  "rep.back": "Reports",
+  "rep.enterprise": "PDF-Reports für Läufe, Vergleiche und Bereiche gibt es mit"
+}

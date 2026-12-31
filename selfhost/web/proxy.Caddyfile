@@ -1,0 +1,17 @@
+# The runner API (8091) and the ingest are never routed.
+{
+	admin off
+	auto_https off
+}
+:8081 {
+	header -Server
+	reverse_proxy dashboard:8090 {
+		# Keep what your web server says about the visitor; only this server can reach the port.
+		header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+		header_up X-Forwarded-Proto https
+	}
+}
+# Health check and status page, not published.
+:8080 {
+	reverse_proxy /healthz dashboard:8090
+}

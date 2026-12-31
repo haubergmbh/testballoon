@@ -1,0 +1,16 @@
+{
+  "q.stop": "Stoppen",
+  "q.stopping": "Wird gestoppt",
+  "q.stopTitle": "Diesen Test stoppen",
+  "q.waitsFor": "Eingereiht, wartet auf: {zones}",
+  "q.stopFail": "Der Test konnte nicht gestoppt werden. Versuch es noch einmal.",
+  "q.ended": "Dieser Test ist bereits beendet.",
+  "q.finishedFirst": "Der Test war schon fertig, bevor er gestoppt werden konnte. Das Ergebnis ist vollständig.",
+  "q.overview": "Warteschlange und letzte Läufe",
+  "q.openResult": "Ergebnis öffnen",
+  "q.openSection": "Bereich öffnen",
+  "q.noOpen": "Aktuell wartet nichts auf Ausführung.",
+  "q.behind": "Wartet, bis ein laufender Test fertig ist. Platz {n} in der Warteschlange.",
+  "q.showRunning": "Laufenden Test zeigen",
+  "q.asks": "Nicht alle Standorte sind bereit: fortsetzen oder stoppen?"
+}

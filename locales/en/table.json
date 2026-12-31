@@ -1,0 +1,8 @@
+{
+  "table.more": "More actions",
+  "table.sortBy": "Sort: {name}",
+  "table.range": "{from}–{to} of {n}",
+  "table.perPage": "{n} per page",
+  "table.filter": "Filter…",
+  "table.filterLabel": "Filter table"
+}

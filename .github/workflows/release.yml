@@ -1,0 +1,127 @@
+# Builds the three images, installs, updates and rolls back with them, then pushes them and drafts a release with the
+# installation package and the bills of materials. Nothing is pushed before the installation test is green.
+# Afterwards: commit the versions.env from the draft as selfhost/versions.env, then publish the draft.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without v, e.g. 0.2.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      IMAGES: ghcr.io/${{ github.repository_owner }}/testballoon
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version is new
+        run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a version: $VERSION"; exit 1; }
+          if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::error::v$VERSION is already published"; exit 1
+          fi
+      # With the containerd image store Docker asks a registry on localhost only by HTTPS; the installation test starts one with HTTP.
+      - name: Docker with the classic image store
+        run: |
+          cfg=/etc/docker/daemon.json
+          { sudo cat $cfg 2>/dev/null || echo '{}'; } | jq '.features["containerd-snapshotter"] = false' >/tmp/daemon.json
+          sudo install -m 644 /tmp/daemon.json $cfg
+          sudo systemctl restart docker
+          docker info --format '{{.ServerVersion}} {{.Driver}}'
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        run: |
+          docker buildx build --load --provenance=false -f dashboard/Dockerfile --build-arg "DASHBOARD_VERSION=v$VERSION" -t "$IMAGES-dashboard:v$VERSION" .
+          docker buildx build --load --provenance=false -f ingest/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-ingest:v$VERSION" .
+          docker buildx build --load --provenance=false -f runner/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-runner:v$VERSION" .
+      - name: Install, update and roll back with these images
+        run: |
+          POSTGRES=$(sed -n 's/^POSTGRES_IMAGE=//p' selfhost/versions.env)
+          CADDY=$(sed -n 's/^CADDY_IMAGE=//p' selfhost/versions.env)
+          docker pull -q "$POSTGRES" && docker pull -q "$CADDY"
+          docker tag "$POSTGRES" postgres:18-alpine && docker tag "$CADDY" caddy:2-alpine
+          DASHBOARD="$IMAGES-dashboard:v$VERSION" INGEST="$IMAGES-ingest:v$VERSION" RUNNER="$IMAGES-runner:v$VERSION" selfhost/test_install.sh
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push and pin
+        run: |
+          mkdir out
+          pin() { # pin NAME VARIABLE
+            local digest
+            digest=$(docker push "$IMAGES-$1:v$VERSION" | grep -oE 'sha256:[0-9a-f]{64}' | tail -n 1)
+            [ -n "$digest" ] || { echo "::error::no digest for $1"; exit 1; }
+            sed -i "s#^$2=.*#$2=$IMAGES-$1:v$VERSION@$digest#" selfhost/versions.env
+          }
+          sed -i "s/^TESTBALLOON_VERSION=.*/TESTBALLOON_VERSION=$VERSION/" selfhost/versions.env
+          pin dashboard DASHBOARD_IMAGE
+          pin ingest INGEST_IMAGE
+          pin runner RUNNER_IMAGE
+          python3 dashboard/test_selfhost_package.py
+          cp selfhost/versions.env out/
+          tar -C selfhost --exclude 'test_*' --owner=0 --group=0 --numeric-owner --transform 's#^\.#testballoon#;s#^[LN]#testballoon/&#' \
+            -czf "out/testballoon-os-$VERSION.tar.gz" . -C .. LICENSE NOTICE
+          tar -tzf "out/testballoon-os-$VERSION.tar.gz" >files
+          for f in LICENSE NOTICE README.md testballoon.sh compose.yml versions.env; do
+            grep -qx "testballoon/$f" files || { echo "::error::$f is missing in the package"; exit 1; }
+          done
+          (cd out && sha256sum "testballoon-os-$VERSION.tar.gz" >"testballoon-os-$VERSION.tar.gz.sha256")
+      # The runner image is unpacked twice for its bill of materials, the build cache would fill the disk.
+      - name: Free disk space
+        run: |
+          docker buildx prune --all --force >/dev/null
+          docker container prune --force >/dev/null
+          docker volume prune --all --force >/dev/null
+          sudo rm -rf /usr/local/lib/android
+          df -h /
+      - name: Bill of materials of the dashboard
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGES }}-dashboard:v${{ inputs.version }}
+          output-file: out/dashboard.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Bill of materials of the ingest
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGES }}-ingest:v${{ inputs.version }}
+          output-file: out/ingest.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Bill of materials of the runner
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.IMAGES }}-runner:v${{ inputs.version }}
+          output-file: out/runner.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Draft the release
+        run: |
+          gh release delete "v$VERSION" --yes 2>/dev/null || true
+          guide="https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/selfhost/README.md"
+          {
+            awk -v h="## $VERSION" 'index($0, "## ") == 1 { on = $0 == h; next } on' CHANGELOG.md
+            printf '\n## Install or update\n\nDownload `testballoon-os-%s.tar.gz` below and follow the [guide](%s).\n' "$VERSION" "$guide"
+            printf '\n## Files\n\n- `testballoon-os-%s.tar.gz`: the installation package, with its SHA-256 checksum\n' "$VERSION"
+            printf -- '- `*.spdx.json`: software bill of materials (SBOM) of each image\n- `versions.env`: the images of this version, pinned by digest\n'
+          } >notes.md
+          gh release create "v$VERSION" --draft --target main --title "TestBalloon $VERSION" --notes-file notes.md out/*
+          cat selfhost/versions.env >>"$GITHUB_STEP_SUMMARY"

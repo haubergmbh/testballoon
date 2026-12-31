@@ -1,0 +1,8 @@
+{
+  "info.aboutReport": "Über dieses Ergebnis",
+  "info.basedOn": "Geprüft mit {tool}",
+  "info.scanner": "dem Security-Scanner",
+  "info.checkdb": "Prüfdatenbank {v}",
+  "info.engine": "Engine {v}",
+  "info.noVersion": "Version nicht gemeldet"
+}

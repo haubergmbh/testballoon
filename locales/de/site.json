@@ -1,0 +1,7 @@
+{
+  "site.label": "Website",
+  "site.all": "Alle Websites",
+  "site.noRun": "Noch kein Lauf",
+  "site.runs": "{n} Läufe · zuletzt {time}",
+  "site.run": "1 Lauf · {time}"
+}

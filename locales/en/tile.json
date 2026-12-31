@@ -1,0 +1,7 @@
+{
+  "tile.of": "of {n}",
+  "tile.passed": "tests passed",
+  "tile.day": "reachable in 24 hours",
+  "tile.lowest": "lowest value in 24 hours",
+  "tile.active": "{n} of {max} checks active"
+}

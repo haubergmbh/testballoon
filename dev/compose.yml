@@ -1,0 +1,11 @@
+# For development: the services of selfhost/compose.yml, built from this folder. Used by dev/start.sh.
+services:
+  ingest:
+    image: testballoon-ingest:dev
+    build: {context: .., dockerfile: ingest/Dockerfile}
+  dashboard:
+    image: testballoon-dashboard:dev
+    build: {context: .., dockerfile: dashboard/Dockerfile}
+  runner:
+    image: testballoon-runner:dev
+    build: {context: .., dockerfile: runner/Dockerfile}

@@ -1,0 +1,12 @@
+{
+  "prompt.title": "KI-Prompt",
+  "prompt.intro": "Diese Anweisung geht bei jeder KI-Anfrage dieses Bereichs mit an deinen KI-Anbieter. Schreibe keine Kennwörter hinein. Was für alle Bereiche gilt, steht besser in den allgemeinen Einstellungen unter „KI-Anbieter“.",
+  "prompt.label": "Deine Anweisung",
+  "prompt.example": "Zum Beispiel: Unsere Website läuft mit WordPress auf nginx.",
+  "prompt.site.intro": "Je mehr die KI über deine Website weiß, desto besser passen ihre Antworten. Der Text geht in jedem Bereich mit an deinen KI-Anbieter. Schreibe keine Kennwörter hinein.",
+  "prompt.site.label": "Über deine Website",
+  "prompt.site.example": "Zum Beispiel:\nOnline-Shop für Gartenmöbel, die meisten Besucher kommen mit dem Handy.\nSystem: WordPress mit WooCommerce.\nServer: nginx, Webhosting ohne eigenen Serverzugang.\nUmsetzung: Texte ändern wir selbst, Technik übernimmt eine Agentur.",
+  "prompt.site.save": "Angaben speichern",
+  "prompt.save": "Prompt speichern",
+  "prompt.reset": "Vorlage einsetzen"
+}

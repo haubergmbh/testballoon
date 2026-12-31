@@ -1,0 +1,445 @@
+/* Our drawn icons in place of the Bootstrap ones, for the core and for plugins: the class names stay, the picture is a
+   mask in the colour of the text. A name without a drawing keeps its Bootstrap icon. */
+.bi-check2-circle::before,
+.bi-check-circle::before,
+.bi-speedometer2::before,
+.bi-shield-check::before,
+.bi-universal-access::before,
+.bi-lightning-charge::before,
+.bi-heart-pulse::before,
+.bi-pencil::before,
+.bi-eye::before,
+.bi-eye-slash::before,
+.bi-stars::before,
+.bi-magic::before,
+.bi-globe2::before,
+.bi-trash::before,
+.bi-trash3::before,
+.bi-sliders::before,
+.bi-gear::before,
+.bi-search::before,
+.bi-download::before,
+.bi-file-earmark-arrow-down::before,
+.bi-chevron-right::before,
+.bi-chevron-left::before,
+.bi-chevron-down::before,
+.bi-chevron-up::before,
+.bi-arrow-left::before,
+.bi-arrow-right::before,
+.bi-layout-split::before,
+.bi-arrow-repeat::before,
+.bi-arrow-clockwise::before,
+.bi-plus::before,
+.bi-plus-lg::before,
+.bi-check::before,
+.bi-check2::before,
+.bi-check-lg::before,
+.bi-x-lg::before,
+.bi-x-circle::before,
+.bi-check-circle-fill::before,
+.bi-exclamation-triangle-fill::before,
+.bi-x-circle-fill::before,
+.bi-info-circle-fill::before,
+.bi-question-circle-fill::before,
+.bi-upload::before,
+.bi-slash-circle::before,
+.bi-puzzle::before,
+.bi-play-fill::before,
+.bi-stop-fill::before,
+.bi-filetype-csv::before,
+.bi-filetype-pdf::before,
+.bi-file-earmark-text::before,
+.bi-exclamation-triangle::before,
+.bi-copy::before,
+.bi-clock::before,
+.bi-card-checklist::before,
+.bi-list-check::before,
+.bi-box-arrow-up-right::before,
+.bi-three-dots::before,
+.bi-question-circle::before,
+.bi-person::before,
+.bi-people::before,
+.bi-list::before,
+.bi-key::before,
+.bi-info-circle::before,
+.bi-grid-1x2::before,
+.bi-grid-3x3-gap::before,
+.bi-funnel::before,
+.bi-dash::before,
+.bi-dash-lg::before,
+.bi-code-slash::before,
+.bi-cloud::before,
+.bi-box-arrow-right::before,
+.bi-database-check::before,
+.bi-database-up::before,
+.bi-bug::before,
+.bi-lock::before,
+.bi-hdd-network::before,
+.bi-chat-dots::before,
+.bi-list-ul::before,
+.bi-archive::before,
+.bi-collection::before,
+.bi-arrow-down-up::before,
+.bi-arrow-up-short::before,
+.bi-arrow-down-short::before,
+.bi-arrow-down::before,
+.bi-arrow-up-right::before,
+.bi-arrow-down-right::before,
+.bi-zoom-in::before,
+.bi-zoom-out::before,
+.bi-fullscreen::before,
+.bi-arrows-fullscreen::before,
+.bi-arrows-move::before,
+.bi-send::before,
+.bi-tag::before,
+.bi-record-circle::before,
+.bi-circle::before,
+.bi-square::before,
+.bi-dash-circle::before,
+.bi-cpu::before,
+.bi-pc-display::before,
+.bi-activity::before,
+.bi-translate::before,
+.bi-tools::before,
+.bi-film::before,
+.bi-fonts::before,
+.bi-type-bold::before,
+.bi-type-italic::before,
+.bi-emoji-smile::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.bi-check2-circle::before,
+.bi-check-circle::before {
+  --icon: url('../brand/icons/check-circle.svg');
+}
+.bi-speedometer2::before {
+  --icon: url('../brand/icons/area-load.svg');
+}
+.bi-shield-check::before {
+  --icon: url('../brand/icons/area-security.svg');
+}
+.bi-universal-access::before {
+  --icon: url('../brand/icons/area-accessibility.svg');
+}
+.bi-lightning-charge::before {
+  --icon: url('../brand/icons/area-seo.svg');
+}
+.bi-heart-pulse::before {
+  --icon: url('../brand/icons/area-monitoring.svg');
+}
+.bi-pencil::before {
+  --icon: url('../brand/icons/edit.svg');
+}
+.bi-eye::before {
+  --icon: url('../brand/icons/eye.svg');
+}
+.bi-eye-slash::before {
+  --icon: url('../brand/icons/eye-off.svg');
+}
+.bi-stars::before,
+.bi-magic::before {
+  --icon: url('../brand/icons/ai.svg');
+}
+.bi-globe2::before {
+  --icon: url('../brand/icons/globe.svg');
+}
+.bi-trash::before,
+.bi-trash3::before {
+  --icon: url('../brand/icons/trash.svg');
+}
+.bi-sliders::before,
+.bi-gear::before {
+  --icon: url('../brand/icons/settings.svg');
+}
+.bi-search::before {
+  --icon: url('../brand/icons/search.svg');
+}
+.bi-download::before,
+.bi-file-earmark-arrow-down::before {
+  --icon: url('../brand/icons/download.svg');
+}
+.bi-chevron-right::before {
+  --icon: url('../brand/icons/chevron-right.svg');
+}
+.bi-chevron-left::before {
+  --icon: url('../brand/icons/chevron-left.svg');
+}
+.bi-chevron-down::before {
+  --icon: url('../brand/icons/chevron-down.svg');
+}
+.bi-chevron-up::before {
+  --icon: url('../brand/icons/chevron-up.svg');
+}
+.bi-arrow-left::before {
+  --icon: url('../brand/icons/arrow-left.svg');
+}
+.bi-arrow-right::before {
+  --icon: url('../brand/icons/arrow-right.svg');
+}
+.bi-layout-split::before {
+  --icon: url('../brand/icons/compare.svg');
+}
+.bi-arrow-repeat::before,
+.bi-arrow-clockwise::before {
+  --icon: url('../brand/icons/running.svg');
+}
+.bi-plus::before,
+.bi-plus-lg::before {
+  --icon: url('../brand/icons/plus.svg');
+}
+.bi-check::before,
+.bi-check2::before,
+.bi-check-lg::before {
+  --icon: url('../brand/icons/check.svg');
+}
+.bi-x-lg::before {
+  --icon: url('../brand/icons/x.svg');
+}
+.bi-x-circle::before {
+  --icon: url('../brand/icons/x-circle.svg');
+}
+.bi-check-circle-fill::before {
+  --icon: url('../brand/icons/check-circle-fill.svg');
+}
+.bi-exclamation-triangle-fill::before {
+  --icon: url('../brand/icons/warning-fill.svg');
+}
+.bi-x-circle-fill::before {
+  --icon: url('../brand/icons/x-circle-fill.svg');
+}
+.bi-info-circle-fill::before {
+  --icon: url('../brand/icons/info-fill.svg');
+}
+.bi-question-circle-fill::before {
+  --icon: url('../brand/icons/help-fill.svg');
+}
+.bi-upload::before {
+  --icon: url('../brand/icons/upload.svg');
+}
+.bi-slash-circle::before {
+  --icon: url('../brand/icons/skipped.svg');
+}
+.bi-puzzle::before {
+  --icon: url('../brand/icons/plugin.svg');
+}
+.bi-play-fill::before {
+  --icon: url('../brand/icons/play.svg');
+}
+.bi-stop-fill::before {
+  --icon: url('../brand/icons/stop.svg');
+}
+.bi-filetype-csv::before,
+.bi-filetype-pdf::before,
+.bi-file-earmark-text::before {
+  --icon: url('../brand/icons/report.svg');
+}
+.bi-exclamation-triangle::before {
+  --icon: url('../brand/icons/warning.svg');
+}
+.bi-copy::before {
+  --icon: url('../brand/icons/copy.svg');
+}
+.bi-clock::before {
+  --icon: url('../brand/icons/clock.svg');
+}
+.bi-card-checklist::before,
+.bi-list-check::before {
+  --icon: url('../brand/icons/checklist.svg');
+}
+.bi-box-arrow-up-right::before {
+  --icon: url('../brand/icons/external.svg');
+}
+.bi-three-dots::before {
+  --icon: url('../brand/icons/more.svg');
+}
+.bi-question-circle::before {
+  --icon: url('../brand/icons/help.svg');
+}
+.bi-person::before {
+  --icon: url('../brand/icons/user.svg');
+}
+.bi-people::before {
+  --icon: url('../brand/icons/users.svg');
+}
+.bi-list::before {
+  --icon: url('../brand/icons/menu.svg');
+}
+.bi-key::before {
+  --icon: url('../brand/icons/key.svg');
+}
+.bi-info-circle::before {
+  --icon: url('../brand/icons/info.svg');
+}
+.bi-grid-1x2::before,
+.bi-grid-3x3-gap::before {
+  --icon: url('../brand/icons/grid.svg');
+}
+.bi-funnel::before {
+  --icon: url('../brand/icons/filter.svg');
+}
+.bi-dash::before,
+.bi-dash-lg::before {
+  --icon: url('../brand/icons/minus.svg');
+}
+.bi-code-slash::before {
+  --icon: url('../brand/icons/code.svg');
+}
+.bi-cloud::before {
+  --icon: url('../brand/icons/cloud.svg');
+}
+.bi-box-arrow-right::before {
+  --icon: url('../brand/icons/logout.svg');
+}
+.bi-database-check::before,
+.bi-database-up::before {
+  --icon: url('../brand/icons/database.svg');
+}
+.bi-bug::before {
+  --icon: url('../brand/icons/bug.svg');
+}
+.bi-lock::before {
+  --icon: url('../brand/icons/lock.svg');
+}
+.bi-hdd-network::before {
+  --icon: url('../brand/icons/server.svg');
+}
+.bi-chat-dots::before {
+  --icon: url('../brand/icons/chat.svg');
+}
+.bi-list-ul::before {
+  --icon: url('../brand/icons/list.svg');
+}
+.bi-archive::before {
+  --icon: url('../brand/icons/archive.svg');
+}
+.bi-collection::before {
+  --icon: url('../brand/icons/stack.svg');
+}
+.bi-arrow-down-up::before {
+  --icon: url('../brand/icons/sort.svg');
+}
+.bi-arrow-up-short::before {
+  --icon: url('../brand/icons/arrow-up.svg');
+}
+.bi-arrow-down-short::before,
+.bi-arrow-down::before {
+  --icon: url('../brand/icons/arrow-down.svg');
+}
+.bi-arrow-up-right::before {
+  --icon: url('../brand/icons/arrow-up-right.svg');
+}
+.bi-arrow-down-right::before {
+  --icon: url('../brand/icons/arrow-down-right.svg');
+}
+.bi-zoom-in::before {
+  --icon: url('../brand/icons/zoom-in.svg');
+}
+.bi-zoom-out::before {
+  --icon: url('../brand/icons/zoom-out.svg');
+}
+.bi-fullscreen::before,
+.bi-arrows-fullscreen::before {
+  --icon: url('../brand/icons/fullscreen.svg');
+}
+.bi-arrows-move::before {
+  --icon: url('../brand/icons/move.svg');
+}
+.bi-send::before {
+  --icon: url('../brand/icons/send.svg');
+}
+.bi-tag::before {
+  --icon: url('../brand/icons/tag.svg');
+}
+.bi-record-circle::before {
+  --icon: url('../brand/icons/record.svg');
+}
+.bi-circle::before {
+  --icon: url('../brand/icons/circle.svg');
+}
+.bi-square::before {
+  --icon: url('../brand/icons/square.svg');
+}
+.bi-dash-circle::before {
+  --icon: url('../brand/icons/minus-circle.svg');
+}
+.bi-cpu::before {
+  --icon: url('../brand/icons/runner.svg');
+}
+.bi-pc-display::before {
+  --icon: url('../brand/icons/computer.svg');
+}
+.bi-activity::before {
+  --icon: url('../brand/icons/activity.svg');
+}
+.bi-translate::before {
+  --icon: url('../brand/icons/language.svg');
+}
+.bi-tools::before {
+  --icon: url('../brand/icons/tools.svg');
+}
+.bi-film::before {
+  --icon: url('../brand/icons/film.svg');
+}
+.bi-fonts::before {
+  --icon: url('../brand/icons/text.svg');
+}
+.bi-type-bold::before {
+  --icon: url('../brand/icons/bold.svg');
+}
+.bi-type-italic::before {
+  --icon: url('../brand/icons/italic.svg');
+}
+.bi-emoji-smile::before {
+  --icon: url('../brand/icons/emoji.svg');
+}
+
+/* The tile of an area: edge and symbol in one drawing. */
+.sqa-area[data-area='smoke'] {
+  --icon: url('../brand/icons/tile-area-qa.svg');
+}
+.sqa-area--large[data-area='smoke'] {
+  --icon: url('../brand/icons/tile-area-qa-large.svg');
+}
+.sqa-area[data-area='load'] {
+  --icon: url('../brand/icons/tile-area-load.svg');
+}
+.sqa-area--large[data-area='load'] {
+  --icon: url('../brand/icons/tile-area-load-large.svg');
+}
+.sqa-area[data-area='security'] {
+  --icon: url('../brand/icons/tile-area-security.svg');
+}
+.sqa-area--large[data-area='security'] {
+  --icon: url('../brand/icons/tile-area-security-large.svg');
+}
+.sqa-area[data-area='accessibility'] {
+  --icon: url('../brand/icons/tile-area-accessibility.svg');
+}
+.sqa-area--large[data-area='accessibility'] {
+  --icon: url('../brand/icons/tile-area-accessibility-large.svg');
+}
+.sqa-area[data-area='lighthouse'] {
+  --icon: url('../brand/icons/tile-area-seo.svg');
+}
+.sqa-area--large[data-area='lighthouse'] {
+  --icon: url('../brand/icons/tile-area-seo-large.svg');
+}
+.sqa-area[data-area='monitoring'] {
+  --icon: url('../brand/icons/tile-area-monitoring.svg');
+}
+.sqa-area--large[data-area='monitoring'] {
+  --icon: url('../brand/icons/tile-area-monitoring-large.svg');
+}
+
+/* Forced colours would paint the whole box. */
+@media (forced-colors: active) {
+  .bi::before,
+  .sqa-area {
+    forced-color-adjust: none;
+  }
+}

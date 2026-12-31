@@ -1,0 +1,20 @@
+{
+  "pd.section": "Galerie: Parameter-Dimensionen",
+  "pd.mode": "Modus",
+  "pd.modeAuto": "Automatisch (Vorlage)",
+  "pd.modeCustom": "Benutzerdefiniert",
+  "pd.modeOff": "Aus",
+  "pd.autoNone": "Für diesen Test gibt es keine Vorlage, die Gruppierung bleibt aus.",
+  "pd.autoUses": "Nutzt die Vorlage: {dims}",
+  "pd.offNote": "Jede Parameter-Variante erscheint als eigene Kachel.",
+  "pd.param": "Parameter",
+  "pd.paramPh": "z. B. lang",
+  "pd.values": "Werte (Komma-getrennt)",
+  "pd.valuesPh": "z. B. de, en",
+  "pd.label": "Label (optional)",
+  "pd.labelPh": "z. B. Sprache",
+  "pd.add": "Dimension hinzufügen",
+  "pd.remove": "Entfernen",
+  "pd.applyPreset": "Vorlage übernehmen",
+  "pd.noRows": "Noch keine Dimensionen. Füge eine hinzu oder übernimm die Vorlage."
+}

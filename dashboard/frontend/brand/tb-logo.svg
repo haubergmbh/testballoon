@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 250" role="img" aria-label="TestBalloon">
+<style>.b{fill:#71513e}.c{fill:#24221e}@media(prefers-color-scheme:dark){.b{fill:#c9a58c}.c{fill:#f0e0c8}}</style>
+<title>TestBalloon</title>
+<path class="b" d="M135 17 C108 8 81 17 59 36 C36 56 21 81 23 108 C25 139 52 165 77 193 C91 209 104 224 114 237 C116 240 112 243 110 240 C99 225 85 210 73 196 C48 168 20 141 18 109 C16 80 33 53 56 33 C79 13 109 7 135 17 Z"/><path class="b" d="M158 33 C175 48 184 69 185 91 C187 122 172 147 154 167 C133 191 107 214 89 240 C87 242 84 239 86 237 C103 211 130 188 151 164 C168 144 182 121 181 92 C181 70 172 50 157 36 C156 35 156 33 158 33 Z"/><path class="c" d="M70 116 C69 115 72 113 74 115 L92 135 L131 85 C133 82 137 85 135 88 L94 141 C93 143 91 143 89 141 Z"/>
+</svg>

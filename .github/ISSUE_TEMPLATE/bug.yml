@@ -1,0 +1,44 @@
+name: Something does not work
+description: Report a bug
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. Please report **security problems** privately, see [SECURITY.md](https://github.com/haubergmbh/testballoon/blob/main/SECURITY.md).
+        Leave out passwords, keys and personal data, also in logs and pictures.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      placeholder: |
+        1. Open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "It is at the top of the dashboard, next to the logo. Is it about the website or the documentation? Then write \"website\"."
+      placeholder: 0.1.80
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Server and browser
+      placeholder: Ubuntu 24.04, Docker 29, Firefox 146
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "In the folder of the installation: `docker compose logs --tail 100`"
+      render: text

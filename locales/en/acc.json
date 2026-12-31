@@ -1,0 +1,8 @@
+{
+  "acc.admin": "Admin account",
+  "acc.email": "E-mail",
+  "acc.emailHint": "To change it, set DASH_ADMIN_EMAIL in the .env file and restart the dashboard.",
+  "acc.install": "Installation",
+  "acc.edition": "Edition",
+  "acc.version": "Version"
+}

@@ -1,0 +1,34 @@
+{
+  "_comment": "Declarative per-product ViewSpec. kind = what the start button of the section starts. run lists the ordered widgets of a result page; the runner (ProductView.jsx) renders them via the registry. The start page of every section is the same: the last run, then all runs (RunsWidget.jsx). Entries are a widget-type string, or an object {type, ...opts}. Grammar: result (explained result, section = key in resultsections.js) → breakdown (top-N) → run_detail → hidden_findings → info. Comparisons are a page of their own (CompareView.jsx).",
+
+  "smoke": { "kind": "qa", "run": [
+    { "type": "result", "section": "qa" },
+    "run_detail", "hidden_findings", "info"
+  ] },
+
+  "security": { "kind": "security", "run": [
+    { "type": "result", "section": "security" },
+    { "type": "breakdown",
+      "rank": { "source": "findings", "groupBy": "url", "titleKey": "bd.topUrls", "top": 8 },
+      "heatmap": { "groupBy": "owasp", "titleKey": "bd.owaspHotspot", "top": 10 } },
+    "run_detail", "hidden_findings", "info"
+  ] },
+
+  "accessibility": { "kind": "accessibility", "run": [
+    { "type": "result", "section": "a11y" },
+    "run_detail", "hidden_findings", "info"
+  ] },
+
+  "lighthouse": { "kind": "lighthouse", "run": [
+    { "type": "result", "section": "seo" },
+    "run_detail", "hidden_findings", "info",
+    { "type": "note", "textKey": "note.lighthouse" }
+  ] },
+
+  "load": { "kind": "performance", "run": [
+    { "type": "result", "section": "load" },
+    "run_detail", "info"
+  ] },
+
+  "_default": { "kind": "", "run": ["run_detail", "info"] }
+}

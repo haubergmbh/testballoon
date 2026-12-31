@@ -1,0 +1,18 @@
+{
+  "rep.create": "Create a report",
+  "rep.run": "One run",
+  "rep.runText": "Verdict, checks and findings",
+  "rep.compare": "One comparison",
+  "rep.compareText": "What has changed?",
+  "rep.section": "Whole section",
+  "rep.sectionText": "Latest state, history and runs",
+  "rep.list": "All runs",
+  "rep.listText": "List of the runs",
+  "rep.noRuns": "No run yet",
+  "rep.noCompare": "No saved comparison yet",
+  "rep.ai": "AI evaluations",
+  "rep.aiNone": "No AI evaluation yet. You start one in the result of a run.",
+  "rep.runOf": "Run of {time}",
+  "rep.back": "Reports",
+  "rep.enterprise": "PDF reports for runs, comparisons and sections come with"
+}

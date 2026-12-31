@@ -1,0 +1,14 @@
+{
+  "place.change": "Change location",
+  "place.search": "Search a city or click the map",
+  "place.ownStart": "Set the locations for the world map",
+  "place.runnerSet": "Set the location of your runner",
+  "place.runnerChange": "Change the location of your runner",
+  "place.siteSet": "Set the location of your website",
+  "place.siteChange": "Change the location of your website",
+  "place.search.runner": "Where is your runner? Search a city or click the map",
+  "place.search.site": "Where is your website? Search a city or click the map",
+  "place.remove": "Remove the location",
+  "place.none": "No city found. Click the map instead.",
+  "place.auto": "Estimate automatically again"
+}

@@ -1,0 +1,14 @@
+{
+  "start.what": "What should be tested?",
+  "start.standard": "Standard test",
+  "start.standardText": "Start page and sign-in",
+  "start.saved": "Saved test",
+  "start.savedText": "Your own flows",
+  "start.pages": "Page list",
+  "start.pagesText": "Opens every entered page",
+  "start.check": "Check pages",
+  "start.checkText": "Start page and your page list",
+  "start.basecheck": "Basic check",
+  "start.basecheckText": "Gentle, without any attack",
+  "start.which": "Which test?"
+}

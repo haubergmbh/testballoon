@@ -1,0 +1,14 @@
+{
+  "qs.done": "erledigt",
+  "qs.askAdmin": "Das macht ein Admin deines Dashboards.",
+  "qs.openDomains": "Domains öffnen",
+  "qs.title": "QuickStart: Bestätige deine erste Domain",
+  "qs.lead": "Danach kannst du ihre Seiten testen. Wähle einen der beiden Wege.",
+  "qs.name": "QuickStart",
+  "qs.file": "Mit einer Textdatei",
+  "qs.fileText": "Für jede Website. Lege eine kleine Datei auf deine Website, den Inhalt zeigt dir das Dashboard.",
+  "qs.plugin": "Mit dem Moodle-Plugin",
+  "qs.pluginText": "Installiere das Plugin in deinem Moodle und trage dort den Kopplungscode ein. Die Domain bestätigt sich dann selbst.",
+  "qs.github": "Plugin auf GitHub",
+  "qs.code": "Kopplungscode erzeugen"
+}

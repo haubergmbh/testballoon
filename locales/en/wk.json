@@ -1,0 +1,20 @@
+{
+  "wk.title": "Weekly test",
+  "wk.intro": "Starts by itself once a week, without you being signed in. If the server was off at that time, the test starts up to 6 hours later.",
+  "wk.on": "Active",
+  "wk.off": "Paused",
+  "wk.noDomain": "First add a domain under \"Domains\".",
+  "wk.kind": "What to run",
+  "wk.all": "Test everything",
+  "wk.spec": "Saved test",
+  "wk.domain": "Domain",
+  "wk.day": "Day of the week",
+  "wk.at": "Time",
+  "wk.enabled": "Active",
+  "wk.last": "Last appointment",
+  "wk.started": "started",
+  "wk.missed": "not started: {reason}",
+  "wk.delete": "Delete",
+  "wk.sure": "Really delete?",
+  "wk.deleted": "Deleted"
+}

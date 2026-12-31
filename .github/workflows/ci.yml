@@ -1,0 +1,305 @@
+# PR gate: secret scan, Python tests, frontend unit tests + build,
+# Playwright smoke. Runs on every PR (not again after the merge) and weekly in full.
+name: ci
+
+on:
+  pull_request:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Few jobs, because each one starts from scratch. Steps that do not depend on each other run even after a failure
+# (!cancelled()), so one run shows every problem.
+jobs:
+  # No Docker needed, so the small runner is enough.
+  checks:
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Secret scan (gitleaks, PR commits only)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tgz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          if [ -n "${BASE_SHA}" ]; then range="${BASE_SHA}..HEAD"; else range="-1"; fi
+          /tmp/gitleaks git --redact --no-banner --log-opts="${range}" .
+      # Python 3.15 = the image runtime (dashboard + ingest Dockerfiles); 3.14 = the version before.
+      # psycopg2 is stubbed by the tests; argon2-cffi (local login) and cryptography (stored test passwords)
+      # are installed with the image pins.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.14'
+      # Settings in ruff.toml and .prettierrc.json, commands in CONTRIBUTING.md.
+      - name: Code style (Python)
+        if: ${{ !cancelled() }}
+        run: pip install --no-cache-dir "ruff==0.17.8" && ruff check . && ruff format --check .
+      - name: Install argon2-cffi and cryptography (3.14)
+        if: ${{ !cancelled() }}
+        run: pip install --no-cache-dir "argon2-cffi==25.1.0" "cryptography==51.0.1"
+      - name: Dashboard tests (3.14)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard
+        run: for t in test_*.py; do echo "== $t =="; python3 "$t" || exit 1; done
+      - name: Ingest tests (3.14)
+        if: ${{ !cancelled() }}
+        working-directory: ingest
+        run: for t in test_*.py; do echo "== $t =="; python3 "$t" || exit 1; done
+      - name: Migration runner tests (pure) (3.14)
+        if: ${{ !cancelled() }}
+        working-directory: db
+        run: python3 test_dbmigrate.py && python3 test_dataexport.py && python3 test_dashplugins.py && python3 test_langpack.py && python3 test_speclib.py && python3 test_spectemplates.py && python3 test_configlib.py && python3 test_ailib.py && python3 test_comparelib.py && python3 test_unattended.py && python3 test_newsfeed.py && python3 test_registerlib.py && python3 test_servicestats.py && python3 test_loadlib.py && python3 test_jobseal.py && python3 test_planlib.py && python3 test_monitorprobe.py && python3 test_versionlib.py && python3 test_wpversionlib.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.15'
+      - name: Install argon2-cffi and cryptography (3.15)
+        if: ${{ !cancelled() }}
+        run: pip install --no-cache-dir "argon2-cffi==25.1.0" "cryptography==51.0.1"
+      - name: Dashboard tests (3.15)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard
+        run: for t in test_*.py; do echo "== $t =="; python3 "$t" || exit 1; done
+      - name: Ingest tests (3.15)
+        if: ${{ !cancelled() }}
+        working-directory: ingest
+        run: for t in test_*.py; do echo "== $t =="; python3 "$t" || exit 1; done
+      - name: Migration runner tests (pure) (3.15)
+        if: ${{ !cancelled() }}
+        working-directory: db
+        run: python3 test_dbmigrate.py && python3 test_dataexport.py && python3 test_dashplugins.py && python3 test_langpack.py && python3 test_speclib.py && python3 test_spectemplates.py && python3 test_configlib.py && python3 test_ailib.py && python3 test_comparelib.py && python3 test_unattended.py && python3 test_newsfeed.py && python3 test_registerlib.py && python3 test_servicestats.py && python3 test_loadlib.py && python3 test_jobseal.py && python3 test_planlib.py && python3 test_monitorprobe.py && python3 test_versionlib.py && python3 test_wpversionlib.py
+      # Node 24 = the LTS before the image build stage; Node 26 runs in the integration job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !cancelled() }}
+        with:
+          node-version: '24'
+      - name: Code style (JavaScript and CSS)
+        if: ${{ !cancelled() }}
+        run: npx --yes prettier@3.10.3 --check "**/*.{js,jsx,mjs,css}"
+      - name: Install (Node 24)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests (Node 24)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm test
+      - name: Build (Node 24)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm run build
+      - name: Dependency audit (high and above) (Node 24)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm audit --omit=dev --audit-level=high
+
+  # Database, runner image and browser tests.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+        env:
+          POSTGRES_USER: sqa
+          POSTGRES_PASSWORD: sqa-ci-only
+          POSTGRES_DB: sqa
+          # The HTTP tests connect several times per request; the password handshake took most of their time.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sqa" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: sqa
+      PGPASSWORD: sqa-ci-only
+      PGDATABASE: sqa
+      PGSSLMODE: disable
+      REQUIRE_PG: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2  # merge commit and its base, for the list of changed files
+          persist-credentials: false
+      # The runner image is built only if this PR changes something in it. Without a clear answer it is built.
+      - name: Does the runner image need a build?
+        id: image
+        run: |
+          build=true
+          if [ "${GITHUB_EVENT_NAME}" = pull_request ] && files=$(git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD) && [ -n "${files}" ]; then
+            grep -qE '^(runner/|db/servicestats\.py$|LICENSE$|NOTICE$|\.dockerignore$|\.github/)' <<< "${files}" || build=false
+          fi
+          echo "build=${build}" | tee -a "${GITHUB_OUTPUT}"
+      # upgrade from the pre-migration schema, rerun = no-op, against the PostgreSQL version of the package.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.15'
+      # Same pins as the images (ingest/dashboard Dockerfiles).
+      - name: Install DB driver
+        if: ${{ !cancelled() }}
+        run: pip install --no-cache-dir "psycopg2-binary==2.9.13" "cryptography==51.0.1" "argon2-cffi==25.1.0" "tzdata==2026.6"
+      - name: Upgrade and rerun tests
+        if: ${{ !cancelled() }}
+        working-directory: db
+        run: python3 test_dbmigrate_pg.py
+      # export → empty instance → import → same data (library + CLI commands).
+      - name: Export/import roundtrip
+        if: ${{ !cancelled() }}
+        working-directory: db
+        run: python3 test_dataexport_pg.py
+      # Saved tests: rules, copies, import.
+      - name: Test library
+        if: ${{ !cancelled() }}
+        working-directory: db
+        run: python3 test_speclib_pg.py
+      # Settings and stored accounts: rules, sealing, HTTP rights.
+      - name: Settings and credentials
+        if: ${{ !cancelled() }}
+        run: (cd db && python3 test_configlib_pg.py) && (cd dashboard && python3 test_config_http.py)
+      # the user's AI provider - key handling, rights, evaluation of a run.
+      - name: AI provider
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_ai_http.py
+      # Saved comparisons: storage, rights, evaluation helper for the Enterprise plugin.
+      - name: Saved comparisons
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_compare_http.py
+      # Findings hidden for good: rules, new and stored runs, undo, rights.
+      - name: Ignored findings
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_ignore_http.py
+      # Runs deleted for good: rows, files, late results, plugins, record, rights.
+      - name: Deleted runs
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_rundelete_http.py
+      # Form, confirmation, move, consent and what the usage report holds.
+      - name: Registration
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_registration_http.py
+      # outages, gaps, limits, proof, rights.
+      - name: Website monitoring
+        if: ${{ !cancelled() }}
+        run: (cd db && python3 test_monitorlib_pg.py && python3 test_noticelib_pg.py) && (cd dashboard && python3 test_monitor_http.py)
+      # Pairing with a Moodle or WordPress, its report, the comparison with the public directory.
+      - name: Pairing and versions
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_versions_http.py
+      # job queue, domain proof, internal runner API, per-run write token.
+      - name: Runner queue and API
+        if: ${{ !cancelled() }}
+        run: (cd db && python3 test_runnerq_pg.py && python3 test_cloudlib_pg.py) && (cd dashboard && python3 test_runner_http.py) && (cd ingest && python3 test_live_pg.py)
+      # plugin contract v2 with the reference plugin (own table, write route, UI files).
+      - name: Plugin contract v2
+        if: ${{ !cancelled() }}
+        run: cd dashboard && python3 test_plugins_http.py
+      # first start, forced change, Argon2id, lockout, reset, a dashboard managed by a plugin.
+      - name: Local login tests (DB layer + HTTP)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard
+        run: python3 test_localauth_pg.py && python3 test_localauth_http.py && python3 test_access_http.py
+      # Node 26 = the image build stage and current LTS. The build is reused by the browser smoke below.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ !cancelled() }}
+        with:
+          node-version: '26'
+      - name: Install (Node 26)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests (Node 26)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm test
+      - name: Build (Node 26)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm run build
+      - name: Dependency audit (high and above) (Node 26)
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/frontend
+        run: npm audit --omit=dev --audit-level=high
+      # the modular runner - unit tests, dependency audit, image build without push.
+      - name: Runner install
+        if: ${{ !cancelled() }}
+        working-directory: runner
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Runner unit tests
+        if: ${{ !cancelled() }}
+        working-directory: runner
+        run: npm test
+      - name: Runner dependency audit (high and above)
+        if: ${{ !cancelled() }}
+        working-directory: runner
+        run: npm audit --omit=dev --audit-level=high
+      - name: Image builds
+        if: ${{ !cancelled() && steps.image.outputs.build != 'false' }}
+        run: docker build -f runner/Dockerfile -t testballoon-runner:ci .
+      - name: Token is in no process environment
+        if: ${{ !cancelled() && steps.image.outputs.build != 'false' }}
+        run: |
+          docker run -d --name runner-ci --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp \
+            -e RUNNER_TOKEN=ci-token-ci-token-ci-token-ci-token -e DASHBOARD_RUNNER_URL=http://127.0.0.1:9 testballoon-runner:ci
+          sleep 3
+          docker exec runner-ci sh -c 'for p in /proc/[0-9]*; do [ "$p" = "/proc/$$" ] && continue; tr "\0" "\n" < $p/environ 2>/dev/null | grep -q "^RUNNER_TOKEN=" && grep -q main.mjs $p/cmdline && exit 1; done; exit 0'
+          docker exec runner-ci sh -c 'tr "\0" " " < /proc/1/cmdline' | grep -q tini
+          docker rm -f runner-ci
+      # Status page: both readers against a real container with limits (cgroup v2).
+      - name: Container values without a Docker socket
+        if: ${{ !cancelled() && steps.image.outputs.build != 'false' }}
+        run: |
+          limits="--memory 256m --memory-swap 256m --cpus 1.5"
+          docker run --rm $limits --entrypoint node testballoon-runner:ci --input-type=module -e '
+            import { containerStats } from "/runner/lib/container-stats.mjs";
+            const read = containerStats();
+            setTimeout(() => {
+              const s = read();
+              console.log(s);
+              if (!(s.mem_used > 0 && s.mem_limit === 268435456 && s.cpu_limit === 1.5 && s.cpu_pct >= 0)) process.exit(1);
+            }, 200);'
+          docker run --rm $limits -v "$PWD/db:/db:ro" -w /db python:3.15-slim python3 -c '
+          import servicestats, time
+          s = servicestats.Sampler("ci"); time.sleep(0.2); s = s.sample(); print(s)
+          assert s["mem_used"] > 0 and s["mem_limit"] == 268435456 and s["cpu_limit"] == 1.5 and s["cpu_pct"] >= 0'
+      - name: Install Playwright
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/smoke
+        run: npm install --no-audit --no-fund && npx playwright install --only-shell chromium
+      - name: Playwright smoke
+        if: ${{ !cancelled() }}
+        working-directory: dashboard
+        run: |
+          python3 smoke/serve.py > /tmp/serve.log 2>&1 &
+          serve_pid=$!
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8099/ >/dev/null && break; sleep 0.5; done
+          ( cd smoke && npx playwright test ); rc=$?
+          kill "$serve_pid" 2>/dev/null || true
+          [ "$rc" -eq 0 ] || cat /tmp/serve.log
+          exit $rc
+      - name: Built-in templates against a fixture site
+        if: ${{ !cancelled() }}
+        working-directory: dashboard/smoke
+        run: |
+          rm -rf templates/specs && cp -r ../../db/spec_templates templates/specs
+          python3 templates/site.py &
+          site_pid=$!
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8765/ >/dev/null && break; sleep 0.5; done
+          npx playwright test -c templates/playwright.config.mjs; rc=$?
+          kill "$site_pid" 2>/dev/null || true
+          exit $rc

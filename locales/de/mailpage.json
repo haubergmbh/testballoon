@@ -1,0 +1,12 @@
+{
+  "mailpage.confirm.title": "Hinweise bestätigen",
+  "mailpage.confirm.text": "Du bekommst eine Mail, wenn etwas auffällig wird oder wieder in Ordnung ist.",
+  "mailpage.confirm.button": "Adresse bestätigen",
+  "mailpage.confirm.done": "Deine Adresse ist bestätigt.",
+  "mailpage.unsubscribe.title": "Hinweise abbestellen",
+  "mailpage.unsubscribe.text": "Danach bekommst du keine Mails mehr aus diesem Dashboard.",
+  "mailpage.unsubscribe.button": "Abbestellen",
+  "mailpage.unsubscribe.done": "Du bekommst keine Mails mehr.",
+  "mailpage.invalid.title": "Link ungültig",
+  "mailpage.invalid.text": "Dieser Link ist abgelaufen oder wurde schon benutzt."
+}

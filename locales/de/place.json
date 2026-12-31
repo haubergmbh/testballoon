@@ -1,0 +1,14 @@
+{
+  "place.change": "Standort ändern",
+  "place.search": "Stadt suchen oder auf die Karte klicken",
+  "place.ownStart": "Standorte für die Weltkarte angeben",
+  "place.runnerSet": "Standort deines Runners angeben",
+  "place.runnerChange": "Standort deines Runners ändern",
+  "place.siteSet": "Standort deiner Website angeben",
+  "place.siteChange": "Standort deiner Website ändern",
+  "place.search.runner": "Wo steht dein Runner? Stadt suchen oder auf die Karte klicken",
+  "place.search.site": "Wo steht deine Website? Stadt suchen oder auf die Karte klicken",
+  "place.remove": "Standort entfernen",
+  "place.none": "Keine Stadt gefunden. Klicke stattdessen auf die Karte.",
+  "place.auto": "Wieder automatisch schätzen"
+}

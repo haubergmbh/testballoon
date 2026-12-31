@@ -1,0 +1,33 @@
+# Every commit of a pull request carries "Signed-off-by" with the address of its author (CONTRIBUTING.md).
+name: dco
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    # Dependabot signs with another address than the one it commits with.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Signed-off-by
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          missing=0
+          for c in $(git rev-list --no-merges "$BASE..HEAD"); do
+            email=$(git log -1 --format=%ae "$c")
+            git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$c" | grep -qiF "<$email>" && continue
+            echo "::error::$(git log -1 --format='%h %s' "$c"): no Signed-off-by with $email. Run: git rebase --signoff $BASE"
+            missing=1
+          done
+          exit $missing

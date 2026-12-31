@@ -1,0 +1,21 @@
+{
+  "find.none": "Keine Befunde in diesem Lauf.",
+  "find.filter": "Befunde filtern…",
+  "find.device": "Nach Browser und Gerät filtern",
+  "find.allDevices": "Alle Browser und Geräte",
+  "find.lowLeftOut": "Nicht aufgeführt: {n} mit niedriger Schwere oder zur Info",
+  "find.showLow": "Niedrige und Infos zeigen ({n})",
+  "find.selected": "{n} ausgewählt",
+  "find.hideSelected": "Auswahl ausblenden",
+  "find.restoreSelected": "Auswahl einblenden",
+  "find.selectPage": "Alle auf dieser Seite auswählen",
+  "find.select": "Befund auswählen",
+  "find.severity": "Schweregrad",
+  "find.tool": "Werkzeug",
+  "find.title": "Befund",
+  "find.url": "Adresse",
+  "find.reference": "Referenz",
+  "find.hidden": "ausgeblendet",
+  "find.hide": "Ausblenden",
+  "find.restore": "Einblenden"
+}

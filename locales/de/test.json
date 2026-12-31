@@ -1,0 +1,11 @@
+{
+  "test.standard": "Standardtest",
+  "test.companion": "Seitentest",
+  "test.roles": "Rollenvergleich",
+  "test.role.guest": "Gast",
+  "test.role.student": "Teilnehmer",
+  "test.role.trainer": "Trainer",
+  "test.allpages": "Alle Seiten",
+  "test.crawl": "Links folgen",
+  "test.saved": "Gespeicherter Test"
+}

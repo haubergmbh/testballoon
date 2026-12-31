@@ -1,0 +1,5 @@
+{
+  "end.title": "Lauf ohne Ergebnis",
+  "end.stoppedAfter": "Laufzeit bis zum Stoppen: {time}.",
+  "end.stoppedBefore": "Gestoppt, bevor der Test begonnen hat."
+}

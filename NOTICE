@@ -1,0 +1,13 @@
+TestBalloon
+Copyright 2026 Hauber GmbH
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+The name and logo "TestBalloon" are not part of this license (see TRADEMARKS.md).
+
+This product includes the Playwright Trace Viewer, Copyright (c) Microsoft Corporation, Apache License 2.0,
+with the TestBalloon logo and wordmark on top (dashboard/frontend/brand/NOTICE).
+
+Map data: Natural Earth, public domain.
+
+The licenses of the other parts are listed in THIRD-PARTY-NOTICES.txt of the dashboard image and in the packages
+under node_modules of the runner image.

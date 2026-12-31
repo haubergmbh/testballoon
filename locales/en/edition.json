@@ -1,0 +1,5 @@
+{
+  "edition.os": "Open Source",
+  "edition.enterprise": "Enterprise",
+  "edition.unlicensed": "Enterprise, no license"
+}

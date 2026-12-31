@@ -1,0 +1,21 @@
+{
+  "find.none": "No findings for this run.",
+  "find.filter": "Filter findings…",
+  "find.device": "Filter by browser and device",
+  "find.allDevices": "All browsers and devices",
+  "find.lowLeftOut": "Not listed: {n} of low severity or for information",
+  "find.showLow": "Show low and info ({n})",
+  "find.selected": "{n} selected",
+  "find.hideSelected": "Hide selected",
+  "find.restoreSelected": "Restore selected",
+  "find.selectPage": "Select all on this page",
+  "find.select": "Select finding",
+  "find.severity": "Severity",
+  "find.tool": "Tool",
+  "find.title": "Title",
+  "find.url": "URL",
+  "find.reference": "Reference",
+  "find.hidden": "hidden",
+  "find.hide": "Hide",
+  "find.restore": "Restore"
+}

@@ -1,0 +1,7 @@
+{
+  "tile.of": "von {n}",
+  "tile.passed": "Tests bestanden",
+  "tile.day": "in 24 Stunden erreichbar",
+  "tile.lowest": "niedrigster Wert in 24 Stunden",
+  "tile.active": "{n} von {max} Prüfungen aktiv"
+}

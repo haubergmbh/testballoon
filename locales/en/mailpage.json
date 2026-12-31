@@ -1,0 +1,12 @@
+{
+  "mailpage.confirm.title": "Confirm notices",
+  "mailpage.confirm.text": "You get a mail when something needs attention or is fine again.",
+  "mailpage.confirm.button": "Confirm address",
+  "mailpage.confirm.done": "Your address is confirmed.",
+  "mailpage.unsubscribe.title": "Stop notices",
+  "mailpage.unsubscribe.text": "You will not get any more mails from this dashboard.",
+  "mailpage.unsubscribe.button": "Unsubscribe",
+  "mailpage.unsubscribe.done": "You will not get any more mails.",
+  "mailpage.invalid.title": "Invalid link",
+  "mailpage.invalid.text": "This link has expired or has already been used."
+}

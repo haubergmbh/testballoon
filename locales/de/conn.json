@@ -1,0 +1,5 @@
+{
+  "conn.ok": "Verbunden",
+  "conn.failed": "Keine Verbindung",
+  "conn.unchecked": "Noch nicht geprüft"
+}

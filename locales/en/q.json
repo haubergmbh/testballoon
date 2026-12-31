@@ -1,0 +1,16 @@
+{
+  "q.stop": "Stop",
+  "q.stopping": "Stopping",
+  "q.stopTitle": "Stop this test",
+  "q.waitsFor": "Queued, waiting for: {zones}",
+  "q.stopFail": "The test could not be stopped. Please try again.",
+  "q.ended": "This test has already ended.",
+  "q.finishedFirst": "The test had already finished before it could be stopped. The result is complete.",
+  "q.overview": "Queue and latest runs",
+  "q.openResult": "Open result",
+  "q.openSection": "Open section",
+  "q.noOpen": "Nothing is waiting to run right now.",
+  "q.behind": "Waiting for a running test to finish. Number {n} in the queue.",
+  "q.showRunning": "Show the running test",
+  "q.asks": "Not all locations are ready: continue or stop?"
+}

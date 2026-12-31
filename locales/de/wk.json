@@ -1,0 +1,20 @@
+{
+  "wk.title": "Wöchentlicher Test",
+  "wk.intro": "Startet einmal pro Woche von selbst, ohne dass du angemeldet bist. War der Server zur Uhrzeit aus, startet der Test bis zu 6 Stunden später.",
+  "wk.on": "Aktiv",
+  "wk.off": "Pausiert",
+  "wk.noDomain": "Lege zuerst unter „Domains“ eine Domain an.",
+  "wk.kind": "Was laufen soll",
+  "wk.all": "Alles testen",
+  "wk.spec": "Gespeicherter Test",
+  "wk.domain": "Domain",
+  "wk.day": "Wochentag",
+  "wk.at": "Uhrzeit",
+  "wk.enabled": "Aktiv",
+  "wk.last": "Letzter Termin",
+  "wk.started": "gestartet",
+  "wk.missed": "nicht gestartet: {reason}",
+  "wk.delete": "Löschen",
+  "wk.sure": "Wirklich löschen?",
+  "wk.deleted": "Gelöscht"
+}

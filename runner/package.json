@@ -1,0 +1,18 @@
+{
+  "name": "testballoon-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TestBalloon runner: claims jobs from the dashboard, runs one module per job in a child process, uploads results to the ingest.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.1",
+    "sharp": "0.35.5"
+  }
+}

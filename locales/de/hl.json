@@ -1,0 +1,6 @@
+{
+  "hl.rps": "Durchsatz",
+  "hl.avgMs": "Antwortzeit (Mittel)",
+  "hl.maxMs": "Antwortzeit (Maximum)",
+  "hl.errorPct": "Fehlerquote"
+}

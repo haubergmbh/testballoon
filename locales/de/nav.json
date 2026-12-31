@@ -1,0 +1,16 @@
+{
+  "nav.skip": "Zum Inhalt springen",
+  "nav.signout": "Abmelden",
+  "nav.password": "Kennwort ändern",
+  "nav.menu": "Hauptmenü",
+  "nav.toggle": "{name} ein-/ausklappen",
+  "nav.sections": "Bereichsnavigation",
+  "nav.main": "Hauptnavigation",
+  "nav.close": "Schließen",
+  "nav.lang": "Sprache",
+  "nav.theme": "Ansicht",
+  "nav.theme.auto": "Wie das Gerät",
+  "nav.theme.light": "Hell",
+  "nav.theme.dark": "Dunkel",
+  "nav.contrast": "Hoher Kontrast"
+}

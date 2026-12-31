@@ -1,0 +1,15 @@
+{
+  "template.reachable.name": "Page is reachable",
+  "template.reachable.description": "Opens the start page and checks status, title and visible content.",
+  "template.navigation.name": "Click through the navigation",
+  "template.navigation.description": "Opens up to ten main navigation items and checks every page.",
+  "template.links.name": "Link check",
+  "template.links.description": "Checks all same-domain links of the start page for error pages (up to 50).",
+  "template.form.name": "Submit a form",
+  "template.form.description": "Fills a form, submits it and expects a confirmation. Adjust path, fields and text.",
+  "template.search.name": "Search",
+  "template.search.description": "Searches for a term and expects at least one hit. Adjust the term.",
+  "template.login.name": "Login",
+  "template.login.description": "Logs in and checks that the protected area appears. Username and password are placeholders.",
+  "template.copyName": "{name} (copy)"
+}

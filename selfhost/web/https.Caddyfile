@@ -1,0 +1,13 @@
+# The runner API (8091) and the ingest are never routed.
+{
+	admin off
+}
+{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+	reverse_proxy dashboard:8090
+}
+# Health check and status page, not published.
+:8080 {
+	reverse_proxy /healthz dashboard:8090
+}

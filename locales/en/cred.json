@@ -1,0 +1,22 @@
+{
+  "cred.intro": "Named accounts of your target app, reusable as a run identity. Passwords are stored encrypted and never shown again.",
+  "cred.empty": "No credential sets yet.",
+  "cred.add": "Add",
+  "cred.label": "Label",
+  "cred.username": "Username",
+  "cred.password": "Password",
+  "cred.targetApp": "Target app",
+  "cred.appDefault": "As in the settings of the domain",
+  "cred.stored": "Stored",
+  "cred.missing": "Missing",
+  "cred.edit": "Edit",
+  "cred.delete": "Delete",
+  "cred.save": "Save",
+  "cred.saveFailed": "Save failed",
+  "cred.keyMissing": "Passwords cannot be saved: DASH_CRED_KEY is missing in .env.",
+  "cred.pwKeep": "leave blank to keep",
+  "cred.err.required": "Required",
+  "cred.err.invalid": "Invalid",
+  "cred.labelExample": "tester",
+  "cred.err.limit": "Open source stores one account. Edit or delete the existing one."
+}

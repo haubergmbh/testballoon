@@ -1,0 +1,20 @@
+{
+  "last.title": "Last run",
+  "last.older": "Older run",
+  "last.open": "Open result",
+  "last.runs": "All runs",
+  "last.previous": "Previous run",
+  "last.previousShort": "Previous",
+  "last.next": "Next run",
+  "last.nextShort": "Next",
+  "last.failed": "Failed: {what}",
+  "last.before": "before that: {status} ({time})",
+  "last.none": "No run yet",
+  "last.noneOn": "No run yet for {site}",
+  "last.hidden": "Show hidden runs ({n})",
+  "last.why.smoke": "The first test shows whether your page works.",
+  "last.why.load": "A small load test shows how fast your page answers with many visitors.",
+  "last.why.security": "The first check shows whether your page has known holes.",
+  "last.why.accessibility": "The first check shows where people get stuck on your page.",
+  "last.why.lighthouse": "The first measurement shows whether your page is found and loads fast."
+}

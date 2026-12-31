@@ -1,0 +1,6 @@
+{
+  "tests.engine": "Your own load tests and JMeter plans run in our zones. You request access and connect it in the settings. The normal load test runs on your own runner.",
+  "tests.others": "{n} more for other websites",
+  "tests.showAll": "Show all",
+  "tests.back": "All tests"
+}

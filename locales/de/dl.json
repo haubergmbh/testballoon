@@ -1,0 +1,6 @@
+{
+  "dl.title": "Ergebnisse herunterladen",
+  "dl.intro": "Alle Ergebnisse in einer JSON-Datei, zum Aufbewahren oder für andere Programme: Läufe mit Befunden, Einzelprüfungen, KI-Auswertungen und Notizen, dazu das Monitoring.",
+  "dl.without": "Nicht enthalten sind Screenshots, Traces, gespeicherte Tests, Einstellungen und Kennwörter. Die Datei lässt sich nicht wieder einspielen. Ausgeblendete Einträge sind dabei und gekennzeichnet.",
+  "dl.button": "JSON-Datei herunterladen"
+}

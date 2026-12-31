@@ -1,0 +1,10 @@
+*.gen.js
+*.html
+*.json
+*.md
+*.yml
+package-lock.json
+dist/
+node_modules/
+**/static/
+locales/

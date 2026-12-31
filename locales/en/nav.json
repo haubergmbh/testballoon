@@ -1,0 +1,16 @@
+{
+  "nav.skip": "Skip to content",
+  "nav.signout": "Sign out",
+  "nav.password": "Change password",
+  "nav.menu": "Main menu",
+  "nav.toggle": "Toggle {name}",
+  "nav.sections": "Section navigation",
+  "nav.main": "Main navigation",
+  "nav.close": "Close",
+  "nav.lang": "Language",
+  "nav.theme": "Appearance",
+  "nav.theme.auto": "Same as the device",
+  "nav.theme.light": "Light",
+  "nav.theme.dark": "Dark",
+  "nav.contrast": "High contrast"
+}

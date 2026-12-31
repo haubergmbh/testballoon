@@ -1,0 +1,6 @@
+{
+  "again.start": "Start again",
+  "again.planGone": "The saved test of that run is gone. Choose what to test.",
+  "again.check": "Not everything about the earlier run is still known. Please check what to test.",
+  "again.fail": "The values of this run could not be loaded."
+}

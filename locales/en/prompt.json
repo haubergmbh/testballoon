@@ -1,0 +1,12 @@
+{
+  "prompt.title": "AI prompt",
+  "prompt.intro": "This instruction goes to your AI provider with every AI request of this section. Do not put passwords in it. What applies to all sections belongs in the general settings under AI provider.",
+  "prompt.label": "Your instruction",
+  "prompt.example": "For example: our website runs WordPress on nginx.",
+  "prompt.site.intro": "The more the AI knows about your website, the better its answers fit. The text goes to your AI provider in every section. Do not put passwords in it.",
+  "prompt.site.label": "About your website",
+  "prompt.site.example": "For example:\nOnline shop for garden furniture, most visitors use a phone.\nSystem: WordPress with WooCommerce.\nServer: nginx, web hosting without server access.\nWho does what: we change texts ourselves, an agency does the technical work.",
+  "prompt.site.save": "Save details",
+  "prompt.save": "Save prompt",
+  "prompt.reset": "Use the template"
+}

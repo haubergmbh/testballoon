@@ -1,0 +1,15 @@
+{
+  "template.reachable.name": "Seite erreichbar",
+  "template.reachable.description": "Ruft die Startseite auf und prüft Status, Titel und sichtbaren Inhalt.",
+  "template.navigation.name": "Navigation durchklicken",
+  "template.navigation.description": "Öffnet bis zu zehn Menüpunkte der Hauptnavigation und prüft jede Seite.",
+  "template.links.name": "Link-Check",
+  "template.links.description": "Prüft alle Links der Startseite auf derselben Domain auf Fehlerseiten (bis 50).",
+  "template.form.name": "Formular absenden",
+  "template.form.description": "Füllt ein Formular aus, sendet es ab und erwartet eine Bestätigung. Pfad, Felder und Text anpassen.",
+  "template.search.name": "Suche",
+  "template.search.description": "Sucht nach einem Begriff und erwartet mindestens einen Treffer. Begriff anpassen.",
+  "template.login.name": "Login",
+  "template.login.description": "Meldet sich an und prüft, dass der geschützte Bereich erscheint. Benutzername und Kennwort sind Platzhalter.",
+  "template.copyName": "{name} (Kopie)"
+}

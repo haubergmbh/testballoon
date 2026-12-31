@@ -1,0 +1,22 @@
+{
+  "cred.intro": "Benannte Konten deiner Ziel-App, wiederverwendbar als Identität für Testläufe. Kennwörter werden verschlüsselt gespeichert und nie wieder angezeigt.",
+  "cred.empty": "Noch keine Anmeldedaten hinterlegt.",
+  "cred.add": "Hinzufügen",
+  "cred.label": "Name",
+  "cred.username": "Benutzername",
+  "cred.password": "Kennwort",
+  "cred.targetApp": "Ziel-App",
+  "cred.appDefault": "Wie in den Einstellungen der Domain",
+  "cred.stored": "Hinterlegt",
+  "cred.missing": "Fehlt",
+  "cred.edit": "Bearbeiten",
+  "cred.delete": "Löschen",
+  "cred.save": "Speichern",
+  "cred.saveFailed": "Speichern fehlgeschlagen",
+  "cred.keyMissing": "Kennwörter können nicht gespeichert werden: DASH_CRED_KEY fehlt in der .env.",
+  "cred.pwKeep": "leer lassen, um es zu behalten",
+  "cred.err.required": "Pflichtfeld",
+  "cred.err.invalid": "Ungültig",
+  "cred.labelExample": "tester",
+  "cred.err.limit": "Open Source speichert ein Konto. Bearbeite oder lösche das vorhandene."
+}
