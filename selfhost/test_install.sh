@@ -58,6 +58,24 @@ curl -fsS -o /dev/null http://127.0.0.1:8099/healthz || fail "not reachable"
 grep -qi "<form" <<<"$(curl -fsS http://127.0.0.1:8099/login)" || fail "no login page"
 [ "$(docker compose ps --format '{{.Ports}}' | grep -oE '[0-9.]+:[0-9]+->' | sort -u)" = "127.0.0.1:8099->" ] || fail "other ports are open"
 ok "only the chosen local port is open"
+reach() { # reach HOST PORT, from the tests of the runner
+  docker compose exec -T -u pwuser runner node -e '
+    const s = require("net").connect({ host: process.argv[1], port: process.argv[2], timeout: 3000 })
+    const end = (x) => { console.log(x); process.exit() }
+    s.on("connect", () => end("open")).on("error", (e) => end(e.code)).on("timeout", () => end("timeout"))' "$1" "$2"
+}
+site=$(docker inspect -f '{{(index .NetworkSettings.Networks "tb-test-registry").IPAddress}}' tb-test-registry)
+docker network connect tb-test-registry "$(docker compose ps -q runner)"
+[ "$(reach dashboard 8091) $(reach ingest 8080)" = "open open" ] || fail "the runner does not reach its services"
+for to in "dashboard 8090" "web 8081" "$site 5000" "169.254.169.254 80"; do
+  [ "$(reach ${to% *} ${to#* })" = ECONNREFUSED ] || fail "the runner reaches $to"
+done
+docker compose exec -T -u pwuser runner nft flush ruleset 2>/dev/null && fail "a test can remove the network filter"
+echo "TEST_NETWORKS=${site%.*}.0/24" >>.env
+./testballoon.sh install >"$WORK/out" 2>&1 || { cat "$WORK/out"; fail "private network"; }
+docker network connect tb-test-registry "$(docker compose ps -q runner)"
+[ "$(reach "$site" 5000) $(reach dashboard 8090)" = "open ECONNREFUSED" ] || fail "TEST_NETWORKS does not work"
+ok "the runner reaches private networks only when they are allowed"
 
 sql() { docker compose exec -T postgres psql -U sqa -d sqa -Atc "$1"; }
 sql "CREATE TABLE keep_me (v text); INSERT INTO keep_me VALUES ('before')" >/dev/null

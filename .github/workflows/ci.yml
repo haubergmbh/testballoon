@@ -255,16 +255,28 @@ jobs:
         if: ${{ !cancelled() && steps.image.outputs.build != 'false' }}
         run: |
           docker run -d --name runner-ci --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp \
+            --user root --cap-add NET_ADMIN --cap-add SETUID --cap-add SETGID --cap-add SETPCAP \
             -e RUNNER_TOKEN=ci-token-ci-token-ci-token-ci-token -e DASHBOARD_RUNNER_URL=http://127.0.0.1:9 testballoon-runner:ci
           sleep 3
-          docker exec runner-ci sh -c 'for p in /proc/[0-9]*; do [ "$p" = "/proc/$$" ] && continue; tr "\0" "\n" < $p/environ 2>/dev/null | grep -q "^RUNNER_TOKEN=" && grep -q main.mjs $p/cmdline && exit 1; done; exit 0'
+          docker exec --privileged runner-ci sh -c 'cat /proc/1/environ >/dev/null || exit 1; for p in /proc/[0-9]*; do [ "$p" = "/proc/$$" ] && continue; tr "\0" "\n" < $p/environ 2>/dev/null | grep -q "^RUNNER_TOKEN=" && grep -q main.mjs $p/cmdline && exit 1; done; exit 0'
           docker exec runner-ci sh -c 'tr "\0" " " < /proc/1/cmdline' | grep -q tini
           # The test processes run as the same user: they may neither read the memory of the runner nor open its debugger.
-          docker exec runner-ci sh -ec '
+          docker exec -u pwuser runner-ci sh -ec '
+            grep -q "^CapBnd:.0*$" /proc/1/status
+            grep -q "^Uid:.$(id -u)" /proc/1/status
             p=$(pgrep -f "^node .*main.mjs")
-            [ -e /proc/$p/mem ] && [ ! -r /proc/$p/mem ] && [ ! -r /proc/$p/environ ]
+            [ -e /proc/$p/mem ]
+            [ ! -r /proc/$p/mem ]
+            [ ! -r /proc/$p/environ ]
             kill -USR1 $p; sleep 1; kill -0 $p
             node -e "require(\"net\").connect(9229, \"127.0.0.1\").on(\"connect\", () => process.exit(1)).on(\"error\", () => process.exit(0))"'
+          # Neither the server itself nor the metadata service of a cloud, and no test can change that.
+          docker exec -u pwuser runner-ci sh -ec '
+            gateway=$(node -e "import(\"/runner/src/netfilter.mjs\").then((m) => console.log(m.gatewaysOf(require(\"fs\").readFileSync(\"/proc/net/route\", \"utf8\"), \"\")[0].split(\"/\")[0]))")
+            for to in $gateway 169.254.169.254; do
+              node -e "require(\"net\").connect(22, \"$to\").on(\"connect\", () => process.exit(1)).on(\"error\", (e) => process.exit(e.code === \"ECONNREFUSED\" ? 0 : 1))"
+            done
+            ! nft flush ruleset 2>/dev/null'
           docker rm -f runner-ci
       # Status page: both readers against a real container with limits (cgroup v2).
       - name: Container values without a Docker socket

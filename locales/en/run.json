@@ -43,6 +43,7 @@
   "run.code.source_lost": "Some of the sources failed. The others ran to the end, and only they were charged.",
   "run.code.timeout": "Time limit reached.",
   "run.code.stalled": "The runner stopped responding.",
+  "run.code.private_network": "The website is in a private network that is not allowed. Add the network to TEST_NETWORKS in the file .env on the server.",
   "run.code.module_failed": "The check could not be carried out.",
   "run.code.upload_failed": "The result could not be stored.",
   "run.code.target_unreachable": "The address was not reachable.",

@@ -90,6 +90,10 @@ Version nicht, kommt die bisherige mit ihren Daten zurück. Starte das Update, w
 
 - **Geheimnisse:** `.env` enthält alle Kennwörter und Schlüssel. Bewahre eine Kopie sicher auf: Ohne `DASH_CRED_KEY` lassen sich
   gespeicherte Zugangsdaten für deine Tests und deinen Mailserver nicht mehr lesen.
+- **Websites im eigenen Netz:** Die Tests erreichen nur öffentliche Adressen, damit eine getestete Website sie nicht in dein Netz
+  führen kann. Willst du eine Website mit privater Adresse testen, trag ihr Netz in `.env` ein, zum Beispiel
+  `TEST_NETWORKS=192.168.1.0/24` (mehrere mit Komma), und starte `./testballoon.sh install` noch einmal. Gib nur frei, was du
+  brauchst. Die Dienste von TestBalloon und die Adressen, die Cloud-Anbieter für ihre Server reservieren, bleiben gesperrt.
 - **Sicherung:** Ergebnisse und Einstellungen liegen im Volume `testballoon_pg`, Screenshots in `testballoon_screenshots`. Nimm
   beide und `.env` in die Sicherung deines Servers auf. Die Kopien in `backups/` enthalten nur die Datenbank, das Skript löscht sie nie.
 - **Kennwort vergessen:** `docker compose exec dashboard python server.py reset-admin`

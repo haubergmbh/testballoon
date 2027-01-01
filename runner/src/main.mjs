@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { dashboardSource } from './source-dashboard.mjs'
 import { ingestSink } from './sink-ingest.mjs'
 import { previewAllowed, runModule } from './jobs.mjs'
+import { targetBlocked } from './netfilter.mjs'
 import { startPlugins } from './plugins.mjs'
 import { containerStats } from '../lib/container-stats.mjs'
 
@@ -48,6 +49,11 @@ async function runOne(claimed) {
   if (load && !previewAllowed(job)) {
     log(`job ${job.uuid} refused: load test above the limits of this runner`)
     await source.finish(job.uuid, false, 'invalid_params').catch((e) => log(`finish failed: ${e.message}`))
+    return
+  }
+  if (await targetBlocked(job.target_url)) {
+    log(`job ${job.uuid} refused: the site is in a private network, see TEST_NETWORKS`)
+    await source.finish(job.uuid, false, 'private_network').catch((e) => log(`finish failed: ${e.message}`))
     return
   }
   const { code, result, cleanup } = await runModule(job, {
