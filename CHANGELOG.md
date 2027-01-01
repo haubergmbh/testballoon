@@ -9,6 +9,9 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   save only tests you trust.
 - Requests and uploaded results have limits for size, number and time.
 - A corrected result without findings replaces the earlier findings of that run.
+- PDF reports without findings of high or medium severity no longer show an empty table.
+- The message about a test that is not allowed names every reason.
+- A result says when a trace was too large to be kept.
 
 ## 0.1.80
 

@@ -28,6 +28,7 @@
   "runs.tzUnknownTitle": "Source timezone unknown — value shown as delivered, not converted.",
   "runs.flakyTitle": "Some tests only passed on the second try. That does not change the result.",
   "runs.traces": "Traces",
+  "runs.tracesTooLarge": "Traces too large to be kept: {n}. At most 25 MB each are possible, a shorter test helps.",
   "runs.missing": "This run does not exist (any more).",
   "runs.kpiLoad": "{rps}/s · {err}% errors",
   "runs.retriesTitle": "Retries in this run",

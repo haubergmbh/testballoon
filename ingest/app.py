@@ -552,6 +552,9 @@ class Handler(BaseHTTPRequestHandler):
         # The runner does not know who started a job, the queue does.
         origin = job["origin"] if job else _clamp(data.get("origin") or "manual", 64)
         kpis = derive_kpis(data, passed, failed)
+        lost_traces = data.get("traces_too_large")
+        if type(lost_traces) is int and lost_traces > 0:
+            kpis = {**(kpis or {}), "traces_too_large": lost_traces}
         checks = normalize_checks(data.get("checks"))
         stopped = stopped_pages(kpis, checks)
         if stopped:  # only a part was checked, so there is no verdict

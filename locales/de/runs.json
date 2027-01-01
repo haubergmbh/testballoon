@@ -28,6 +28,7 @@
   "runs.tzUnknownTitle": "Quell-Zeitzone unbekannt — Wert wie geliefert angezeigt, nicht umgerechnet.",
   "runs.flakyTitle": "Einige Tests haben erst beim zweiten Versuch bestanden. Am Ergebnis ändert das nichts.",
   "runs.traces": "Traces",
+  "runs.tracesTooLarge": "Zu große Traces, nicht gespeichert: {n}. Möglich sind höchstens 25 MB je Trace, ein kürzerer Test hilft.",
   "runs.missing": "Diesen Lauf gibt es nicht oder nicht mehr.",
   "runs.kpiLoad": "{rps}/s · {err} % Fehler",
   "runs.retriesTitle": "Wiederholungen in diesem Lauf",

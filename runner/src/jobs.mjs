@@ -71,6 +71,8 @@ export function checkedFile(outDir, rel, maxBytes) {
   }
 }
 
+const tooLarge = (outDir, rel, maxBytes) => !checkedFile(outDir, rel, maxBytes) && Boolean(checkedFile(outDir, rel, Infinity))
+
 export function collect(outDir) {
   const file = checkedFile(outDir, 'result.json', LIMITS.resultBytes)
   if (!file) return null
@@ -91,8 +93,10 @@ export function collect(outDir) {
       thumbPath: checkedFile(outDir, s && s.thumb, LIMITS.screenshotBytes),
     }))
     .filter((s) => s.path)
-  const traceList = (Array.isArray(traces) ? traces : [])
-    .slice(0, LIMITS.traces)
+  const named = (Array.isArray(traces) ? traces : []).slice(0, LIMITS.traces)
+  const lost = named.filter((t) => tooLarge(outDir, t && t.file, LIMITS.traceBytes)).length
+  if (lost) contract.traces_too_large = lost // the dashboard says why they are missing
+  const traceList = named
     .map((t) => ({ label: String((t && t.label) || 'trace').slice(0, 100), path: checkedFile(outDir, t && t.file, LIMITS.traceBytes) }))
     .filter((t) => t.path)
   return { contract, screenshots, traces: traceList }
