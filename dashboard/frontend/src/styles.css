@@ -799,6 +799,25 @@ html {
   .sqa-cell-page {
     min-width: 11rem;
   }
+  .sqa-cell-main {
+    min-width: 12rem;
+  }
+  /* With CWE, OWASP and CVSS there is less room for everything. */
+  .sqa-table.sqa-table--risk {
+    font-size: 0.75rem;
+  }
+  .sqa-table.sqa-table--risk :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .sqa-table.sqa-table--risk thead th {
+    font-size: 0.6875rem;
+  }
+  .sqa-table.sqa-table--risk .sqa-cell-main {
+    min-width: 9.5rem;
+  }
+  .sqa-table.sqa-table--risk .sqa-cell-page {
+    min-width: 7rem;
+  }
   .sqa-table .sqa-clip {
     display: -webkit-box;
     -webkit-box-orient: vertical;

@@ -2,6 +2,10 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
+## 0.1.81
+
+- PDF reports of security scans: the column with the finding is wide enough again, all columns fit the page.
+
 ## 0.1.80
 
 First public version of the open source edition:
