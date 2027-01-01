@@ -1,6 +1,7 @@
 # Builds the three images, installs, updates and rolls back with them, then pushes them and drafts a release with the
 # installation package and the bills of materials. Nothing is pushed before the installation test is green.
-# Afterwards: commit the versions.env from the draft as selfhost/versions.env, then publish the draft.
+# Images, package and tag belong to the commit the workflow was started for: main, after a green run of the workflow "ci"
+# on that commit (start it by hand). Afterwards: publish the draft, then bring its versions.env to main as selfhost/versions.env.
 name: release
 
 on:
@@ -14,6 +15,7 @@ on:
 permissions:
   contents: write
   packages: write
+  checks: read
 
 concurrency:
   group: release
@@ -36,6 +38,17 @@ jobs:
           if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
             echo "::error::v$VERSION is already published"; exit 1
           fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "::error::the tag v$VERSION exists already"; exit 1
+          fi
+      - name: This commit is main and tested
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::start the release from main"; exit 1; }
+          for check in checks integration; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=$check&filter=latest" \
+              --jq '[.check_runs[] | select(.app.slug == "github-actions")] | sort_by(.started_at) | last | .conclusion')
+            [ "$result" = success ] || { echo "::error::$check is not green for $GITHUB_SHA, start the workflow ci on main first"; exit 1; }
+          done
       # With the containerd image store Docker asks a registry on localhost only by HTTPS; the installation test starts one with HTTP.
       - name: Docker with the classic image store
         run: |
@@ -47,9 +60,9 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build
         run: |
-          docker buildx build --load --provenance=false -f dashboard/Dockerfile --build-arg "DASHBOARD_VERSION=v$VERSION" -t "$IMAGES-dashboard:v$VERSION" .
-          docker buildx build --load --provenance=false -f ingest/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-ingest:v$VERSION" .
-          docker buildx build --load --provenance=false -f runner/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-runner:v$VERSION" .
+          docker buildx build --load --provenance=false --label "org.opencontainers.image.revision=$GITHUB_SHA" -f dashboard/Dockerfile --build-arg "DASHBOARD_VERSION=v$VERSION" -t "$IMAGES-dashboard:v$VERSION" .
+          docker buildx build --load --provenance=false --label "org.opencontainers.image.revision=$GITHUB_SHA" -f ingest/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-ingest:v$VERSION" .
+          docker buildx build --load --provenance=false --label "org.opencontainers.image.revision=$GITHUB_SHA" -f runner/Dockerfile --build-arg "SERVICE_VERSION=v$VERSION" -t "$IMAGES-runner:v$VERSION" .
       - name: Install, update and roll back with these images
         run: |
           POSTGRES=$(sed -n 's/^POSTGRES_IMAGE=//p' selfhost/versions.env)
@@ -122,6 +135,7 @@ jobs:
             printf '\n## Install or update\n\nDownload `testballoon-os-%s.tar.gz` below and follow the [guide](%s).\n' "$VERSION" "$guide"
             printf '\n## Files\n\n- `testballoon-os-%s.tar.gz`: the installation package, with its SHA-256 checksum\n' "$VERSION"
             printf -- '- `*.spdx.json`: software bill of materials (SBOM) of each image\n- `versions.env`: the images of this version, pinned by digest\n'
+            printf '\nPackage and images were built from commit %s.\n' "$GITHUB_SHA"
           } >notes.md
-          gh release create "v$VERSION" --draft --target main --title "TestBalloon $VERSION" --notes-file notes.md out/*
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "TestBalloon $VERSION" --notes-file notes.md out/*
           cat selfhost/versions.env >>"$GITHUB_STEP_SUMMARY"
