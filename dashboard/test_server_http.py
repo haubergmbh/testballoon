@@ -643,9 +643,102 @@ def test_spec_ops_need_auth_and_csrf():
     assert st == 403
 
 
+def _limited(**limits):
+    """A server of its own with other limits: (server, connect(bytes) -> socket, read(socket) -> answer, restore)."""
+    old = {k: getattr(server, k) for k in limits}
+    for k, v in limits.items():
+        setattr(server, k, v)
+    httpd = server.DashboardServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+    def connect(data):
+        sock = socket.create_connection(httpd.server_address, timeout=8)
+        sock.sendall(data)
+        return sock
+
+    def read(sock):
+        with sock, contextlib.suppress(ConnectionError):
+            return b"".join(iter(lambda: sock.recv(65536), b""))
+        return b""
+
+    def restore():
+        httpd.shutdown()
+        httpd.server_close()
+        for k, v in old.items():
+            setattr(server, k, v)
+
+    return httpd, connect, read, restore
+
+
+def test_a_slow_request_ends_and_a_slow_line_may_finish():
+    _, connect, read, restore = _limited(REQUEST_WAIT_S=0.6, SLOWEST_LINE=100)
+    form = b"POST /api/spec/import HTTP/1.1\r\nCookie: " + _cookie().encode() + b"\r\nX-SQA-CSRF: 1\r\nContent-Length: %d\r\n\r\n"
+    try:
+        for start in (b"", b"GET /healthz HTTP/1.1\r\nHost:", form % 40):
+            sock, began = connect(start), time.monotonic()
+            with contextlib.suppress(OSError):  # a byte now and then does not help
+                for _ in range(12):
+                    time.sleep(0.1)
+                    sock.sendall(b"a" if start else b"\r")
+            assert read(sock) == b"" and time.monotonic() - began < 3, start
+        sock = connect(form % 200)  # may take 2.6 s
+        for _ in range(10):
+            time.sleep(0.1)
+            sock.sendall(b"a" * 20)
+        assert b" 400 " in read(sock)  # complete, but no JSON
+    finally:
+        restore()
+
+
+def test_only_so_many_requests_at_a_time():
+    httpd, connect, read, restore = _limited(MAX_REQUESTS=3)
+
+    def all_free():  # the client sees the end of a request a moment before its place is free
+        end = time.monotonic() + 5
+        while httpd._free._value < 3:
+            assert time.monotonic() < end
+            time.sleep(0.01)
+
+    try:
+        ok = b"GET /healthz HTTP/1.0\r\n\r\n"
+        for _ in range(5):  # a finished request frees its place
+            assert read(connect(ok)).split()[1] == b"200"
+            all_free()
+        waiting = [connect(b"GET ") for _ in range(3)]
+        while httpd._free._value:
+            time.sleep(0.01)
+        answer = read(connect(ok))
+        assert answer == b"" or b" 503 " in answer
+        for sock in waiting:
+            sock.close()
+        all_free()
+        assert read(connect(ok)).split()[1] == b"200"
+    finally:
+        restore()
+
+
+def test_an_answer_nobody_reads_ends():
+    a, b = socket.socketpair()
+    old, server.REQUEST_WAIT_S = server.REQUEST_WAIT_S, 0.2
+    try:
+        out, began = server._TimedWriter(a), time.monotonic()
+        assert out.write(b"x" * 10) == 10 and b.recv(20) == b"x" * 10
+        try:
+            out.write(bytes(4 * 1024 * 1024 // 32))  # fits
+            while True:
+                out.write(b"x" * 1024)
+        except TimeoutError:
+            pass
+        assert time.monotonic() - began < 6 and a.gettimeout() is None
+    finally:
+        server.REQUEST_WAIT_S = old
+        a.close()
+        b.close()
+
+
 def test_closed_page_leaves_no_stack_trace():
     httpd = server.DashboardServer(("127.0.0.1", 0), server.Handler)
-    for error, traced in ((BrokenPipeError(), False), (ConnectionResetError(), False), (ValueError("real"), True)):
+    for error, traced in ((BrokenPipeError(), False), (TimeoutError(), False), (ConnectionResetError(), False), (ValueError("real"), True)):
         out = io.StringIO()
         with contextlib.redirect_stderr(out):
             try:

@@ -10,6 +10,8 @@ ARG PLAYWRIGHT_REF=v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0
 # saves the space (about 200 MB compressed), a delete in a later layer would not.
 FROM mcr.microsoft.com/playwright:${PLAYWRIGHT_REF} AS base
 RUN rm -rf /ms-playwright/chromium-* /usr/local/include/node && ls -d /ms-playwright/chromium_headless_shell-*
+# Node may be started but not read: then the kernel keeps the memory of the runner closed for the test processes of the same user.
+RUN chmod 0711 "$(readlink -f "$(command -v node)")"
 
 FROM scratch
 COPY --from=base / /

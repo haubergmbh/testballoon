@@ -5,6 +5,10 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 ## 0.1.81
 
 - PDF reports of security scans: the column with the finding is wide enough again, all columns fit the page.
+- The runner is separated better from the tests it executes, the check of saved tests is stricter, and the dashboard reminds you to
+  save only tests you trust.
+- Requests and uploaded results have limits for size, number and time.
+- A corrected result without findings replaces the earlier findings of that run.
 
 ## 0.1.80
 

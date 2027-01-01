@@ -1,7 +1,7 @@
 // One job, end to end: empty work dir → module in a child process (scrubbed env, own process
 // group, time limit, memory limit) → heartbeat/cancel → collect checked results → upload → finish → delete.
 import { spawn } from 'node:child_process'
-import { closeSync, lstatSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { closeSync, lstatSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,14 +57,15 @@ export function childEnv(parent, workdir, memMb) {
   return env
 }
 
-// A file a module named in its result: must stay inside out/, be a regular file (no symlink) and fit the cap.
+// A file a module named in its result: must stay inside out/, be a regular file (no symlink on the way either) and fit
+// the cap. outDir is a real path (runModule).
 export function checkedFile(outDir, rel, maxBytes) {
   if (typeof rel !== 'string' || !rel) return null
   const full = resolve(outDir, rel)
   if (!full.startsWith(resolve(outDir) + sep)) return null
   try {
     const st = lstatSync(full)
-    return st.isFile() && st.size <= maxBytes ? full : null
+    return st.isFile() && st.size <= maxBytes && realpathSync(full) === full ? full : null
   } catch {
     return null
   }
@@ -227,7 +228,7 @@ export function runModule(
   job,
   { child: childFile = CHILD, cancelled = null, heartbeat, heartbeatS, memMb, log, onLive = null, onSteps = null, env = process.env },
 ) {
-  const workdir = mkdtempSync(join(tmpdir(), 'job-'))
+  const workdir = mkdtempSync(join(realpathSync(tmpdir()), 'job-'))
   const outDir = join(workdir, 'out')
   mkdirSync(outDir)
   mkdirSync(join(workdir, 'tmp'))

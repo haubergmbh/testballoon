@@ -62,10 +62,12 @@ DASH_REGISTER_URL (where this dashboard registers; empty or off = never, the def
 STATUS_PROBES (name=url,… of further services on the status page: runner, web).
 """
 
+import contextlib
 import functools
 import hashlib
 import hmac
 import http.client
+import io
 import json
 import os
 import re
@@ -154,6 +156,9 @@ SECURITY_HEADERS = {
     "X-Robots-Tag": "noindex, nofollow",
 }
 JSON_MAX = 20 * 1024 * 1024  # largest accepted JSON body of a write request
+REQUEST_WAIT_S = 20  # a request must have arrived by then, a body gets more time by its size
+SLOWEST_LINE = 32 * 1024  # bytes per second
+MAX_REQUESTS = 256  # at the same time, open live views and downloads included
 PG = {
     "host": os.environ.get("PGHOST", "postgres"),
     "port": int(os.environ.get("PGPORT", "5432")),
@@ -1495,7 +1500,64 @@ def start_for_website(pairing, origin, urls, scope_prefix, max_urls):
     return runs
 
 
-class RunnerHandler(BaseHTTPRequestHandler):
+class _TimedReader(io.RawIOBase):
+    """Reads a request until its deadline, however slowly it arrives."""
+
+    def __init__(self, sock):
+        self.sock, self.deadline = sock, time.monotonic() + REQUEST_WAIT_S
+
+    def readable(self):
+        return True
+
+    def readinto(self, buf):
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("request too slow")
+        self.sock.settimeout(left)
+        try:
+            return self.sock.recv_into(buf)
+        finally:
+            self.sock.settimeout(None)
+
+
+class _TimedWriter(io.BufferedIOBase):
+    """Every write has the time a slow line needs for it, so nobody holds a connection open by not reading."""
+
+    def __init__(self, sock):
+        self.sock = sock
+
+    def writable(self):
+        return True
+
+    def write(self, data):
+        with memoryview(data) as view:
+            self.sock.settimeout(REQUEST_WAIT_S + view.nbytes / SLOWEST_LINE)
+            try:
+                self.sock.sendall(view)
+            finally:
+                self.sock.settimeout(None)
+            return view.nbytes
+
+
+class TimedRequests:
+    """For request handlers: a request has REQUEST_WAIT_S to arrive, a large body or answer as long as a slow line needs."""
+
+    def setup(self):
+        super().setup()
+        self._arriving = _TimedReader(self.connection)
+        self.rfile.close()
+        self.rfile, self.wfile = io.BufferedReader(self._arriving), _TimedWriter(self.connection)
+
+    def parse_request(self):
+        ok = super().parse_request()
+        if ok:
+            length = self.headers.get("Content-Length", "")
+            size = min(int(length), JSON_MAX) if length.isdecimal() and len(length) < 20 else 0
+            self._arriving.deadline = time.monotonic() + REQUEST_WAIT_S + size / SLOWEST_LINE
+        return ok
+
+
+class RunnerHandler(TimedRequests, BaseHTTPRequestHandler):
     """Internal runner API: bearer RUNNER_TOKEN, JSON in/out, claim/heartbeat/finish only."""
 
     def log_message(self, *args):  # noqa: D102 — quiet; dlog carries the audit
@@ -1559,10 +1621,34 @@ class RunnerHandler(BaseHTTPRequestHandler):
 
 
 class DashboardServer(ThreadingHTTPServer):
-    """Someone who closes a page while it loads is no error worth a stack trace in the log."""
+    """At most MAX_REQUESTS at the same time, one more is told to try again."""
+
+    def __init__(self, *args, **kwargs):
+        self._free = threading.BoundedSemaphore(MAX_REQUESTS)
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request, client_address):
+        if not self._free.acquire(blocking=False):
+            with contextlib.suppress(OSError):
+                request.setblocking(False)
+                request.send(b"HTTP/1.0 503 Service Unavailable\r\nRetry-After: 5\r\nContent-Length: 0\r\n\r\n")
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._free.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._free.release()
 
     def handle_error(self, request, client_address):
-        if not isinstance(sys.exc_info()[1], ConnectionError):
+        """Someone who closes a page while it loads, or is too slow, is no error worth a stack trace in the log."""
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
             super().handle_error(request, client_address)
 
 
@@ -1585,7 +1671,7 @@ def start_runner_api():
     threading.Thread(target=reap, daemon=True).start()
 
 
-class Handler(LoginRequests, SettingsRequests, AiRequests, SiteRequests, RunRequests, ResultRequests, BaseHTTPRequestHandler):
+class Handler(TimedRequests, LoginRequests, SettingsRequests, AiRequests, SiteRequests, RunRequests, ResultRequests, BaseHTTPRequestHandler):
     app = sys.modules[__name__]  # for the parts in api_*.py: they read its settings and helpers at the time of the request
 
     def version_string(self):

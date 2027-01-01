@@ -218,6 +218,30 @@ def test_checks_are_stored_and_replaced():
         conn.commit()
 
 
+def test_a_corrected_result_without_findings_removes_the_old_ones():
+    run, tok, _ = start("a11y")
+    first = {"run_uuid": run, "failed": 1, "findings": [{"tool": "axe", "name": "x"}], "checks": [{"name": "a", "state": "failed"}]}
+
+    def stored():
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT (SELECT array_agg(tool ORDER BY tool) FROM sqa_findings WHERE run_uuid = %s), checks FROM qa_runs WHERE run_uuid = %s", (run, run)
+            )
+            row = cur.fetchone()
+        conn.rollback()
+        return row[0], bool(row[1])
+
+    assert post("/ingest", tok, first)[0] == 201 and post("/ingest", tok, first)[0] == 201
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO sqa_findings (run_uuid, tool, name) VALUES (%s, 'visual', 'v')", (run,))
+    conn.commit()
+    assert stored() == (["axe", "visual"], True)
+    assert post("/ingest", tok, {"run_uuid": run, "failed": 1})[0] == 201  # not sent: nothing to replace
+    assert stored() == (["axe", "visual"], True)
+    assert post("/ingest", tok, {"run_uuid": run, "passed": 1, "findings": [], "checks": []})[0] == 201
+    assert stored() == (["visual"], False)  # came with the screenshots
+
+
 def test_changed_page_is_found_across_run_kinds():
     """The picture before may come from an older run of another kind; the finding survives the result."""
     png = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"0" * 64).decode()

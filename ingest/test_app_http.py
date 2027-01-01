@@ -186,6 +186,53 @@ def test_trace_ok_persists_and_returns_id():
     assert json.loads(body).get("ok") is True
 
 
+def _files():
+    return sorted(os.path.join(d, f) for d, _, names in os.walk(app.SCREENSHOTS_DIR) for f in names)
+
+
+def test_length_is_checked_before_anything_is_read():
+    for path, most in (("/ingest", 20), ("/live", 1), ("/screenshot", 41), ("/trace", 34)):
+        head = {**_bearer(), "Content-Length": str(most * 1024 * 1024 + 1)}
+        if path != "/live":  # needs a run token
+            assert _req("POST", path, head)[0] == 413, path
+    for length in ("-1", "x"):
+        assert _req("POST", "/ingest", {**_bearer(), "Content-Length": length})[0] == 400, length
+    assert _req("POST", "/ingest", _bearer(), "[]")[0] == 400
+
+
+def test_refused_files_leave_nothing_behind():
+    before, limits = _files(), (dict(app.FILE_MAX_BYTES), app.RUN_MAX_FILES, app.RUN_MAX_BYTES)
+
+    def shot(run, name, size, **over):
+        body = {"run_uuid": run, "page_url": name, "image_b64": base64.b64encode(b"x" * size).decode(), **over}
+        return _req("POST", "/screenshot", _bearer(), json.dumps(body))[0]
+
+    try:
+        app.FILE_MAX_BYTES.update({"/screenshot": 30, "/trace": 30})
+        assert shot("big", "/a", 40) == 413
+        assert shot("big", "/a", 30, thumb_b64=base64.b64encode(b"x" * 40).decode()) == 413
+        assert shot("big", "/a", 1, image_b64=7) == 400 and shot("big", "/a", 1, image_b64="a") == 400
+        trace = {"run_uuid": "big", "zip_b64": base64.b64encode(b"x" * 40).decode()}
+        assert _req("POST", "/trace", _bearer(), json.dumps(trace))[0] == 413
+        assert _files() == before
+        app.RUN_MAX_FILES = 2
+        assert [shot("many", n, 30) for n in ("/a", "/b", "/c", "/a")] == [201, 201, 413, 201]
+        app.RUN_MAX_FILES, app.RUN_MAX_BYTES = 9, 70
+        assert [shot("many", n, 30) for n in ("/c", "/b")] == [413, 201]
+        assert shot("other", "/a", 30) == 201
+        kept = _files()
+        assert len(kept) == len(before) + 3
+        fetch, _Cur.fetchone = _Cur.fetchone, lambda self: (1,)  # the run was deleted meanwhile
+        try:
+            assert shot("gone", "/a", 30, thumb_b64="eA==") == 403
+        finally:
+            _Cur.fetchone = fetch
+        assert _files() == kept
+    finally:
+        app.FILE_MAX_BYTES.update(limits[0])
+        app.RUN_MAX_FILES, app.RUN_MAX_BYTES = limits[1:]
+
+
 def test_unknown_path_404():
     assert _req("POST", "/nope", _bearer(), "{}")[0] == 404
 

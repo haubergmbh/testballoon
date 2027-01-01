@@ -36,6 +36,7 @@
   "lib.templatesEmpty": "Keine Vorlagen vorhanden.",
   "lib.useTemplate": "Übernehmen",
   "lib.code": "Playwright-Code",
+  "lib.codeTrust": "Ein Test ist Programmcode, der beim Start ausgeführt wird. Speichere nur Tests, deren Herkunft du kennst und denen du vertraust.",
   "lib.name": "Name",
   "lib.saving": "Wird gespeichert…",
   "lib.loading": "Wird geladen…",

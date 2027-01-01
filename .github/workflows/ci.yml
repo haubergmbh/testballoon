@@ -259,6 +259,12 @@ jobs:
           sleep 3
           docker exec runner-ci sh -c 'for p in /proc/[0-9]*; do [ "$p" = "/proc/$$" ] && continue; tr "\0" "\n" < $p/environ 2>/dev/null | grep -q "^RUNNER_TOKEN=" && grep -q main.mjs $p/cmdline && exit 1; done; exit 0'
           docker exec runner-ci sh -c 'tr "\0" " " < /proc/1/cmdline' | grep -q tini
+          # The test processes run as the same user: they may neither read the memory of the runner nor open its debugger.
+          docker exec runner-ci sh -ec '
+            p=$(pgrep -f "^node .*main.mjs")
+            [ -e /proc/$p/mem ] && [ ! -r /proc/$p/mem ] && [ ! -r /proc/$p/environ ]
+            kill -USR1 $p; sleep 1; kill -0 $p
+            node -e "require(\"net\").connect(9229, \"127.0.0.1\").on(\"connect\", () => process.exit(1)).on(\"error\", () => process.exit(0))"'
           docker rm -f runner-ci
       # Status page: both readers against a real container with limits (cgroup v2).
       - name: Container values without a Docker socket

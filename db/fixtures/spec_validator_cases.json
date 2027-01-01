@@ -12,7 +12,17 @@
     {"name": "dynamic import", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { await import('fs'); });\n", "reason": "dynamic import() is not allowed"},
     {"name": "eval", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { eval('1'); });\n", "reason": "eval() is not allowed"},
     {"name": "eval with space", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { eval ('1'); });\n", "reason": "eval() is not allowed"},
-    {"name": "word boundary (myeval is ok)", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { myeval('1'); xrequire('a'); });\n", "reason": ""}
+    {"name": "word boundary (myeval is ok)", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { myeval('1'); xrequire('a'); });\n", "reason": ""},
+    {"name": "import without a name", "spec": "import { test } from '@playwright/test';\nimport 'node:fs';\ntest('a', async () => {});\n", "reason": "disallowed import: node:fs"},
+    {"name": "import without a name on one line", "spec": "import { test } from '@playwright/test'; import \"fs\"; test('a', async () => {});\n", "reason": "disallowed import: fs"},
+    {"name": "import without a name after a comment", "spec": "import { test } from '@playwright/test';\n/* x */ import 'fs';\ntest('a', async () => {});\n", "reason": "disallowed import: fs"},
+    {"name": "comment before the module", "spec": "import { test } from '@playwright/test';\nimport fs from /* x */ 'fs';\ntest('a', async () => {});\n", "reason": "disallowed import: fs"},
+    {"name": "line comment before the module", "spec": "import { test } from '@playwright/test';\nimport fs from // x\n 'fs';\ntest('a', async () => {});\n", "reason": "disallowed import: fs"},
+    {"name": "comment in require", "spec": "import { test } from '@playwright/test';\nrequire/**/('fs');\ntest('a', async () => {});\n", "reason": "require() is not allowed"},
+    {"name": "comment in dynamic import", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { await import /* x */ ('fs'); });\n", "reason": "dynamic import() is not allowed"},
+    {"name": "built-in module", "spec": "import { test } from '@playwright/test';\ntest('a', async () => { process.getBuiltinModule('fs'); });\n", "reason": "getBuiltinModule() is not allowed"},
+    {"name": "import of a playwright module without a name", "spec": "import { test } from '@playwright/test';\nimport '@playwright/test';\ntest('a', async () => {});\n", "reason": ""},
+    {"name": "words in texts and comments are ok", "spec": "import { test } from '@playwright/test';\n// import 'x' is explained here, see from the docs\ntest('a', async ({ page }) => {\n  await page.getByRole('button', { name: 'import \"users\"' }).click(); // https://example.com/import\n  await page.getByLabel('Data import').fill('from here');\n});\n", "reason": ""}
   ],
   "too_large": {"prefix": "import { test } from '@playwright/test';\ntest('a', async () => {});\n//", "pad_char": "x", "total_bytes": 102401, "reason": "spec too large (max 100 KB)"}
 }

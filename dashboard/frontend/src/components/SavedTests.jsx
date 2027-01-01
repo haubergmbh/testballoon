@@ -318,7 +318,10 @@ export default function SavedTests({
   const importSpec = async (name, spec) => {
     setGhost({ name })
     const r = await api.specImport(name, spec)
-    setNote(r.status === 'ok' ? t('lib.imported', { name }) : t('lib.importFailed', { error: requestErrText(t, r.reason) }), r.status !== 'ok')
+    setNote(
+      r.status === 'ok' ? `${t('lib.imported', { name })} ${t('lib.codeTrust')}` : t('lib.importFailed', { error: requestErrText(t, r.reason) }),
+      r.status !== 'ok',
+    )
     if (r.status === 'ok' && onChanged) onChanged()
     return r.status === 'ok'
   }
@@ -513,6 +516,7 @@ export default function SavedTests({
               value={pasting.code}
               onChange={(e) => setPasting({ ...pasting, code: e.target.value })}
             />
+            <p className="small sqa-muted mb-2">{t('lib.codeTrust')}</p>
             <div className="d-flex gap-2 justify-content-end">
               <button className="btn btn-outline-secondary btn-sm" onClick={() => setPasting(null)} disabled={busy}>
                 {t('lib.cancel')}
