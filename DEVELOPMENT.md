@@ -195,13 +195,19 @@ basic security check.
       RUNNER_TOKEN: ${RUNNER_TOKEN}          # same value as the dashboard's
       DASHBOARD_RUNNER_URL: http://dashboard:8091
       INGEST_URL: http://ingest:8080
+    user: root                             # only to set the network filter, see below
     cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP]
     security_opt: [no-new-privileges:true]
     read_only: true
     tmpfs: [/tmp:size=1g]
     shm_size: 512m
 ```
 Tests: `runner` (`npm test`), `db/test_runnerq_pg.py`, `dashboard/test_runner_http.py`, `ingest/test_app_http.py`.
+
+**Network filter:** Started as root, the entrypoint sets nftables rules in the network of the container (`runner/src/netfilter.mjs`) and then
+gives up all rights. Open are the two services above, DNS and public addresses; `TEST_NETWORKS` allows private networks. Started as
+`pwuser` there is no filter; then something outside has to limit the network.
 
 **Runner plugins:** Additional services load from `/runner/plugins/*/service.mjs` (`start({ log, env, token })`).
 The open source image has none. `RUNNER_SLOTS=0` runs plugins only, no jobs.

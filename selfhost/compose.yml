@@ -77,19 +77,29 @@ services:
       retries: 30
 
   # Runs the tests: no database, no keys, no Docker socket. No "init: true", the image brings tini.
+  # It starts as root to set its network filter and gives up all rights before the first line of its own code runs.
   runner:
     <<: *hardened
     image: ${RUNNER_IMAGE:?}
+    user: root
+    cap_add: [NET_ADMIN, SETUID, SETGID, SETPCAP]
     mem_limit: 2g
     depends_on: {dashboard: {condition: service_healthy}, ingest: {condition: service_healthy}}
     environment:
       RUNNER_TOKEN: ${RUNNER_TOKEN:?}
       DASHBOARD_RUNNER_URL: http://dashboard:8091
       INGEST_URL: http://ingest:8080
+      # Private networks with websites to test, for example 192.168.1.0/24. Everything else there stays closed.
+      TEST_NETWORKS: ${TEST_NETWORKS:-}
     read_only: true
     tmpfs: ["/tmp:size=1g"]
     shm_size: 512m
     networks: [app]
+    healthcheck:
+      test: [CMD, pgrep, -f, /runner/src/main.mjs]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   web:
     <<: *hardened

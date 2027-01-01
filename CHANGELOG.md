@@ -7,6 +7,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - PDF reports of security scans: the column with the finding is wide enough again, all columns fit the page.
 - The runner is separated better from the tests it executes, the check of saved tests is stricter, and the dashboard reminds you to
   save only tests you trust.
+- On your own server, tests reach public addresses only. **If you test a website in your own network, add that network to
+  `TEST_NETWORKS` in `.env` and run `./testballoon.sh install` again**, see "Good to know" in the guide.
 - Requests and uploaded results have limits for size, number and time.
 - A corrected result without findings replaces the earlier findings of that run.
 - PDF reports without findings of high or medium severity no longer show an empty table.

@@ -43,6 +43,7 @@
   "run.code.source_lost": "Ein Teil der Quellen ist ausgefallen. Die übrigen liefen bis zum Ende, nur für sie wurden Minuten abgebucht.",
   "run.code.timeout": "Zeitlimit erreicht.",
   "run.code.stalled": "Der Runner hat sich nicht mehr gemeldet.",
+  "run.code.private_network": "Die Website liegt in einem privaten Netz, das nicht freigegeben ist. Trage das Netz auf dem Server in der Datei .env unter TEST_NETWORKS ein.",
   "run.code.module_failed": "Die Prüfung konnte nicht ausgeführt werden.",
   "run.code.upload_failed": "Das Ergebnis konnte nicht gespeichert werden.",
   "run.code.target_unreachable": "Die Adresse war nicht erreichbar.",

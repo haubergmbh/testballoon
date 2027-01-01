@@ -90,6 +90,10 @@ version does not start, the previous one comes back with its data. Start the upd
 
 - **Secrets:** `.env` holds all passwords and keys. Keep a copy in a safe place: without `DASH_CRED_KEY` stored login data for
   your tests and your mail server cannot be read any more.
+- **Websites in your own network:** The tests reach public addresses only, so that a tested website cannot lead them into your
+  network. To test a website with a private address, add its network to `.env`, for example `TEST_NETWORKS=192.168.1.0/24`
+  (several with commas), and run `./testballoon.sh install` again. Name only what you need. The services of TestBalloon and the
+  addresses cloud providers reserve for their servers stay closed.
 - **Backup:** Results and settings are in the volume `testballoon_pg`, screenshots in `testballoon_screenshots`. Include both and
   `.env` in the backup of your server. The copies in `backups/` hold the database only and are never deleted by the script.
 - **Forgot the password:** `docker compose exec dashboard python server.py reset-admin`

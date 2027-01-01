@@ -33,6 +33,7 @@ ERROR_CODES = (
     "timeout",
     "cancelled",
     "module_failed",
+    "private_network",
     "upload_failed",
     "invalid_params",
     "target_unreachable",

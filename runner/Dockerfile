@@ -1,7 +1,7 @@
 # TestBalloon runner: one image for QA, accessibility, Lighthouse and the basic check.
 # Claims jobs from the dashboard's internal API, runs each module in a child process, uploads results to the
 # ingest with the per-run write token. Needs no database, no keys, no Docker socket.
-# Run it non-root with cap_drop ALL and no-new-privileges (see README).
+# Run it with cap_drop ALL and no-new-privileges, as root only with the rights entrypoint.sh needs for the network filter (selfhost/compose.yml).
 #
 # PLAYWRIGHT_REF: Playwright base image, pinned "tag@sha256:…".
 ARG PLAYWRIGHT_REF=v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
@@ -24,7 +24,7 @@ LABEL org.opencontainers.image.source="https://github.com/haubergmbh/testballoon
 
 # tini as PID 1 reaps the zombies of killed browsers; the entrypoint starts it without RUNNER_TOKEN in its
 # environment (so do not use Docker's own `init: true`, which would keep the token in PID 1).
-RUN apt-get update && apt-get install -y --no-install-recommends tini && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends tini nftables && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /runner
 COPY runner/package.json runner/package-lock.json ./
