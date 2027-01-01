@@ -152,8 +152,9 @@ and knows the choice from the cookie `sqa_look`. `src/early.js` sets the appeara
 
 ## Test library
 
-Saved Playwright specs live in the table `sqa_spec` (code `db/speclib.py`). The validator refuses everything that is not a plain
-Playwright test; its cases are in `db/fixtures/spec_validator_cases.json`. Tests: `db/test_speclib.py`, `db/test_speclib_pg.py`, `dashboard/test_server_http.py`,
+Saved Playwright specs live in the table `sqa_spec` (code `db/speclib.py`). The validator refuses what a
+Playwright test does not need (other modules, `eval`); it catches mistakes and is no sandbox. A saved test is code that runs in the
+runner container, so only administrators may add one and it has to come from someone they trust. The cases are in `db/fixtures/spec_validator_cases.json`. Tests: `db/test_speclib.py`, `db/test_speclib_pg.py`, `dashboard/test_server_http.py`,
 `dashboard/test_localauth_http.py`, `ingest/test_app_http.py`.
 
 ## Run settings and credentials

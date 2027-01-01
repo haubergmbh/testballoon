@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { checksOf as a11yChecks } from '../modules/a11y.mjs'
 import { certFindings, checksOf as baseChecks, headerFindings } from '../modules/basecheck.mjs'
 import { checksOf as qaChecks, reportToResult, specProblem } from '../modules/qa.mjs'
@@ -75,6 +76,8 @@ test('basecheck: certificate expiry', () => {
 test('qa: the spec rules match db/speclib.py', () => {
   const ok = "import { test, expect } from '@playwright/test';\ntest('a', async ({ page }) => { await page.goto('/'); });"
   assert.equal(specProblem(ok), '')
+  const shared = JSON.parse(readFileSync(new URL('../../db/fixtures/spec_validator_cases.json', import.meta.url), 'utf8'))
+  for (const c of shared.cases) assert.equal(specProblem(c.spec), c.reason, c.name)
   assert.equal(specProblem(''), 'empty spec')
   assert.equal(specProblem("test('a', () => {})"), 'not a Playwright test (missing @playwright/test import)')
   assert.equal(specProblem(`${ok}\nimport fs from 'node:fs';`), 'disallowed import: node:fs')

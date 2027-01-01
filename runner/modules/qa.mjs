@@ -26,19 +26,24 @@ const MAX_CRAWL = 500 // pages; a given list may be longer
 const UPLOAD_S = 40
 const CRAWL_SHARE = 2 / 3 // of the time for finding the pages, the rest for their pictures (db/pagelib.py)
 
-// Same rules and texts as db/speclib.py validate().
+// Same rules and texts as db/speclib.py validate(). They catch mistakes; a test is still code that must be trusted.
+const GAP = String.raw`(?:\s|\/\*(?:[^*]|\*(?!\/)){0,500}\*\/|\/\/[^\n]{0,500}\n)*`
+const IMPORTS = [new RegExp(`\\bfrom${GAP}['"]([^'"]+)['"]`, 'g'), new RegExp(`(?:^|[;}]|\\*/)[^\\S\\n]*import${GAP}['"]([^'"]+)['"]`, 'gm')]
+const REQUIRE = new RegExp(`\\brequire${GAP}\\(`)
+const DYNAMIC_IMPORT = new RegExp(`\\bimport${GAP}\\(`)
 export function specProblem(spec) {
   const s = String(spec || '').trim()
   if (!s) return 'empty spec'
   if (Buffer.byteLength(s) > MAX_BYTES) return 'spec too large (max 100 KB)'
   if (!s.includes('@playwright/test')) return 'not a Playwright test (missing @playwright/test import)'
   if (!/\btest\s*[.(]/.test(s)) return 'no test() found'
-  for (const m of s.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)) {
+  for (const m of IMPORTS.flatMap((re) => [...s.matchAll(re)])) {
     if (!(m[1] === '@playwright/test' || m[1].startsWith('@playwright/'))) return `disallowed import: ${m[1]}`
   }
-  if (/\brequire\s*\(/.test(s)) return 'require() is not allowed'
-  if (/\bimport\s*\(/.test(s)) return 'dynamic import() is not allowed'
+  if (REQUIRE.test(s)) return 'require() is not allowed'
+  if (DYNAMIC_IMPORT.test(s)) return 'dynamic import() is not allowed'
   if (/\beval\s*\(/.test(s)) return 'eval() is not allowed'
+  if (/\bgetBuiltinModule\b/.test(s)) return 'getBuiltinModule() is not allowed'
   return ''
 }
 

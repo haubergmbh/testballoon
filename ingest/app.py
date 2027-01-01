@@ -26,6 +26,7 @@ Env: INGEST_TOKEN (required), PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD, SCREEN
 """
 
 import base64
+import contextlib
 import hashlib
 import hmac
 import json
@@ -42,6 +43,15 @@ TOKEN = os.environ.get("INGEST_TOKEN", "")
 # Endpoints a per-run write token of the local runner may use: results only, never reads/deletes.
 RUNNER_PATHS = ("/ingest", "/screenshot", "/trace", "/live")
 LIVE_MAX_BYTES = 1024 * 1024
+# Largest request per address: what the runner sends at most (LIMITS in runner/src/jobs.mjs), files as base64.
+MIB = 1024 * 1024
+FILE_MAX_BYTES = {"/screenshot": 15 * MIB, "/trace": 25 * MIB}
+BODY_MAX_BYTES = {"/live": LIVE_MAX_BYTES, "/screenshot": 41 * MIB, "/trace": 34 * MIB}
+BODY_MAX_DEFAULT = 20 * MIB
+FINDINGS_MAX = 5000
+# Files of one run: a crawl keeps up to 1000 pages and 350 MB, each with a small preview, plus the failed tests.
+RUN_MAX_FILES = 2100
+RUN_MAX_BYTES = 700 * MIB
 # Screenshots: written here, read by the dashboard from the same volume. s3_key and thumb_key hold the path below it.
 SCREENSHOTS_DIR = os.environ.get("SCREENSHOTS_DIR", "/screenshots")
 # Playwright traces, on the same volume; the dashboard shows them in its own viewer.
@@ -199,20 +209,55 @@ def unique_name(value, fallback="page"):
     return f"{safe_name(value, fallback)[:69]}-{digest}"
 
 
+class TooLarge(Exception):
+    """A file or the files of a run are over the limit."""
+
+
+def _decoded(value, limit):
+    """The bytes of a base64 file, refused before decoding when they are over the limit."""
+    if not isinstance(value, str):
+        raise ValueError("not base64")
+    if len(value) > limit * 4 // 3 + 4:
+        raise TooLarge
+    return base64.b64decode(value)
+
+
+def _write_files(base, files):
+    """Write the files {relative path: bytes} of one run below base, all or none; the same name replaces its file."""
+    folder = os.path.join(base, os.path.dirname(next(iter(files))))
+    names = {os.path.basename(rel) for rel in files}
+    count, size = len(files), sum(len(data) for data in files.values())
+    if os.path.isdir(folder):
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                if entry.name not in names:
+                    count, size = count + 1, size + entry.stat().st_size
+    if count > RUN_MAX_FILES or size > RUN_MAX_BYTES:
+        raise TooLarge
+    os.makedirs(folder, exist_ok=True)
+    for rel, data in files.items():
+        with open(os.path.join(base, rel), "wb") as fh:
+            fh.write(data)
+
+
+def _remove_files(base, *files):
+    for rel in filter(None, files):
+        with contextlib.suppress(OSError):
+            os.remove(os.path.join(base, rel))
+
+
 def store_screenshot_files(run_uuid, name, image_b64, thumb_b64):
     """Decode + write the full (and optional thumb) PNG under SCREENSHOTS_DIR/<run>/<name>.png. Returns (rel_full, rel_thumb|None) — the RELATIVE paths stored in the row. Both path
     components are safe_name()'d, so nothing can escape the store dir. Raises on decode/write error."""
     run_dir = safe_name(run_uuid, "run")
     base = unique_name(name)
-    os.makedirs(os.path.join(SCREENSHOTS_DIR, run_dir), exist_ok=True)
     rel_full = f"{run_dir}/{base}.png"
-    with open(os.path.join(SCREENSHOTS_DIR, rel_full), "wb") as fh:
-        fh.write(base64.b64decode(image_b64))
+    files = {rel_full: _decoded(image_b64, FILE_MAX_BYTES["/screenshot"])}
     rel_thumb = None
     if thumb_b64:
         rel_thumb = f"{run_dir}/{base}.thumb.png"
-        with open(os.path.join(SCREENSHOTS_DIR, rel_thumb), "wb") as fh:
-            fh.write(base64.b64decode(thumb_b64))
+        files[rel_thumb] = _decoded(thumb_b64, FILE_MAX_BYTES["/screenshot"])
+    _write_files(SCREENSHOTS_DIR, files)
     return rel_full, rel_thumb
 
 
@@ -226,9 +271,7 @@ def store_trace_file(run_uuid, label, zip_b64):
     """Decode + write a Playwright trace.zip under TRACES_DIR/<run>/<label>.zip.
     Returns the RELATIVE path stored in the row. Raises on decode/write error."""
     rel = trace_rel_path(run_uuid, label)
-    os.makedirs(os.path.join(TRACES_DIR, os.path.dirname(rel)), exist_ok=True)
-    with open(os.path.join(TRACES_DIR, rel), "wb") as fh:
-        fh.write(base64.b64decode(zip_b64))
+    _write_files(TRACES_DIR, {rel: _decoded(zip_b64, FILE_MAX_BYTES["/trace"])})
     return rel
 
 
@@ -411,6 +454,8 @@ def upsert_run(cur, run_row):
 
 
 class Handler(BaseHTTPRequestHandler):
+    timeout = 60  # seconds without a byte from the other side
+
     def _reply(self, code, payload):
         body = json.dumps(payload).encode()
         self.send_response(code)
@@ -466,11 +511,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if self.path == "/live" and not 0 <= length <= LIVE_MAX_BYTES:
+            if length < 0:
+                raise ValueError
+            if length > BODY_MAX_BYTES.get(self.path, BODY_MAX_DEFAULT):
                 self._reply(413, {"error": "too large"})
                 return
             data = json.loads(self.rfile.read(length) or b"{}")
         except Exception:  # noqa: BLE001
+            self._reply(400, {"error": "invalid json"})
+            return
+        if not isinstance(data, dict) and not own and not job:
             self._reply(400, {"error": "invalid json"})
             return
         if job and (not isinstance(data, dict) or str(data.get("run_uuid", "")) != job["run_uuid"]):
@@ -509,7 +559,8 @@ class Handler(BaseHTTPRequestHandler):
             kpis = {**kpis, "crawl": {**kpis["crawl"], "pages": stopped}}
         tool_meta = normalize_tool_meta(data)
         findings = data.get("findings")
-        findings = findings if isinstance(findings, list) else []
+        replace_findings = isinstance(findings, list)  # an empty list too: the run has none any more
+        findings = findings[:FINDINGS_MAX] if replace_findings else []
         run_row = (
             run_uuid,
             str(data.get("target", "")),
@@ -537,9 +588,9 @@ class Handler(BaseHTTPRequestHandler):
                     if job and job["kind"] == "loadtest":
                         run_row = self._load_row(cur, run_row, data, job)
                     newid = upsert_run(cur, run_row)
-                    if checks:
-                        cur.execute("UPDATE qa_runs SET checks = %s WHERE id = %s", (json.dumps(checks), newid))
-                    if findings and run_uuid:
+                    if isinstance(data.get("checks"), list):  # sent, even without a single one
+                        cur.execute("UPDATE qa_runs SET checks = %s WHERE id = %s", (json.dumps(checks) if checks else None, newid))
+                    if replace_findings and run_uuid:
                         # The visual findings came with the screenshots, before this result.
                         cur.execute("DELETE FROM sqa_findings WHERE run_uuid = %s AND tool <> 'visual'", (run_uuid,))
                     for finding in findings:
@@ -563,14 +614,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._reply(201, {"ok": True, "id": newid, "findings": len(findings)})
 
-    def _refuse_deleted(self, conn, cur, run_uuid):
-        """A run that was deleted for good does not come back. True = answered."""
+    def _refuse_deleted(self, conn, cur, run_uuid, *files):
+        """A run that was deleted for good does not come back, nor do its files (folder, names). True = answered."""
         _db_path_setup()
         import rundelete  # noqa: PLC0415 — shared db/ module
 
         if not run_uuid or not rundelete.is_deleted(cur, run_uuid):
             return False
         conn.commit()
+        if files:
+            _remove_files(*files)
         self._reply(403, {"error": "run deleted"})
         return True
 
@@ -629,6 +682,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             rel_full, rel_thumb = store_screenshot_files(run_uuid, _screenshot_group_key(data) or run_uuid, image_b64, data.get("thumb_b64"))
+        except TooLarge:
+            self._reply(413, {"error": "too large"})
+            return
+        except ValueError:
+            self._reply(400, {"error": "not base64"})
+            return
         except Exception as exc:  # noqa: BLE001
             self._reply(500, {"error": "store failed", "detail": str(exc)[:120]})
             return
@@ -653,7 +712,7 @@ class Handler(BaseHTTPRequestHandler):
             conn.autocommit = False
             try:
                 with conn.cursor() as cur:
-                    if self._refuse_deleted(conn, cur, run_uuid):
+                    if self._refuse_deleted(conn, cur, run_uuid, SCREENSHOTS_DIR, rel_full, rel_thumb):
                         return
                     if group_key:
                         cur.execute("DELETE FROM sqa_screenshot WHERE run_uuid = %s AND group_key = %s", (run_uuid, group_key))
@@ -717,6 +776,12 @@ class Handler(BaseHTTPRequestHandler):
         label = _clamp(data.get("label") or "trace", 255)
         try:
             rel = store_trace_file(run_uuid, label, zip_b64)
+        except TooLarge:
+            self._reply(413, {"error": "too large"})
+            return
+        except ValueError:
+            self._reply(400, {"error": "not base64"})
+            return
         except Exception as exc:  # noqa: BLE001
             self._reply(500, {"error": "store failed", "detail": str(exc)[:120]})
             return
@@ -725,7 +790,7 @@ class Handler(BaseHTTPRequestHandler):
             conn.autocommit = False
             try:
                 with conn.cursor() as cur:
-                    if self._refuse_deleted(conn, cur, run_uuid):
+                    if self._refuse_deleted(conn, cur, run_uuid, TRACES_DIR, rel):
                         return
                     cur.execute("DELETE FROM sqa_trace WHERE run_uuid = %s AND label = %s", (run_uuid, label))
                     cur.execute("INSERT INTO sqa_trace (run_uuid,label,path) VALUES (%s,%s,%s) RETURNING id", (run_uuid, label, rel))

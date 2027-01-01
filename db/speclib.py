@@ -26,9 +26,12 @@ LOAD_MAX_ENTRIES = 2000
 _TRIM = " \t\n\r\0\x0b"
 
 _TEST_RE = re.compile(r"\btest\s*[.(]", re.ASCII)
-_FROM_RE = re.compile(r"\bfrom\s*['\"]([^'\"]+)['\"]", re.ASCII)
-_REQUIRE_RE = re.compile(r"\brequire\s*\(", re.ASCII)
-_DYNIMPORT_RE = re.compile(r"\bimport\s*\(", re.ASCII)
+_GAP = r"(?:\s|/\*(?:[^*]|\*(?!/)){0,500}\*/|//[^\n]{0,500}\n)*"  # spaces and short comments, limited so that no text makes the check slow
+_FROM_RE = re.compile(r"\bfrom" + _GAP + r"['\"]([^'\"]+)['\"]", re.ASCII)
+_IMPORT_RE = re.compile(r"(?:^|[;}]|\*/)[^\S\n]*import" + _GAP + r"['\"]([^'\"]+)['\"]", re.ASCII | re.MULTILINE)
+_REQUIRE_RE = re.compile(r"\brequire" + _GAP + r"\(", re.ASCII)
+_DYNIMPORT_RE = re.compile(r"\bimport" + _GAP + r"\(", re.ASCII)
+_BUILTIN_RE = re.compile(r"\bgetBuiltinModule\b", re.ASCII)
 _EVAL_RE = re.compile(r"\beval\s*\(", re.ASCII)
 
 _COLS = "uuid, name, description, kind, target, source_meta, status, lastrun_task_uuid, last_run_at, created_at, updated_at, archived_at"
@@ -45,7 +48,7 @@ class SpecError(Exception):
 
 
 def validate(spec):
-    """'' when the spec is acceptable, else a short user-safe reason."""
+    """'' when the spec is acceptable, else a short user-safe reason. Catches mistakes; a spec is still code that must be trusted."""
     s = str(spec or "").strip(_TRIM)
     if s == "":
         return "empty spec"
@@ -55,7 +58,7 @@ def validate(spec):
         return "not a Playwright test (missing @playwright/test import)"
     if not _TEST_RE.search(s):
         return "no test() found"
-    for module in _FROM_RE.findall(s):
+    for module in _FROM_RE.findall(s) + _IMPORT_RE.findall(s):
         m = module.strip(_TRIM)
         if not (m == "@playwright/test" or m.startswith("@playwright/")):
             return "disallowed import: " + module
@@ -65,6 +68,8 @@ def validate(spec):
         return "dynamic import() is not allowed"
     if _EVAL_RE.search(s):
         return "eval() is not allowed"
+    if _BUILTIN_RE.search(s):
+        return "getBuiltinModule() is not allowed"
     return ""
 
 

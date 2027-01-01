@@ -36,6 +36,7 @@
   "lib.templatesEmpty": "No templates available.",
   "lib.useTemplate": "Use",
   "lib.code": "Playwright code",
+  "lib.codeTrust": "A test is program code that is executed when it starts. Only save tests whose origin you know and trust.",
   "lib.name": "Name",
   "lib.saving": "Saving…",
   "lib.loading": "Loading…",
