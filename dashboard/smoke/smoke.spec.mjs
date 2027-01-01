@@ -4448,6 +4448,19 @@ test('print: a result prints all findings without the controls of the table', as
   await expect(page.locator('.sqa-table-search').first()).toBeVisible() // says why rows are missing
 })
 
+test('print: no empty table when only low findings are there', async ({ page }) => {
+  await pinEnglish(page)
+  const low = { id: 1, severity: 'low', name: 'Finding 01', url: '/', tool: 'axe', reference: '', hidden: false }
+  await page.route('**/api/findings?*', (route) => route.fulfill({ json: [low] }))
+  await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'load' })
+  await expect(page.getByText('Show low and info (1)')).toBeVisible()
+  const heading = page.locator('thead').filter({ has: page.getByLabel('Select all on this page') })
+  await expect(heading).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByText('Not listed: 1 of low severity')).toBeVisible()
+  await expect(heading).toBeHidden()
+})
+
 test('print: while the page still loads its charts', async ({ page }) => {
   await pinEnglish(page)
   const errors = []
@@ -4498,7 +4511,7 @@ test('print: a chart that is still being built does not take the page down', asy
 
 test('action menu: stays at its button when content above it loads later', async ({ page }) => {
   await pinEnglish(page)
-  await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'load' })
+  await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'networkidle' }) // charts above the table push the button out of the window
   const button = page.locator('.sqa-row-actions button').first()
   await button.click()
   const menu = page.locator('.sqa-action-menu')

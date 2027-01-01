@@ -79,7 +79,7 @@
   "run.remove": "Remove",
   "run.removeAsk": "Remove the domain {domain}? Results, tests and settings are kept.",
   "run.err.invalid_domain": "Enter a valid domain, for example app.example.com.",
-  "run.err.customspec_invalid": "This is not a valid Playwright test. It needs the import of @playwright/test and at least one call of test(). Other modules, require() and eval() are not allowed.",
+  "run.err.customspec_invalid": "This is not a valid Playwright test. It needs the import of @playwright/test and at least one call of test(). Other modules, require(), eval() and getBuiltinModule() are not allowed.",
   "run.err.no_ticket": "This run was not approved. Please try again later.",
   "run.err.no_target": "No domain is set up for this run.",
   "run.err.owner_needed": "The owner of the account has to turn this on once.",

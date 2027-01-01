@@ -79,7 +79,7 @@
   "run.remove": "Entfernen",
   "run.removeAsk": "Domain {domain} entfernen? Ergebnisse, Tests und Einstellungen bleiben erhalten.",
   "run.err.invalid_domain": "Gib eine gültige Domain an, zum Beispiel app.example.com.",
-  "run.err.customspec_invalid": "Das ist kein gültiger Playwright-Test. Er braucht den Import von @playwright/test und mindestens einen Aufruf von test(). Andere Module, require() und eval() sind nicht erlaubt.",
+  "run.err.customspec_invalid": "Das ist kein gültiger Playwright-Test. Er braucht den Import von @playwright/test und mindestens einen Aufruf von test(). Andere Module, require(), eval() und getBuiltinModule() sind nicht erlaubt.",
   "run.err.no_ticket": "Für diesen Lauf gab es keine Freigabe. Bitte versuch es später erneut.",
   "run.err.no_target": "Für diesen Lauf ist keine Domain eingerichtet.",
   "run.err.owner_needed": "Das muss einmal der Inhaber des Kontos selbst einschalten.",

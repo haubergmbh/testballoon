@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { checkedFile, childEnv, collect, LIMITS, mostSevere, previewAllowed } from '../src/jobs.mjs'
@@ -54,6 +54,13 @@ test('collect caps findings and drops bad attachments', () => {
   assert.equal(r.contract._screenshots, undefined)
   assert.equal(r.screenshots.length, 1)
   assert.equal(r.traces.length, 0)
+  assert.equal(r.contract.traces_too_large, undefined)
+  writeFileSync(join(out, 'big.zip'), '')
+  truncateSync(join(out, 'big.zip'), LIMITS.traceBytes + 1)
+  writeFileSync(join(out, 'result.json'), JSON.stringify({ suite: 'custom', _traces: [{ file: 'big.zip' }, { file: 'missing.zip' }] }))
+  const big = collect(out)
+  assert.equal(big.traces.length, 0)
+  assert.equal(big.contract.traces_too_large, 1)
   writeFileSync(join(out, 'result.json'), '[1]')
   assert.equal(collect(out), null)
   assert.equal(collect(mkdtempSync(join(tmpdir(), 'out-'))), null)

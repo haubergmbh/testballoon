@@ -61,6 +61,7 @@ export default function RunDetailWidget({ ctx }) {
             })}
           </div>
         )}
+        {selected.kpis?.traces_too_large > 0 && <p className="small sqa-muted">{t('runs.tracesTooLarge', { n: selected.kpis.traces_too_large })}</p>}
         {selected.suite === 'load' && <LoadResult run={selected} readOnly={ctx.readOnly} />}
         {FINDING_SUITES.has(selected.suite) && (
           <FindingsTable

@@ -122,6 +122,12 @@ def test_a_stopped_run_has_no_verdict():
     assert "passed" not in row
 
 
+def test_traces_too_large_are_counted():
+    del _EXECUTED[:]
+    assert _req("POST", "/ingest", _bearer(), json.dumps({"run_uuid": "r3", "passed": 1, "failed": 1, "traces_too_large": 2}))[0] == 201
+    assert any(isinstance(v, str) and v == '{"pass_rate": 0.5, "traces_too_large": 2}' for _, p in _EXECUTED for v in p or ())
+
+
 def test_routes_of_a_plugin():
     """They need the same token as the other addresses, and what they raise never reaches the caller."""
 

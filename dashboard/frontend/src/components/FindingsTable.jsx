@@ -150,7 +150,7 @@ export default function FindingsTable({ findings, suite, readOnly = false, onHid
           </div>
         )}
       </div>
-      <table className={'sqa-table sqa-stack sqa-table--flush' + (hasRisk ? ' sqa-table--risk' : '')}>
+      <table className={'sqa-table sqa-stack sqa-table--flush' + (hasRisk ? ' sqa-table--risk' : '') + (t.view.length ? '' : ' d-print-none')}>
         <thead>
           <tr>
             <td className="sqa-row-check">
