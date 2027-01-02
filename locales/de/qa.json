@@ -19,7 +19,7 @@
   "qa.flakyWhy": "Meist lädt etwas unterschiedlich schnell. Besucher können denselben Aussetzer erleben.",
   "qa.flakyTodo": "Prüfe langsame Seitenteile oder lass den Test auf sichtbare Inhalte warten statt auf feste Zeiten.",
   "qa.part.errors": "Fehler auf den Seiten",
-  "qa.hint.errors": "Arten von Fehlern, die der Browser während der Tests gemeldet hat.",
+  "qa.hint.errors": "Arten von Fehlern, die während der Tests auf den Seiten aufgefallen sind.",
   "qa.h.errors": "Die Tests klappen, aber auf den Seiten treten Fehler auf",
   "qa.e.server": "Der Server antwortet mit einem Fehler",
   "qa.e.serverWhy": "Ein Teil der Seite lädt nicht oder eine Funktion bleibt ohne Wirkung.",
@@ -35,5 +35,10 @@
   "qa.e.consoleTodo": "Geh die Meldungen durch und behebe, was von deiner Website kommt.",
   "qa.e.warning": "Der Browser meldet Warnungen",
   "qa.e.warningWhy": "Meist ohne Folgen für Besucher.",
-  "qa.e.warningTodo": "Prüfe sie bei der nächsten Überarbeitung."
+  "qa.e.warningTodo": "Prüfe sie bei der nächsten Überarbeitung.",
+  "qa.h.links": "Nicht alle verlinkten Seiten lassen sich öffnen",
+  "qa.linkedFrom": "Verlinkt auf",
+  "qa.e.link": "Verlinkte Seiten lassen sich nicht öffnen",
+  "qa.e.linkWhy": "Besucher landen auf einer Fehlerseite. Manche Seiten sind auch nur für das benutzte Konto gesperrt.",
+  "qa.e.linkTodo": "Öffne die Adressen mit demselben Konto. Korrigiere oder entferne die Links, die ins Leere führen."
 }

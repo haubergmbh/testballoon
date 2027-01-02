@@ -187,7 +187,35 @@ test('QA: errors on the pages keep a passed run from looking clean', () => {
   assert.deepEqual([RESULT_SECTIONS.qa.view(done, quiet, { t }).state, RESULT_SECTIONS.qa.view(done, quiet, { t }).items.length], ['ok', 3])
   assert.equal(tileOf('qa', { ...done, kpis: {} }, RESULT_SECTIONS.qa.view({ ...done, kpis: {} }, found, { t }), (k) => k).value, 5) // no number of flaky tests
   assert.equal(qaResult({ ...done, failed: 1 }, found).state, 'down')
-  assert.equal(qaResult({ ...done, kpis: { flaky: 1 } }, found).headline, 'qa.h.warn')
+  assert.equal(qaResult({ ...done, kpis: { flaky: 1 } }, found).headline, 'qa.h.errors')
+  assert.equal(qaResult({ ...done, kpis: { flaky: 1 } }, []).headline, 'qa.h.warn')
+})
+
+test('QA: following links names the pages that did not open, also in older runs', () => {
+  const done = { passed: 40, failed: 0, status: 'passed', kpis: {} }
+  const broken = (n, severity = 'medium') => ({
+    id: n,
+    tool: 'playwright',
+    severity,
+    name: severity === 'high' ? 'Page answers with 500' : 'Page answers with 404',
+    url: `https://x/p${n}`,
+    reference: 'https://x/forum',
+    detail: 'Linked from https://x/forum',
+  })
+  const t = (key) => (assert.ok(DICT[key], key), key)
+  const view = RESULT_SECTIONS.qa.view(done, [broken(1), broken(2)], { t })
+  assert.deepEqual([view.state, view.headline], ['warn', 'qa.h.links'])
+  assert.deepEqual(
+    view.items.map((i) => [i.title, i.state, i.hideIds]),
+    [['qa.e.link', 'warn', [1, 2]]],
+  )
+  const rows = Object.fromEntries(view.items[0].rows)
+  assert.deepEqual(
+    [rows['res.where'], rows['qa.linkedFrom'], rows['res.tech']],
+    [['https://x/p1', 'https://x/p2'], ['https://x/forum'], ['Page answers with 404']],
+  )
+  const down = RESULT_SECTIONS.qa.view({ ...done, failed: 1, status: 'failed' }, [broken(1), broken(3, 'high')], { t })
+  assert.deepEqual([down.state, down.items.map((i) => i.state)], ['down', ['down', 'warn']])
 })
 
 test('load views have complete texts; history keeps to the same load', () => {
