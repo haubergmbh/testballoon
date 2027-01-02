@@ -18,6 +18,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
 - The engine now names the locations, so new ones appear without an update of the dashboard.
+- Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
+  start names long times in minutes.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.

@@ -72,6 +72,23 @@ def sample(t, **over):
     }
 
 
+def test_thin():
+    """Two hours from nine sources: far fewer rows, the same totals, the newest values untouched."""
+    zones = [f"z{i}" for i in range(9)]
+    rows = [{**sample(t), "zone": z} for t in range(2, 7201, 2) for z in zones]
+    out = loadlib.thin(rows)
+    assert len(rows) == 32400 and len(out) < 9 * (loadlib.LIVE_POINTS + loadlib.LIVE_FRESH_S)
+    for key in ("span_ms", "requests", "errors"):
+        assert sum(r[key] for r in out) == sum(r[key] for r in rows), key
+    assert out[-9:] == rows[-9:] and [r["t"] for r in out] == sorted(r["t"] for r in out)
+    assert (out[0]["avg_ms"], out[0]["p95_ms"], out[0]["connect_ms"], out[0]["users"]) == (80, 120, 4, 5)
+    assert sum(r["codes"]["5xx"] for r in out) == len(rows)
+    short = [r for r in rows if r["t"] <= 1800]
+    assert loadlib.thin(short) == short and loadlib.thin([]) == []
+    empty = [{**r, "requests": 0, "avg_ms": None, "p95_ms": None, "connect_ms": None, "codes": {}} for r in rows]
+    assert loadlib.thin(empty)[0]["avg_ms"] is None
+
+
 def test_live():
     run, tok, _ = start()
     body = {"run_uuid": run, "zone": "nbg1", "samples": [sample(2), sample(4)]}

@@ -201,9 +201,9 @@ def normalize(kind, config, managed=False, max_urls=MAX_CRAWLER_URLS):
     elif kind == "performance":
         if not loadlib.USERS_MIN <= _int(config.get("threads"), 0) <= 500:
             errors["threads"] = "range"
-        if not 0 <= _int(config.get("rampup"), -1) <= 3600:
+        if not 0 <= _int(config.get("rampup"), -1) <= loadlib.DURATION_MAX_S:
             errors["rampup"] = "range"
-        if not loadlib.DURATION_MIN_S <= _int(config.get("duration"), 0) <= 3600:
+        if not loadlib.DURATION_MIN_S <= _int(config.get("duration"), 0) <= loadlib.DURATION_MAX_S:
             errors["duration"] = "range"
         _zone(config, managed, errors)
     elif kind == "security":
@@ -269,8 +269,8 @@ def normalize(kind, config, managed=False, max_urls=MAX_CRAWLER_URLS):
         "zone": str(config.get("zone") or ""),
         "target_path": str(config.get("target_path", "/") if config.get("target_path") is not None else "/"),
         "threads": max(loadlib.USERS_MIN, min(500, _int(config.get("threads"), 10))),
-        "rampup": max(0, min(3600, _int(config.get("rampup"), 10))),
-        "duration": max(loadlib.DURATION_MIN_S, min(3600, _int(config.get("duration"), 60))),
+        "rampup": max(0, min(loadlib.DURATION_MAX_S, _int(config.get("rampup"), 10))),
+        "duration": max(loadlib.DURATION_MIN_S, min(loadlib.DURATION_MAX_S, _int(config.get("duration"), 60))),
         "form_factor": str(config.get("form_factor") or ""),
         "categories": _cats(config.get("categories")),
         "budgets": budgets,
