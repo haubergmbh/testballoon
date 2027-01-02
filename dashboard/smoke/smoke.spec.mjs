@@ -3634,7 +3634,8 @@ test('Moodle & WordPress tab: versions with a traffic light, and the pairing in 
   await expect(box.getByLabel('Pairing code')).toHaveValue('code-shown-once')
   await expect(box.getByLabel('Dashboard address')).toHaveValue('https://dash.example.com')
   await expect(box.getByRole('link', { name: 'Moodle' })).toHaveAttribute('href', 'https://new.example.com/admin/settings.php?section=local_testballoon')
-  // As soon as the website has paired, the page says so and leads to the tests.
+  // As soon as the website has paired, the page says so and leads to the tests. The list of pages loads again by itself.
+  const pagesAgain = page.waitForRequest('**/api/pages')
   const now = Math.floor(Date.now() / 1000)
   await page.route('**/api/pairing', (route) =>
     route.fulfill({
@@ -3648,6 +3649,7 @@ test('Moodle & WordPress tab: versions with a traffic light, and the pairing in 
     }),
   )
   await expect(box.getByText('new.example.com is paired')).toBeVisible({ timeout: 8000 })
+  await pagesAgain
   await expect(box.getByRole('link', { name: 'To the tests' })).toHaveAttribute('href', /\/qa$/)
   await box.getByRole('button', { name: 'Unpair' }).click()
   await box.getByRole('button', { name: 'Really unpair?' }).click()
@@ -4273,7 +4275,7 @@ test('pages for the tests: one list per website with switches, search and filter
   await search.fill('chem')
   await expect(rows).toHaveCount(1)
   await expect(box).toContainText('Chemistry <b>1')
-  await expect(box).toContainText('Only reachable after signing in')
+  await expect(box).toContainText('Found after signing in')
   await rows.first().check()
   await expect(box).toContainText('4 of 35 pages are checked')
   expect(sent.at(-1)).toEqual([1, true])
@@ -4303,6 +4305,21 @@ test('pages for the tests: one list per website with switches, search and filter
   await expect(rows).toHaveCount(2)
   await expect(box.getByText('Excluded paths (0)')).toBeVisible()
   await expect(search).toHaveCount(0) // a short list needs none
+})
+
+test('pages for the tests, hosted: a plugin gets the website of the list, not the one in view', async ({ page }) => {
+  await pinEnglish(page)
+  const domains = ['app.example.com', 'b.example.com']
+  await page.route('**/api/sqa-targets', (route) =>
+    route.fulfill({ json: { status: 'ok', targets: domains.map((domain, i) => ({ uuid: 't' + (i + 1), domain, label: '' })) } }),
+  )
+  await page.route('**/api/pages', (route) => route.fulfill({ json: { domains, pages: [], off: [], found: [], titles: {}, exclude: {} } }))
+  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  const box = page.getByRole('region', { name: 'Pages for the tests' })
+  await box.getByRole('button', { name: 'Pages for the tests' }).click()
+  await expect(box).toContainText('Example pages app.example.com t1')
+  await box.getByLabel('Website', { exact: true }).selectOption('b.example.com')
+  await expect(box).toContainText('Example pages b.example.com t2')
 })
 
 test('monitoring: a page is chosen from the list', async ({ page }) => {

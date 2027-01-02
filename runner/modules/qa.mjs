@@ -357,6 +357,9 @@ function notStarted(suite, name, message, start) {
   }
 }
 
+// Several roles without pictures compare a released area; a single role or account searches the whole website.
+export const onlyArea = ({ roles, shots }) => (roles?.length || 0) > 1 && !shots
+
 // Signed in, follow links and report what each role can open. Without roles the job names one stored account.
 // shots: one role or account sees the whole site, not only an area, and every page it can open is photographed.
 async function crawl({ job, sessions, as, deadline, start, stop, outDir, log, step }) {
@@ -367,7 +370,7 @@ async function crawl({ job, sessions, as, deadline, start, stop, outDir, log, st
     target: job.target_url,
     sessions,
     seeds: urls,
-    area: Boolean(roles) && !shots,
+    area: onlyArea(job.params),
     maxPages,
     depth,
     exclude,

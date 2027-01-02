@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { accessChanged } from '../accesschange.js'
 import { api } from '../api.js'
 import { isAway, loadWhenBack } from '../whenback.js'
 import { useLang } from '../i18n.js'
@@ -67,6 +68,7 @@ export default function CredentialSets({ onSets }) {
         if (r.status === 'ok') {
           setForm({ label: '', username: '', password: '', target_app: '' })
           load()
+          accessChanged()
         } else if (r.status === 'invalid') {
           setErrors(r.errors || {})
         } else {
@@ -81,7 +83,10 @@ export default function CredentialSets({ onSets }) {
     setBusy(true)
     api
       .sqaCredDelete(label)
-      .then(load)
+      .then(() => {
+        load()
+        accessChanged()
+      })
       .catch(() => {})
       .finally(() => setBusy(false))
   }

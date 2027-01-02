@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { accessChanged } from '../accesschange.js'
 import { api } from '../api.js'
 import { useLang } from '../i18n.js'
 import { pathFor } from '../routes.js'
@@ -92,6 +93,13 @@ export default function Pairing({ open = false, readOnly = false }) {
   useEffect(() => {
     load()
   }, [load])
+  // Also when the website itself has paired meanwhile.
+  const paired = data && data.pairings.map((p) => `${p.domain} ${p.since}`).join()
+  const before = useRef(null)
+  useEffect(() => {
+    if (before.current !== null && before.current !== paired) accessChanged()
+    before.current = paired
+  }, [paired])
   // While a code is shown, look whether the website has paired.
   const connected = shown && data?.pairings.some((p) => p.domain === shown.domain && p.since)
   useEffect(() => {

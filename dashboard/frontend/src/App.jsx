@@ -1000,6 +1000,7 @@ export default function App() {
                 readOnly={readOnly}
                 intro={controlHint('pages')}
                 openSource={edition === 'edition.os'}
+                targets={sqaTargets}
                 {...(readOnly ? {} : pluginTests)}
               />
             )}

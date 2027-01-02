@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { onAccessChange } from '../accesschange.js'
+import { againTarget } from '../again.js'
 import { api } from '../api.js'
 import { foldersOf } from '../checks.js'
 import { useLang } from '../i18n.js'
@@ -23,8 +25,19 @@ const hintHidden = () => {
 }
 
 // General settings, section "Pages for the tests": per website one list for all sections, each page switched on or off.
-// view: the website in view, chosen first. intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar). openSource: may show the note on Enterprise.
-export default function Pages({ open = false, view = '', readOnly = false, intro = '', start = null, canStart = false, targetUuid = '', openSource = false }) {
+// view: the website in view, chosen first. intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar).
+// targets: the domains of a hosted dashboard; the one of the list counts there, not the website in view. openSource: may show the note on Enterprise.
+export default function Pages({
+  open = false,
+  view = '',
+  readOnly = false,
+  intro = '',
+  start = null,
+  canStart = false,
+  targetUuid = '',
+  targets = [],
+  openSource = false,
+}) {
   const { t, lang } = useLang()
   const [data, setData] = useState(null)
   const [site, setSite] = useState('')
@@ -46,6 +59,15 @@ export default function Pages({ open = false, view = '', readOnly = false, intro
   useEffect(() => {
     load()
   }, [load])
+  const [changes, setChanges] = useState(0) // tells the plugin to load again
+  useEffect(
+    () =>
+      onAccessChange(() => {
+        load()
+        setChanges((n) => n + 1)
+      }),
+    [load],
+  )
 
   const domains = data?.domains || []
   const domain = [site, view].find((d) => domains.includes(d)) || domains[0] || ''
@@ -193,7 +215,16 @@ export default function Pages({ open = false, view = '', readOnly = false, intro
           )}
         </div>
       )}
-      {domain && !readOnly && start && <PluginSlot name="pages-bar" start={start} canStart={canStart} targetUuid={targetUuid} domain={domain} />}
+      {domain && !readOnly && start && (
+        <PluginSlot
+          name="pages-bar"
+          start={start}
+          canStart={canStart}
+          targetUuid={againTarget(targets, domain) || targetUuid}
+          domain={domain}
+          changes={changes}
+        />
+      )}
       {domain && (
         <section aria-label={t('pages.list')} className="mb-3">
           <p className="fw-semibold mb-2" role="status">
