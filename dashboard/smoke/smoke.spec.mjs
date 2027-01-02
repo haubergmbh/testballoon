@@ -1357,7 +1357,7 @@ test('load test: values are chosen at the start and shown with the results', asy
   await expect(chosen).toContainText('Ashburn, USA (Hetzner)')
   await expect(dialog.getByText('usually after about 12 minutes').first()).toBeVisible()
   await next.click()
-  await expect(dialog.getByText('25 users, 10 minutes, ramp-up 10 seconds')).toBeVisible()
+  await expect(dialog.getByText('25 VU, 10 minutes, ramp-up 10 seconds')).toBeVisible()
   await expect(dialog.getByText('usually about 2 minutes, at no cost')).toBeVisible()
   await expect(start).toBeDisabled() // not confirmed yet
   await dialog.getByRole('button', { name: 'Test', exact: true }).click() // back to a step, the values stay
@@ -1595,7 +1595,7 @@ test('own runner: a small load test with fixed limits, live curves, a map once t
   await live.getByRole('button', { name: 'Berlin (DE)' }).click()
   await live.getByRole('searchbox', { name: /Where is your website/ }).fill('singap')
   await live.getByRole('button', { name: /^Singapore/ }).click()
-  await expect(live.getByRole('img', { name: 'Map with your runner and your website. Your runner: Berlin. 8 users' })).toBeVisible()
+  await expect(live.getByRole('img', { name: 'Map with your runner and your website. Your runner: Berlin. 8 VU' })).toBeVisible()
   await expect(live.getByText('Your site, location set by you: Singapore')).toBeVisible()
   await expect(live.locator('.sqa-map-arc')).toHaveCount(1)
   expect(places.map((p) => [p.run, p.of])).toEqual([
@@ -3124,7 +3124,7 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   await expect(dialog.getByLabel('Start without load test minutes')).toHaveCount(0)
   await dialog.getByRole('checkbox', { name: /USA/ }).check()
   await expect(dialog.getByRole('group', { name: /Sources in/ })).toHaveCount(1) // only one server in the USA
-  await expect(dialog.getByText('30 users are split between 3 sources, about 10 each.')).toBeVisible()
+  await expect(dialog.getByText('30 VU are split between 3 sources, about 10 each.')).toBeVisible()
   await expect(dialog.getByText('Balance: 120 minutes, at least 105 afterwards.')).toBeVisible()
   await toStart(dialog)
   await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
@@ -3173,7 +3173,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await expect(dialog.getByRole('link', { name: 'Request a higher limit' })).toHaveAttribute('href', 'https://app.testballoon.com/my/?lang=en')
   await dialog.locator('#load-threads').fill('4500')
   await dialog.getByRole('button', { name: 'Next' }).click()
-  await expect(dialog.getByRole('alert')).toHaveText('4500 users need at least 9 sources, because each one handles at most 500.')
+  await expect(dialog.getByRole('alert')).toHaveText('4500 VU need at least 9 sources, because each one handles at most 500.')
   await expect(dialog.getByRole('button', { name: 'Next' })).toBeDisabled()
   const more = async (zone) => {
     for (let i = 0; i < 2; i++) await dialog.getByRole('button', { name: `One source more in ${zone}` }).click()
@@ -3217,7 +3217,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await more('Tokyo')
   await expect(dialog.getByRole('checkbox', { name: /Sydney/ })).toBeDisabled() // three locations are the most
   await expect(dialog.getByRole('alert')).toHaveCount(0)
-  await expect(dialog.getByText('4500 users are split between 9 sources, about 500 each.')).toBeVisible()
+  await expect(dialog.getByText('4500 VU are split between 9 sources, about 500 each.')).toBeVisible()
   await toStart(dialog)
   await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
   await dialog.getByRole('button', { name: 'Start load test' }).click()
@@ -3361,7 +3361,7 @@ for (const [name, width] of [
     await expect(live.getByText('https://app.example.com/kurse')).toBeVisible()
     const ask = page.locator('[data-part=load-offer]')
     await expect(ask).toContainText(
-      'Missing: Ashburn, USA (Hetzner) (1 of 2 sources). With the rest you test with 40 users for at most 4 instead of 6 load test minutes.',
+      'Missing: Ashburn, USA (Hetzner) (1 of 2 sources). With the rest you test with 40 virtual users (VU) for at most 4 instead of 6 load test minutes.',
     )
     await expect(page.locator('.sqa-run-row').getByText('Not all locations are ready: continue or stop?')).toBeVisible()
     await ask.getByRole('button', { name: 'Continue with the rest' }).click()
@@ -3463,7 +3463,7 @@ for (const [name, width] of [
     const live = page.getByRole('region', { name: 'Live view' })
     await expect(live.getByText('The load test is running')).toBeVisible()
     await expect(page).toHaveTitle('▶ Load test running · ' + (await live.getByRole('heading', { level: 2 }).nth(1).textContent()))
-    await expect(live.getByRole('img', { name: /World map.*Nuremberg \(Hetzner\): 10 users.*Singapore \(Hetzner\): 10 users/ })).toBeVisible()
+    await expect(live.getByRole('img', { name: /World map.*Nuremberg \(Hetzner\): 10 VU.*Singapore \(Hetzner\): 10 VU/ })).toBeVisible()
     await expect(live.getByText(/closest to the zone Nuremberg/)).toBeVisible()
     await expect(live.locator('canvas')).toHaveCount(4)
     await expect(live.getByRole('row', { name: /All zones 30 720 30/ })).toBeVisible()

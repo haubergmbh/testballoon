@@ -6,7 +6,7 @@
   "plan.files": "Plan (.jmx) and its CSV files",
   "plan.filesHelp": "Select all files together, 1 MB at most.",
   "plan.whatRuns": "What runs and what does not?",
-  "plan.runs": "HTTP requests to one domain, variables, CSV data, cookies, extractors, assertions, pauses and loops run. You set users, ramp-up and duration at the start.",
+  "plan.runs": "HTTP requests to one domain, variables, CSV data, cookies, extractors, assertions, pauses and loops run. You set virtual users (VU), ramp-up and duration at the start.",
   "plan.runsNot": "Scripts (Groovy, BeanShell), If and While controllers, file uploads, plugins, other protocols and further domains are refused.",
   "plan.trademark": "Apache JMeter is a trademark of the Apache Software Foundation.",
   "plan.saved": "The plan is saved and runs against {target}.",

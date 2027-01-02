@@ -23,7 +23,7 @@
   "load.a.blockedTodo": "Allow the test in your firewall or CDN. With TestBalloon Turbine you can also spread the load over several sources, each has its own IP address.",
   "load.a.few": "The run was too small",
   "load.a.fewWhy": "With fewer than 20 requests the result does not show whether your page can handle load.",
-  "load.a.fewTodo": "Run the load test again with more users or a longer duration.",
+  "load.a.fewTodo": "Run the load test again with more virtual users (VU) or a longer duration.",
   "load.a.response": "Responses take too long under load",
   "load.a.responseWhy": "Many visitors leave after waiting a few seconds.",
   "load.a.responseTodo": "Turn on a page cache and check slow database queries. If that is not enough, the server needs more power.",
