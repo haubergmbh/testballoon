@@ -33,6 +33,17 @@ RUN_COLS = (
     "(SELECT 'saved:' || b.spec_uuid FROM run_start b WHERE b.run_uuid = qa_runs.run_uuid AND b.spec_uuid <> '' LIMIT 1)) AS choice, " + ignorelib.run_sql()
 )
 
+# What the traffic light of a run depends on (frontend: runlight.js): the kinds of its visible findings, without their texts.
+# The audits are those with `blocks` in audits.js.
+DECIDING_SQL = (
+    "(SELECT jsonb_agg(DISTINCT jsonb_build_object('tool', f.tool, 'severity', f.severity, "
+    "'name', CASE WHEN f.name LIKE '%%third-party%%' THEN 'third-party' ELSE '' END, "
+    "'reference', CASE WHEN k.own THEN f.reference ELSE '' END, 'url', CASE WHEN k.own THEN f.url END)) "
+    "FROM sqa_findings f, LATERAL (SELECT COALESCE(f.reference ~ "
+    "'^(error:.*|scan-incomplete|audit:(is-crawlable|http-status-code|is-on-https))$', false) AS own) k "
+    "WHERE f.run_uuid = qa_runs.run_uuid AND f.ignore_uuid IS NULL AND (qa_runs.hidden OR NOT f.hidden)) AS deciding"
+)
+
 # A dashboard section lists the runs of several suites (frontend: routes.js sectionOf): the signed-in standard test
 # ('e2e'), library tests ('custom') and the companion test ('scope') belong to QA, the basic check
 # ('basecheck') to Security.
@@ -67,7 +78,8 @@ def build_runs_query(suite="", targets=None, include_hidden=False, limit=100, as
         where.append("EXISTS (SELECT 1 FROM sqa_ai_eval e WHERE e.run_uuid = qa_runs.run_uuid AND e.mode = 'evaluate' AND NOT e.hidden)")
     order = "ASC" if asc else "DESC"
     params.append(int(limit))
-    sql = f"SELECT {RUN_COLS} FROM qa_runs WHERE " + " AND ".join(where) + f" ORDER BY created_at {order} LIMIT %s"
+    cols = RUN_COLS if asc else f"{RUN_COLS}, {DECIDING_SQL}"  # the charts need no light
+    sql = f"SELECT {cols} FROM qa_runs WHERE " + " AND ".join(where) + f" ORDER BY created_at {order} LIMIT %s"
     return sql, params
 
 

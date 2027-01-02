@@ -13,6 +13,9 @@ const FULL = 500 // most rows the server sends
 
 const time = (value) => new Date(value).getTime() || null
 
+// Its findings are gone, so there is no light. A run that brought a result has ended, whatever it found.
+const ended = (r) => (['passed', 'failed'].includes(r.status) && r.passed + r.failed > 0 ? 'done' : r.status)
+
 // Record of the runs that were deleted for good, for admins: only key data, no results.
 export default function DeletedRuns() {
   const { t } = useLang()
@@ -29,7 +32,7 @@ export default function DeletedRuns() {
   const checks = (r) => (r.passed == null ? '—' : t('del.checks', { ok: r.passed, bad: r.failed }))
   const columns = useMemo(
     () => [
-      { key: 'status', label: t('sort.status'), sortVal: (r) => r.status, searchVals: (r) => r.status },
+      { key: 'status', label: t('sort.status'), sortVal: ended, searchVals: (r) => t('st.' + ended(r)) },
       { key: 'time', label: t('sort.time'), sortVal: (r) => time(r.created_at), searchVals: (r) => `${fmtDateTime(r.created_at)} ${originLabel(t, r.origin)}` },
       { key: 'suite', label: t('sort.suite'), sortVal: (r) => testLabel(r, t), searchVals: (r) => `${testLabel(r, t)} ${r.test_name}` },
       { key: 'target', label: t('runs.address'), sortVal: (r) => r.target, searchVals: (r) => r.target },
@@ -73,7 +76,7 @@ export default function DeletedRuns() {
           {tv.view.map((r) => (
             <tr key={r.run_uuid}>
               <td className="text-nowrap">
-                <RunStatus status={r.status} />
+                <RunStatus status={ended(r)} />
               </td>
               <td>
                 <RunTime value={r.created_at} />

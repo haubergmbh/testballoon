@@ -721,7 +721,7 @@ test('runs: waiting and failed tests stand in the same list, a hidden run does n
   expect(errors).toEqual([])
 })
 
-test('live log: what a running test does, opened in the list of runs', async ({ page }) => {
+test('live log: open in the list of runs while a test runs, and closed once somebody closed it', async ({ page }) => {
   const now = Math.floor(Date.now() / 1000)
   await page.route('**/api/run/list', (r) =>
     r.fulfill({ json: { runs: [{ task_uuid: 'w-1', kind: 'accessibility', status: 'running', created: now - 200 }] } }),
@@ -748,11 +748,6 @@ test('live log: what a running test does, opened in the list of runs', async ({ 
     })
   })
   await openAccessibility(page)
-  await page
-    .locator('.sqa-run-row')
-    .first()
-    .getByRole('button', { name: /^Open live log/ })
-    .click()
   const log = page.getByRole('region', { name: 'Live log' })
   await expect(log.getByRole('listitem')).toHaveCount(4) // with its start
   await expect(log.getByRole('listitem').first()).toContainText('Page is not accessible here · /course/view.php?id=4 · Guest')
@@ -767,6 +762,40 @@ test('live log: what a running test does, opened in the list of runs', async ({ 
     .getByRole('button', { name: /^Close live log/ })
     .click()
   await expect(log).toHaveCount(0)
+  await page.waitForResponse('**/api/run/list') // the next look at the running tests does not open it again
+  await expect(log).toHaveCount(0)
+})
+
+test('the list of runs shows the light of the result, and failed only for a run without one', async ({ page }) => {
+  await pinEnglish(page)
+  const run = (id, more) => ({
+    id,
+    run_uuid: 'run-l' + id,
+    suite: 'accessibility',
+    status: 'failed',
+    target: 'https://app.example.com/',
+    created_at: `2026-12-2${id}T14:23:00Z`,
+    duration_ms: 4000,
+    passed: 40,
+    failed: 1,
+    skipped: 0,
+    origin: 'manual',
+    hidden: false,
+    kpis: { severity_counts: { high: 1 } },
+    deciding: [{ tool: 'axe', severity: 'high', name: '', reference: '', url: null }],
+    ...more,
+  })
+  const medium = [{ tool: 'axe', severity: 'medium', name: '', reference: '', url: null }]
+  const list = [
+    run(4, {}),
+    run(3, { status: 'passed', failed: 0, deciding: medium }),
+    run(2, { status: 'passed', failed: 0, deciding: null }),
+    run(1, { passed: 0, failed: 0, kpis: {}, deciding: null }),
+  ]
+  await page.route('**/api/qa-runs?*', (r) => r.fulfill({ json: list }))
+  await openAccessibility(page)
+  const first = page.locator('.sqa-run-row td:first-child')
+  await expect(first).toHaveText(['Act now', 'Could be better', 'Good', 'Failed'])
 })
 
 test('a stopped test opens later: why it ended and its log', async ({ page }) => {
