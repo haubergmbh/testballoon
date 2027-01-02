@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { useLang } from '../i18n.js'
 import { scalePosition } from '../rating.js'
 
@@ -133,10 +134,19 @@ export function PartCards({ parts }) {
   )
 }
 
-// rows: [label, text] pairs; empty ones are left out.
-export function FindingItem({ state, title, rows, open = false, action }) {
+// rows: [label, text] pairs; empty ones are left out. printing: paper has nothing to click, so the item opens for the print.
+export function FindingItem({ state, title, rows, open = false, printing = false, action }) {
+  const box = useRef(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!printing || el.open) return undefined
+    el.open = true
+    return () => {
+      el.open = false
+    }
+  }, [printing])
   return (
-    <details className="sqa-finding" open={open}>
+    <details ref={box} className="sqa-finding" open={open}>
       <summary>
         <Light state={state} />
         <span className="fw-semibold flex-grow-1">{title}</span>

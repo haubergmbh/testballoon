@@ -1,4 +1,5 @@
 import { RunTime } from '../../components/RunsTable.jsx'
+import { usePrinting } from '../../components/tablekit.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api.js'
 import { useLang } from '../../i18n.js'
@@ -41,6 +42,7 @@ export default function ResultWidget({ opts, ctx }) {
     .join(',')
   const [loaded, setLoaded] = useState({ ids: '', byRun: {} })
   const [allFor, setAllFor] = useState('')
+  const printing = usePrinting()
 
   // The findings of every shown run: the state depends on them, not only on the stored values.
   useEffect(() => {
@@ -142,6 +144,7 @@ export default function ResultWidget({ opts, ctx }) {
         state={item.state}
         title={item.title}
         open={openFirst && i === 0}
+        printing={printing}
         rows={item.rows.map(([label, value]) => [
           label,
           Array.isArray(value)
@@ -175,7 +178,7 @@ export default function ResultWidget({ opts, ctx }) {
   const causes = severitySegments(res.causes, (k) => `${t('sev.' + k)}: ${res.causes[k]}`)
   const top = res.items.filter((i) => i.state !== 'info').slice(0, TOP)
   const more = res.items.filter((i) => !top.includes(i))
-  const showAll = allFor === run.run_uuid
+  const showAll = printing || allFor === run.run_uuid
   const listed = checks && (checks.length > 1 || run.suite !== 'lighthouse') // one page alone is already described by the values
   const parts = res.parts.map((p) => (p.opens && (p.opens.items || listed) ? { ...p, onOpen: () => show(p.opens) } : p))
   const focused = focus.items ? res.items.filter((i) => i.state === focus.items) : []

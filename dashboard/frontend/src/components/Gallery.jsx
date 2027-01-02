@@ -348,7 +348,7 @@ export default function Gallery({ runUuid, includeHidden, runs = [], readOnly = 
           className="sqa-shots"
           style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${TILE[tile]}px), 1fr))`, gap: 8, alignItems: 'start' }}
         >
-          {paged.map(({ shot: s, variants, groupKey }) => {
+          {paged.map(({ shot: s, variants, groupKey }, i) => {
             const ci = changeInfo(s)
             return (
               <div key={s.id} className="position-relative border rounded bg-white overflow-hidden">
@@ -377,6 +377,10 @@ export default function Gallery({ runUuid, includeHidden, runs = [], readOnly = 
                     />
                   )}
                 </div>
+                {/* On paper nothing opens, so the picture says itself what it shows. */}
+                <p className="sqa-shot-name d-none d-print-block small text-break p-1 mb-0">
+                  {[`${page * pageSize + i + 1}.`, s.page_url, deviceOptions.length > 1 && shotDevice(s)].filter(Boolean).join(' ')}
+                </p>
                 {variants && variants.length > 1 && (
                   // Language/param switcher: one tile per page; chips swap the shown variant.
                   <div className="d-flex flex-wrap gap-1 p-1 border-top bg-light small align-items-center">

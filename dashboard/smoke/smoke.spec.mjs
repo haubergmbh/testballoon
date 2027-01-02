@@ -1961,6 +1961,39 @@ test('reports: a run, the section and the AI evaluations, PDF buttons come from 
   await expect.poll(() => page.evaluate(() => window.printed)).toBe(2)
 })
 
+test('print: findings are open, screenshots carry number and address, traces stay out', async ({ page }) => {
+  await pinEnglish(page)
+  const finding = (i) => ({
+    id: i,
+    name: `Problem ${i}`,
+    severity: 'high',
+    tool: 'axe',
+    rule_id: `rule-${i}`,
+    url: `https://app.example.com/p${i}`,
+    description: `Why ${i}`,
+  })
+  await page.route('**/api/findings?*', (r) => r.fulfill({ json: Array.from({ length: 12 }, (_, i) => finding(i + 1)) }))
+  await page.route('**/api/traces?*', (r) => r.fulfill({ json: [{ id: 7, label: 'Login' }] }))
+  await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'load' })
+  const items = page.locator('.sqa-finding')
+  const open = page.locator('.sqa-finding[open]')
+  await expect(page.getByText('Traces:')).toBeVisible()
+  await expect(page.locator('.sqa-shot-name').first()).toBeHidden()
+  await expect(items).toHaveCount(8)
+  const before = await open.count()
+  await page.emulateMedia({ media: 'print' })
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+  await expect(items).toHaveCount(12)
+  await expect(open).toHaveCount(12)
+  await expect(page.getByText('Traces:')).toBeHidden()
+  await expect(page.locator('.sqa-shot-name').first()).toHaveText(/^1\. \S*\//)
+  if (process.env.SHOT) await page.pdf({ path: process.env.SHOT + '/print.pdf', format: 'A4' })
+  await page.emulateMedia({ media: 'screen' })
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  await expect(items).toHaveCount(8)
+  await expect(open).toHaveCount(before)
+})
+
 test('start dialog: the tests of the core and of a plugin in one choice', async ({ page }) => {
   await pinEnglish(page)
   await page.route('**/api/config', async (route) => {
