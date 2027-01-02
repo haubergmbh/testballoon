@@ -16,6 +16,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   how many minutes it uses at most. The locations are tiles below a larger map. They are named there once you have reached that step, or at once
   when you start a test again.
 - A load test usually starts after about 2 minutes, the start dialog now says so. Before, it named 3 to 10 minutes.
+- Once all locations of a load test are ready, the live view counts down the seconds until the load starts.
 - Start dialog, schedules and weekly test offer only saved tests that fit the chosen website: its own ones and those without a fixed website.
   The server refuses a test of another website. A schedule or weekly test you saved earlier with such a test no longer starts and says so:
   open it and choose a test that fits.

@@ -23,12 +23,30 @@ function useBlocks(ask) {
   return blocks
 }
 
+// Seconds until the load begins, counted down here between two answers; 0 = any moment, null = the engine has not said it.
+function useCountdown(left) {
+  const [end, setEnd] = useState(null)
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (left == null) return
+    setNow(Date.now())
+    setEnd((e) => e ?? Date.now() + left * 1000) // the first answer counts, so the numbers never jump
+  }, [left])
+  useEffect(() => {
+    if (end == null) return undefined
+    const timer = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(timer)
+  }, [end])
+  return end == null ? null : Math.max(0, Math.ceil((end - now) / 1000))
+}
+
 // Where an open load test stands, in one box: dashed and light while no load runs, filled from the first load on. The browser tab says it
 // too, because people wait elsewhere. at: seconds of load so far. pays: the test uses minutes. children: the stop button.
 export default function LoadPhase({ live, phase, own, at, pays, children }) {
   const { t } = useLang()
   const began = phase !== 'waiting' && phase !== 'starting'
   const running = phase === 'running'
+  const startsIn = useCountdown(phase === 'starting' ? live.starts_in : null)
   const blocks = useBlocks(pays && !!children)
   const { duration } = live.params
   const shown = Math.min(at, duration)
@@ -49,7 +67,9 @@ export default function LoadPhase({ live, phase, own, at, pays, children }) {
         <h3 className="h5 fw-bold mb-1" role="status">
           {t(running && at < JUST_S ? 'live.phase.begins' : 'live.phase.' + phase)}
         </h3>
-        {!began && !own && !live.offer && <div>{t('live.startHint')}</div>}
+        {!began && !own && !live.offer && (
+          <div>{phase !== 'starting' || startsIn == null ? t('live.startHint') : startsIn > 1 ? t('live.startsIn', { n: startsIn }) : t('live.startsNow')}</div>
+        )}
         {at > 0 && (
           <div>
             {live.started && t('live.since', { time: fmtParts(live.started).time }) + ' · '}
