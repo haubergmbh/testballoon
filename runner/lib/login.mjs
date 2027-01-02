@@ -1,5 +1,6 @@
+import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { chromium } from 'playwright'
+import { chromium, request } from 'playwright'
 
 // Logins for a standard suite. They happen here, before the suite starts, and leave one saved
 // session per identity: the suite and its report never see a password or a one-time token.
@@ -115,6 +116,37 @@ export async function saveSessions(identities, target, workdir, { noAdmin = fals
   } finally {
     await browser.close()
   }
+}
+
+// Where a session ends. Both systems ask first, and the answer to that question carries the key for it.
+const LOGOUTS = [
+  { cookie: /^MoodleSession/, path: '/login/logout.php', key: /name="sesskey"[^>]*value="(\w+)"/, param: 'sesskey' },
+  { cookie: /^wordpress_logged_in/, path: '/wp-login.php?action=logout', key: /_wpnonce=(\w+)/, param: '_wpnonce' },
+]
+
+// Ends the sessions that saveSessions left in workdir, otherwise they stay open on the website for hours. Never fails a run.
+export async function signOut(target, workdir, log = () => {}) {
+  const files = readdirSync(workdir).filter((f) => /^session-\d+\.json$/.test(f))
+  await Promise.all(
+    files.map(async (file) => {
+      let http
+      try {
+        http = await request.newContext({ baseURL: target, storageState: join(workdir, file), timeout: 8_000 })
+        const { cookies } = await http.storageState()
+        const site = LOGOUTS.find((l) => cookies.some((c) => l.cookie.test(c.name)))
+        if (!site) return
+        const key = site.key.exec(await (await http.get(site.path, { maxRedirects: 0 })).text())?.[1]
+        if (!key) return // already signed out
+        const url = new URL(site.path, target)
+        url.searchParams.set(site.param, key)
+        await http.get(url.href, { maxRedirects: 0 })
+      } catch {
+        log('a test account could not be signed out')
+      } finally {
+        await http?.dispose()
+      }
+    }),
+  )
 }
 
 // The passwords of a job, to be masked in every text that leaves the run.

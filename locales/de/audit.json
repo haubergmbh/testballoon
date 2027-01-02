@@ -133,5 +133,11 @@
   "audit.bf-cache.todo": "Entferne unload-Ereignisse aus den Skripten.",
   "audit.modern-http-insight.title": "Server überträgt Dateien mit einem älteren Verfahren",
   "audit.modern-http-insight.why": "Mit HTTP/2 oder HTTP/3 lädt der Browser viele Dateien gleichzeitig.",
-  "audit.modern-http-insight.todo": "Schalte HTTP/2 oder HTTP/3 am Server oder am CDN ein."
+  "audit.modern-http-insight.todo": "Schalte HTTP/2 oder HTTP/3 am Server oder am CDN ein.",
+  "audit.legacy-javascript-insight.title": "Programmcode für sehr alte Browser wird geladen",
+  "audit.legacy-javascript-insight.why": "Heutige Browser laden zusätzlichen Code, den sie nicht brauchen.",
+  "audit.legacy-javascript-insight.todo": "Stelle den Build auf aktuelle Browser ein oder aktualisiere das Theme und die Plugins.",
+  "audit.valid-source-maps.title": "Für große Skripte fehlen Source Maps",
+  "audit.valid-source-maps.why": "Besucher merken davon nichts. Die Fehlersuche im verkleinerten Code ist aber mühsam.",
+  "audit.valid-source-maps.todo": "Erzeuge beim Build Source Maps, wenn du den Code selbst entwickelst."
 }

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { capture, DEVICES, normUrl } from '../lib/capture.mjs'
 import { explore, isAction, isPersonal, isVariantOrFile, onlyIf, PAUSE_MS, readsOnly } from '../lib/explore.mjs'
 import { newPatience } from '../lib/patience.mjs'
-import { CrawlRefused, maskSecret, roleSessions, rolesProblem, saveSessions, secretsOf, usableIdentities } from '../lib/login.mjs'
+import { CrawlRefused, maskSecret, roleSessions, rolesProblem, saveSessions, secretsOf, signOut, usableIdentities } from '../lib/login.mjs'
 import { collectTests, deriveStats, playwrightVersion, schemaOkForReport } from '../lib/pw-contract.mjs'
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
@@ -450,7 +450,7 @@ async function crawl({ job, sessions, as, deadline, start, stop, outDir, log, st
   return result
 }
 
-async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} }) {
+async function check({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} }) {
   const start = Date.now()
   const { spec, suite, app = '', devices = [], urls = [], roles } = job.params
   const deadline = start + ((job.params.limit_s || 900) - UPLOAD_S) * 1000
@@ -602,6 +602,14 @@ async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} 
   }
   if (stop.stopped) result.kpis = { ...result.kpis, crawl: { given: true, stopped: true } } // given: the pages were listed, not found by links
   writeResult(outDir, result)
+}
+
+async function run(ctx) {
+  try {
+    await check(ctx)
+  } finally {
+    await signOut(ctx.job.target_url, ctx.workdir, ctx.log)
+  }
 }
 
 export default { validate, run }
