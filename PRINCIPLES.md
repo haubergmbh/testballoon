@@ -32,7 +32,7 @@ Before a release is published, its images are installed on an empty system, upda
 - Every pull request is scanned for passwords and keys, and the npm packages are checked for known vulnerabilities.
 - Base images are pinned by digest, dependencies of the images by version. Each release comes with a software bill of materials (SBOM).
 - The installation opens only the ports you choose. The containers of TestBalloon run without extra
-  privileges.
+  privileges. Only the runner starts with more, to set its network filter, and gives them up before it runs a test.
 - Rights, login and the deletion of data have their own tests.
 - Found a vulnerability? Please report it privately, see [SECURITY.md](SECURITY.md).
 
