@@ -30,7 +30,7 @@
   "cmp.m.duration": "Dauer",
   "cmp.m.passRate": "Erfolgsquote",
   "cmp.m.failed": "Fehlgeschlagene Tests",
-  "cmp.m.threads": "Einstellung: Nutzer",
+  "cmp.m.threads": "Einstellung: virtuelle Nutzer (VU)",
   "cmp.m.rampup": "Einstellung: Anlauf",
   "cmp.m.loadDuration": "Einstellung: Dauer",
   "cmp.m.zone": "Einstellung: Zone",

@@ -11,7 +11,7 @@
   "plan.trademark": "Apache JMeter ist eine Marke der Apache Software Foundation.",
   "plan.saved": "Der Plan ist gespeichert und läuft gegen {target}.",
   "plan.leftOut": "Diese Teile laufen nicht mit:",
-  "plan.values": "Nutzer, Anlauf und Dauer wählst du beim Start. Die Werte aus dem Plan zählen nicht.",
+  "plan.values": "Virtuelle Nutzer (VU), Anlauf und Dauer wählst du beim Start. Die Werte aus dem Plan zählen nicht.",
   "plan.kind": "JMeter-Plan",
   "plan.err.not_a_plan": "Die Datei ist kein lesbarer JMeter-Plan.",
   "plan.err.too_large": "Plan und Dateien sind zu groß. Erlaubt sind 1 MB und 10 CSV-Dateien.",

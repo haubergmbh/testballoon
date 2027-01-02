@@ -89,5 +89,5 @@
   "chk.t.home": "Startseite",
   "chk.t.path": "Seite {path}",
   "chk.t.plan": "Hinterlegter Ablauf",
-  "chk.t.load": "{what} mit {threads} gleichzeitigen Nutzern, {duration} Sekunden lang"
+  "chk.t.load": "{what} mit {threads} virtuellen Nutzern (VU), {duration} Sekunden lang"
 }
