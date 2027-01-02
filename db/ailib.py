@@ -374,22 +374,29 @@ def _answer(provider, data):
     return text.replace("\x00", "").strip(), _count(tokens[0]), _count(tokens[1])
 
 
-def complete(entry, api_key, system, user, public_only, timeout):
+def complete(entry, api_key, system, user, public_only, timeout, quick=False):
     """One question to the model → (text, tokens in, tokens out). No sampling parameters: newer models refuse them.
 
-    user: the question, or the messages of a conversation that ends with the question.
+    user: the question, or the messages of a conversation that ends with the question. quick: think as little as possible, for
+    short answers. Models without such a setting may refuse it, then the question goes out once more without it.
     """
+    deadline = time.monotonic() + timeout
     messages = user if isinstance(user, list) else [{"role": "user", "content": user}]
     if entry["provider"] == "anthropic":
         url = entry["address"] + "/v1/messages"
         headers = {"x-api-key": api_key, "anthropic-version": ANTHROPIC_VERSION}
         payload = {"model": entry["model"], "max_tokens": ANTHROPIC_MAX_TOKENS, "system": system, "messages": messages}
+        effort = {"output_config": {"effort": "low"}}
     else:
         url = entry["address"] + "/chat/completions"
         headers = {"Authorization": "Bearer " + api_key} if api_key else {}
         payload = {"model": entry["model"], "messages": [{"role": "system", "content": system}, *messages]}
+        effort = {"reasoning_effort": "low"}
     step("send")
-    status, data = _post(url, headers, payload, public_only, timeout)
+    status, data = _post(url, headers, {**payload, **effort} if quick else payload, public_only, timeout)
+    if quick and status in (400, 422):
+        step("send")
+        status, data = _post(url, headers, payload, public_only, max(1, deadline - time.monotonic()))
     if status != 200:
         raise AiError(_status_error(status))
     text, tokens_in, tokens_out = _answer(entry["provider"], data)

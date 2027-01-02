@@ -126,6 +126,8 @@ Contract v30 ("api": 30, pages only) adds the slot result-cover above a result, 
 ([label, text]) and note, all in the language of the dashboard. ui.areaOf(name) is the value of data-area for a suite or a
 section, ui.Scale draws a value between its limits.
 
+Contract v31 ("api": 31, dashboard only): complete of ai_answer takes quick=True, for short answers that need little thinking.
+
 Older plugins keep working. Any problem (import error, wrong api version, duplicate CLI/route, clash
 with a core name) raises PluginError: the service must not start rather than silently fall back to OS.
 The core never imports a plugin by name. Stdlib only, shared by dashboard + ingest.
@@ -139,7 +141,7 @@ import sys
 
 import langpack
 
-API_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+API_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)
 ALWAYS_FREE = frozenset({"export"})  # the data stays exportable without a license
 INGEST_PATHS = ("/health", "/ingest", "/screenshot", "/trace", "/live")
 AI_AREAS = ("qa", "performance", "security", "accessibility", "lighthouse")

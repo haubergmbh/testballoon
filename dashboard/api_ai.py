@@ -153,13 +153,15 @@ class AiRequests:
         """Let a plugin ask the user's AI provider. answer(ai) returns the reply; the key stays in the core.
 
         job: what it is about, e.g. "finding:12"; the page asks GET /api/ai/progress for it.
-        ai: complete(system, messages) → {summary_md, model, tokens_in, tokens_out}, instructions(suite, lang), secrets (words
+        ai: complete(system, messages, quick=False) → {summary_md, model, tokens_in, tokens_out}, instructions(suite, lang), secrets (words
         to scrub), run(uuid), findings(uuid), store(run_uuid, mode, fields, finding_id) → id.
         """
 
         def work(entry, key, public_only):
-            def complete(system, messages):
-                text, tokens_in, tokens_out = self._ai_use(entry, key, lambda: ailib.complete(entry, key, system, messages, public_only, ailib.EVAL_TIMEOUT))
+            def complete(system, messages, quick=False):
+                text, tokens_in, tokens_out = self._ai_use(
+                    entry, key, lambda: ailib.complete(entry, key, system, messages, public_only, ailib.EVAL_TIMEOUT, quick)
+                )
                 self.app.dlog("ai", "info", what + " answered", tokens_in=tokens_in, tokens_out=tokens_out)
                 return {"summary_md": text, "model": entry["model"], "tokens_in": tokens_in, "tokens_out": tokens_out}
 
