@@ -17,6 +17,7 @@ import {
   pageErrorFinding,
 } from '../lib/lh-shape.mjs'
 import { findPages, MAX_FOUND } from '../lib/find-pages.mjs'
+import { isGate } from '../lib/page-state.mjs'
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
 import { browserMeta, httpsUrl, pagesProblem, writeResult } from './util.mjs'
@@ -134,6 +135,9 @@ async function run({ job, outDir, log, stop = NO_STOP, step = () => {} }) {
   rate(lhr, job.target_url, scores, cwv)
   const pages = []
   let crawl = null
+  // The website sends everybody to its sign-in page, so that is all that was measured.
+  const gated = (report, url) => isGate((report && (report.finalDisplayedUrl || report.finalUrl)) || '', url)
+  let loginOnly = !pageError && gated(lhr, job.target_url)
   if (!pageError) {
     if (most > 1) {
       const found = await search({ given: [job.target_url, ...urls], most, depth, exclude, deadline, stop, log, step })
@@ -168,8 +172,10 @@ async function run({ job, outDir, log, stop = NO_STOP, step = () => {} }) {
       slowest = Math.max(slowest, Date.now() - begin)
       const ok = lhShapeOk(report)
       const its = ok ? extractScores(report, only) : {}
-      if (ok) rate(report, url, its, extractCWV(report))
-      else {
+      if (ok) {
+        rate(report, url, its, extractCWV(report))
+        if (!gated(report, url)) loginOnly = false
+      } else {
         failed += 1
         step('error', { page: url })
       }
@@ -186,7 +192,15 @@ async function run({ job, outDir, log, stop = NO_STOP, step = () => {} }) {
     artifact_keys: [],
     findings,
     severity_counts: countSeverities(findings),
-    kpis: { scores, score_parts: scoreParts(lhr, only), cwv, form_factor: formFactor, ...(pages.length ? { pages } : {}), ...(crawl ? { crawl } : {}) },
+    kpis: {
+      scores,
+      score_parts: scoreParts(lhr, only),
+      cwv,
+      form_factor: formFactor,
+      ...(pages.length ? { pages } : {}),
+      ...(crawl ? { crawl } : {}),
+      ...(loginOnly ? { login_only: true } : {}),
+    },
     tool_versions: { lighthouse: lhVersion(lhr) },
     tool_meta: browserMeta(),
     schema_ok: true,

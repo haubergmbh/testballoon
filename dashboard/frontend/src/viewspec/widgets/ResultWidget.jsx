@@ -190,6 +190,8 @@ export default function ResultWidget({ opts, ctx }) {
   const tested = testedText(run, checks, t)
   const reasons = [
     res.state !== 'ok' && !(tile && opts.section === 'qa') && res.count,
+    run.kpis?.login_only && t('chk.loginOnly'),
+    run.kpis?.login_only && opts.section === 'a11y' && t('chk.loginOnlyTodo'),
     ...changes,
     (res.partial || run.status !== 'passed') && res.detail,
     !changes.length && !res.detail && before && spec.same && res.parts.length > 0 && before.parts.length > 0 && t(spec.same),

@@ -181,6 +181,9 @@ async function check({ job, workdir, outDir, log, stop = NO_STOP, step = () => {
     findings.push({ tool: 'axe', severity: 'high', name: 'The account cannot open the entered pages', url: '', reference: '', detail: '' })
     counts.high++
   }
+  // The website sends everybody to its sign-in page, so that is all that was checked.
+  const checked = pages.filter((p) => Object.keys(p.findings).length)
+  const loginOnly = !roles && !pageError && checked.length > 0 && checked.every((p) => Object.values(p.states).every((s) => s === 'closed'))
   const passed = scanned > 0 && !pageError ? 1 : 0
   const failed = counts.critical + counts.high
   if (truncated && (crawl || stop.stopped)) crawl = { ...crawl, truncated: true, ...(stop.stopped ? { stopped: true } : {}) }
@@ -212,12 +215,13 @@ async function check({ job, workdir, outDir, log, stop = NO_STOP, step = () => {
           },
         }
       : {}),
-    ...(crawl && !roles
+    ...((crawl || loginOnly) && !roles
       ? {
           kpis: {
             severity_counts: counts,
             findings_total: findings.length,
-            crawl,
+            ...(crawl ? { crawl } : {}),
+            ...(loginOnly ? { login_only: true } : {}),
             ...(passed + failed ? { pass_rate: Math.round((passed / (passed + failed)) * 10000) / 10000 } : {}),
           },
         }

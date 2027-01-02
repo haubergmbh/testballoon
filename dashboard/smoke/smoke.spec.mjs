@@ -975,6 +975,22 @@ test('QA: a run that followed links to missing pages is yellow, and nothing says
   await expect(page.locator('.sqa-finding').getByText('/forum')).toBeVisible()
 })
 
+test('accessibility: a run that saw only the sign-in page says so', async ({ page }) => {
+  await page.route('**/api/qa-runs?*', async (route) => {
+    const response = await route.fetch()
+    const runs = (await response.json()).map((r) => ({ ...r, kpis: { ...r.kpis, login_only: true } }))
+    await route.fulfill({ response, json: runs })
+  })
+  await openAccessibility(page)
+  await page
+    .getByRole('button', { name: /^Open details/ })
+    .first()
+    .click()
+  const top = page.locator('.sqa-result-top')
+  await expect(top).toContainText('Only the sign-in page was checked')
+  await expect(top).toContainText('store a test account')
+})
+
 test('accessibility: without screenshots there is no empty card', async ({ page }) => {
   await page.route('**/api/screenshots?*', (r) => r.fulfill({ json: [] }))
   await openAccessibility(page)

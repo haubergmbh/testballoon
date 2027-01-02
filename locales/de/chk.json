@@ -89,5 +89,7 @@
   "chk.t.home": "Startseite",
   "chk.t.path": "Seite {path}",
   "chk.t.plan": "Hinterlegter Ablauf",
-  "chk.t.load": "{what} mit {threads} virtuellen Nutzern (VU), {duration} Sekunden lang"
+  "chk.t.load": "{what} mit {threads} virtuellen Nutzern (VU), {duration} Sekunden lang",
+  "chk.loginOnly": "Geprüft wurde nur die Anmeldeseite. Alles andere ist ohne Anmeldung nicht erreichbar.",
+  "chk.loginOnlyTodo": "Trage Seiten in deine Seitenliste ein und hinterlege ein Testkonto, dann prüft der Test auch die Seiten hinter der Anmeldung."
 }
