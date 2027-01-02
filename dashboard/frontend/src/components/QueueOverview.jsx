@@ -6,7 +6,7 @@ import { canIn } from '../access.js'
 import { hasRuns, sectionOf } from '../routes.js'
 import { areaOf } from '../areas.js'
 import AreaMark from './AreaMark.jsx'
-import { RunStatus, RunTime, StopRun, WaitReason } from './RunsTable.jsx'
+import { RunStatus, RunTime, RunVerdict, StopRun, WaitReason } from './RunsTable.jsx'
 import { IconButton, TableCard } from './tablekit.jsx'
 import useRunQueue from './useRunQueue.js'
 
@@ -36,7 +36,7 @@ export default function QueueOverview({ runs, onFinished, onOpen, access = null 
     .sort((a, b) => timeOf(b) - timeOf(a))
     .slice(0, RECENT)
 
-  const row = ({ key, kind, label, status, time, reason = '', hidden = false, open, openLabel, cancel }) => (
+  const row = ({ key, kind, label, status, run, time, reason = '', hidden = false, open, openLabel, cancel }) => (
     // The whole row reacts to the mouse; the keyboard has the magnifier.
     <tr key={key} className={'sqa-run-row' + (hidden ? ' sqa-row-hidden' : '') + (open ? ' sqa-row-click' : '')} onClick={open}>
       <td>
@@ -46,7 +46,7 @@ export default function QueueOverview({ runs, onFinished, onOpen, access = null 
         </span>
       </td>
       <td>
-        <RunStatus status={status} />
+        {run ? <RunVerdict run={run} /> : <RunStatus status={status} />}
         {reason && <span className="small d-block">{reason}</span>}
       </td>
       <td>
@@ -80,7 +80,7 @@ export default function QueueOverview({ runs, onFinished, onOpen, access = null 
       key: r.id,
       kind: r.suite,
       label: testLabel(r, t),
-      status: r.status,
+      run: r,
       time: r.created_at,
       reason: r.reason,
       hidden: r.hidden,

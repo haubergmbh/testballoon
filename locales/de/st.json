@@ -28,6 +28,7 @@
   "st.dispatched": "Anstehend",
   "st.running": "Läuft",
   "st.succeeded": "Erfolgreich",
+  "st.done": "Abgeschlossen",
   "st.passed": "Bestanden",
   "st.failed": "Fehlgeschlagen",
   "st.error": "Fehler",

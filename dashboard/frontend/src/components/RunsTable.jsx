@@ -8,6 +8,7 @@ import { runAddress } from '../site.js'
 import { areaOf } from '../areas.js'
 import { hasRuns, pathFor } from '../routes.js'
 import { outcomeText } from '../checks.js'
+import { lightOf } from '../runlight.js'
 import { taskRun, testLabel } from '../runtests.js'
 import { MAX_COMPARE } from '../viewspec/capabilities.js'
 import { previousRun } from '../viewspec/compare.js'
@@ -15,6 +16,7 @@ import { zoneName } from '../zones.js'
 import { canAgain } from '../again.js'
 import { chargedText } from '../loadtest.js'
 import { PluginSlot } from './PluginView.jsx'
+import { Light } from './ResultBlocks.jsx'
 import RunLog from './RunLog.jsx'
 
 const MAX_DELETE = 200 // per request, rundelete.MAX_RUNS
@@ -25,13 +27,20 @@ export function fmtTime(s) {
 }
 export const fmtDur = _fmtDur
 
-// The verdict comes ONLY from the run status; findings never change it. Unknown states keep their own name.
-const KNOWN = ['passed', 'failed', 'error', 'timed_out', 'queued', 'dispatched', 'running', 'cancelled']
+// Where a test stands. Unknown states keep their own name.
+const KNOWN = ['done', 'passed', 'failed', 'error', 'timed_out', 'queued', 'dispatched', 'running', 'cancelled']
 export function RunStatus({ status }) {
   const { t } = useLang()
   const s = String(status || '').toLowerCase()
   return <StatusMark status={s} label={KNOWN.includes(s) ? t('st.' + s) : status || t('st.unknown')} />
 }
+
+// What came out: the light of its result page, or the status of a run without a verdict.
+export function RunVerdict({ run }) {
+  const light = lightOf(run)
+  return light ? <Light state={light} /> : <RunStatus status={run.status} />
+}
+export const verdictText = (run, t) => t(lightOf(run) ? 'light.' + lightOf(run) : 'st.' + run.status)
 
 // Date and time of a run, short enough for one table cell.
 export function RunTime({ value }) {
@@ -134,7 +143,7 @@ export default function RunsTable({
   const columns = useMemo(
     () =>
       [
-        { key: 'status', label: t('sort.status'), sortVal: (r) => r.status, searchVals: (r) => r.status },
+        { key: 'status', label: t('sort.status'), sortVal: (r) => lightOf(r) || r.status, searchVals: (r) => verdictText(r, t) },
         {
           key: 'time',
           label: t('sort.time'),
@@ -166,25 +175,30 @@ export default function RunsTable({
   const rows = useMemo(() => (only ? runs.filter((r) => only.has(r.run_uuid)) : runs), [runs, only])
   const groupOf = useMemo(() => (groups ? (r) => groups.get(r.run_uuid) || '' : null), [groups])
   const tv = useTableView(rows, columns, { storeKey: 'runs', initialSort: { key: 'time', dir: 'desc' }, groupOf })
-  // The live log of a waiting or running test, opened below its row. Load tests have their live view instead.
-  const [logOf, setLogOf] = useState('')
-  const logButton = (run, kind, when) =>
-    kind !== 'performance' &&
-    !pick &&
-    run && (
-      <IconButton
-        icon="bi-list-ul"
-        className={logOf === run ? 'active' : ''}
-        aria-expanded={logOf === run}
-        onClick={() => setLogOf(logOf === run ? '' : run)}
-        label={t(logOf === run ? 'step.hide' : 'step.show') + ' — ' + when}
-      />
+  // The live log below the row of a test without a result yet: open while it runs, unless it was closed. Load tests have their live view instead.
+  const [logs, setLogs] = useState({}) // run_uuid → opened or closed by hand
+  const isLogOpen = (task) => task.kind !== 'performance' && !pick && Boolean(task.task_uuid) && (logs[task.task_uuid] ?? task.status === 'running')
+  const logButton = (task) => {
+    const open = isLogOpen(task)
+    return (
+      task.kind !== 'performance' &&
+      !pick &&
+      task.task_uuid && (
+        <IconButton
+          icon="bi-list-ul"
+          className={open ? 'active' : ''}
+          aria-expanded={open}
+          onClick={() => setLogs((was) => ({ ...was, [task.task_uuid]: !open }))}
+          label={t(open ? 'step.hide' : 'step.show') + ' — ' + fmtDateTime(task.created)}
+        />
+      )
     )
-  const logRow = (run) =>
-    logOf === run && (
+  }
+  const logRow = (task) =>
+    isLogOpen(task) && (
       <tr className="sqa-log-row">
         <td colSpan={width}>
-          <RunLog key={run} run={run} />
+          <RunLog key={task.task_uuid} run={task.task_uuid} />
         </td>
       </tr>
     )
@@ -291,10 +305,10 @@ export default function RunsTable({
                   </td>
                   <td className="sqa-row-actions">
                     {onCancel && <StopRun onStop={() => onCancel(task.task_uuid)} stopping={task.cancelling || cancelling === task.task_uuid} />}
-                    {logButton(task.task_uuid, task.kind, fmtDateTime(task.created))}
+                    {logButton(task)}
                   </td>
                 </tr>
-                {logRow(task.task_uuid)}
+                {logRow(task)}
               </Fragment>
             ))}
           {tv.view.map((r, i) => {
@@ -349,7 +363,7 @@ export default function RunsTable({
                     </td>
                   )}
                   <td>
-                    <RunStatus status={r.status} />
+                    <RunVerdict run={r} />
                     {flaky > 0 && (
                       <span className="badge text-bg-warning ms-2" title={t('runs.flakyTitle')}>
                         {t('runs.flaky', { n: flaky })}

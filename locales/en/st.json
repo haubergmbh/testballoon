@@ -28,6 +28,7 @@
   "st.dispatched": "Pending",
   "st.running": "Running",
   "st.succeeded": "Succeeded",
+  "st.done": "Completed",
   "st.passed": "Passed",
   "st.failed": "Failed",
   "st.error": "Error",

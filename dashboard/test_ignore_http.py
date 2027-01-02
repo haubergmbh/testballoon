@@ -250,6 +250,30 @@ def test_numbers():
     assert runs("smoke")["n"]["status"] == "failed"
 
 
+def test_deciding_findings():
+    reset()
+    page = "https://a.example/x"
+    run(
+        "q",
+        [
+            ("network", "medium", "HTTP 404", page, ""),
+            ("network", "medium", "HTTP 403", page, ""),
+            ("console", "medium", "Console error \u00b7 third-party", page, ""),
+        ],
+        suite="smoke",
+    )
+    kinds = [{"tool": "console", "name": "third-party"}, {"tool": "network", "name": ""}]
+    rest = {"severity": "medium", "reference": "", "url": None}
+    got = runs("smoke")["q"]["deciding"]
+    assert sorted(got, key=lambda k: k["tool"]) == [{**k, **rest} for k in kinds]  # one entry per kind, no texts
+    ignore([i for i in ids("q")[:2]])
+    assert [k["tool"] for k in runs("smoke")["q"]["deciding"]] == ["console"]  # a hidden finding decides nothing
+    run("l", [("lighthouse", "medium", "No HTTPS", page, "audit:is-on-https"), ("lighthouse", "low", "Fonts", page, "audit:font-size")], suite="lighthouse")
+    assert {(k["reference"], k["url"]) for k in runs("lighthouse")["l"]["deciding"]} == {("audit:is-on-https", page), ("", None)}
+    run("none", [], suite="lighthouse")
+    assert runs("lighthouse")["none"]["deciding"] is None
+
+
 def test_hidden_once_counts_too():
     reset()
     run("s", [("zap", "high", "A", "", "")], failed=1, status="failed", kpis={"severity_counts": {"high": 1}})
