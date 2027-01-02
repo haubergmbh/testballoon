@@ -268,6 +268,7 @@ export default function ResultWidget({ opts, ctx }) {
         headline={res.headline}
         reasons={reasons}
         parts={res.parts}
+        partsTitle={res.startOnly ? t('res.partsStart') : ''}
         first={top.map((item) => ({ state: item.state, title: item.title, todo: rowOf(item, 'res.todo'), who: rowOf(item, 'res.who') }))}
         facts={facts}
         note={res.lab}
