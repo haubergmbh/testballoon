@@ -55,6 +55,6 @@
   "pages.from.start": "always included",
   "pages.from.hand": "entered",
   "pages.from.found": "found",
-  "pages.needsLogin": "Only reachable after signing in",
+  "pages.needsLogin": "Found after signing in",
   "pages.excluded": "Excluded paths ({n})"
 }

@@ -24,6 +24,9 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Settings, "Pages for the tests": one list per website, each page with a switch. Pages that tests found are in the same list. A search,
   filters and switches for all matches help with long lists. The start page always belongs to the list, and the accounts moved to
   "Test accounts".
+- Enterprise, "Find pages": searches public pages without an account and without a paired website, or signed in with a test account of the
+  plugin or your own. Needs the runner of this version to follow links over the whole website.
+- "Pages for the tests" follows a changed test account or pairing without a reload.
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
 

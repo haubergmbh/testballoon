@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { checksOf as a11yChecks } from '../modules/a11y.mjs'
 import { certFindings, checksOf as baseChecks, headerFindings } from '../modules/basecheck.mjs'
-import { checksOf as qaChecks, reportToResult, specProblem } from '../modules/qa.mjs'
+import { checksOf as qaChecks, onlyArea, reportToResult, specProblem } from '../modules/qa.mjs'
 import { MODULES } from '../modules/index.mjs'
 
 const U = 'https://app.example.com/'
@@ -238,4 +238,9 @@ test('basecheck: every point is listed with its findings', () => {
   assert.equal(list.at(-1).state, 'failed')
   const down = baseChecks(U, { findings: [], reachable: false, cookies: false, pages: [] })
   assert.deepEqual([down.length, down.find((c) => c.name === 'hsts').state], [8, 'skipped'], 'nothing is good that was not looked at')
+})
+
+test('only the comparison of roles stays in the released area, one role searches the whole website', () => {
+  assert.equal(onlyArea({ roles: ['guest', 'student', 'trainer'] }), true)
+  for (const params of [{ roles: ['guest'] }, { roles: ['trainer'], shots: true }, {}]) assert.equal(onlyArea(params), false)
 })

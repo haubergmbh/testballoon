@@ -55,6 +55,6 @@
   "pages.from.start": "immer dabei",
   "pages.from.hand": "eingetragen",
   "pages.from.found": "gefunden",
-  "pages.needsLogin": "Nur mit Anmeldung erreichbar",
+  "pages.needsLogin": "Mit Anmeldung gefunden",
   "pages.excluded": "Ausgeschlossene Pfade ({n})"
 }
