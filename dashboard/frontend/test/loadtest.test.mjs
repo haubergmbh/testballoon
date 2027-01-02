@@ -159,6 +159,8 @@ test('verdict: names the error limit only when it decided', () => {
   assert.equal(run('passed', { samples: 5, error_pct: 5, max_error_pct: 5 }).key, 'load.limitOk')
   const early = run('failed', { samples: 5, error_pct: 4, max_error_pct: 5, stopped_s: 126 })
   assert.deepEqual(early, { key: 'load.stoppedErrors', limit: 5, time: '2:06' })
+  const mine = run('passed', { samples: 5, error_pct: 0, max_error_pct: 5, stopped_s: 126, stopped_by_user: true })
+  assert.equal(mine.key, 'load.stoppedUser')
 })
 
 test('recordings: the uuid goes along and only the own site fits', () => {

@@ -43,6 +43,7 @@
   "load.limitOk": "Bestanden: Die Fehlerquote liegt nicht über {n} %.",
   "load.limitBad": "Fehlgeschlagen: Die Fehlerquote liegt über {n} %.",
   "load.stoppedErrors": "Vorzeitig beendet nach {time} Minuten, weil zu viele Anfragen fehlgeschlagen sind.",
+  "load.stoppedUser": "Auf deinen Wunsch gestoppt nach {time} Minuten. Die Werte gelten bis dahin.",
   "load.noAnswer": "Fehlgeschlagen: Es wurde keine Anfrage gesendet.",
   "load.pages": "Werte je Seite",
   "load.step.page": "Seite",
