@@ -6,7 +6,7 @@ import SettingsCard from './SettingsCard.jsx'
 export default function ResultsDownload() {
   const { t } = useLang()
   return (
-    <SettingsCard title={t('dl.title')} words="download">
+    <SettingsCard title={t('dl.title')} words="download" hint={t('set.hint.download')}>
       <p>{t('dl.intro')}</p>
       <p className="small sqa-muted">{t('dl.without')}</p>
       <a className="btn btn-primary btn-sm" href={resultsUrl} download>

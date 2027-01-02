@@ -36,6 +36,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Enterprise, accounts for "Find pages" and for the pictures of all pages: only accounts that work are offered. Test accounts have to exist on
   the website (needs plugin 0.10.3 for Moodle or 0.4.3 for WordPress), your own ones are offered after "Check sign-in".
 - "Domains" has a new look: one card per website with its proof, its plugin and its pages. A website without a proof shows the steps to get it.
+- "General settings" is tidier: four groups on one page (website and tests, notices and AI, display and reports, dashboard and access). Every
+  row says what it is for and what applies now, and opens with a click. The search hides groups without a match.
 - "Set up test" in QA offers the page list right away. From there you see and change the list, and with Enterprise you find pages.
 - Following links leaves out links with an action also when the website masks their address twice, as Moodle does for "Add to contacts".
 - "Pages for the tests" follows a changed test account or pairing without a reload.

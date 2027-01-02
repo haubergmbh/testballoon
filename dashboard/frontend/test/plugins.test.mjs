@@ -19,6 +19,8 @@ test('a plugin adds a page with an address and slots', async () => {
         assert.equal(ui.React, 'react')
         ui.page({ path: '/a-page', label, section: 'smoke', component: Page })
         ui.slot('settings', Page)
+        ui.slot('settings', Page, { group: 'reports' })
+        ui.slot('settings', Page, { group: 'unknown' })
         ui.dialog({ label, component: Page })
         assert.deepEqual(ui.pages, ['/a-page'])
       },
@@ -26,7 +28,10 @@ test('a plugin adds a page with an address and slots', async () => {
   })
   assert.deepEqual(r.failed, [])
   assert.deepEqual(r.dialogs, [{ key: 'tb_a-0', label, icon: 'bi-puzzle', component: Page, plugin: 'tb_a' }])
-  assert.equal(r.slots.settings.length, 1)
+  assert.deepEqual(
+    r.slots.settings.map((s) => s.group),
+    [undefined, 'reports', undefined],
+  )
   assert.equal(pathFor('plugin:/a-page'), '/a-page')
   assert.deepEqual(parsePath('/a-page'), { view: 'plugin:/a-page', run: '' })
   const nav = withPluginPages([{ key: 'smoke' }], [{ key: 'account' }], [...r.pages, { ...r.pages[0], key: 'x', section: '' }], 'de')

@@ -1,0 +1,20 @@
+{
+  "set.website": "Website und Tests",
+  "set.notices": "Hinweise und KI",
+  "set.reports": "Darstellung und Reports",
+  "set.access": "Dashboard und Zugang",
+  "set.none": "Nicht eingerichtet",
+  "set.accounts": "{n} Konten",
+  "set.account": "1 Konto",
+  "set.registered": "Registriert",
+  "set.pending": "Bestätigung offen",
+  "set.hint.pairing": "Verbindet deine Website über das TestBalloon-Plugin",
+  "set.hint.credentials": "Für Tests, die sich auf deiner Website anmelden",
+  "set.hint.weekly": "Ein Test, der einmal pro Woche von selbst startet",
+  "set.hint.engine": "Für Lasttests von unseren Servern aus",
+  "set.hint.notices": "Mail bei Ausfällen und fertigen Tests",
+  "set.hint.ai": "Für Auswertungen und Empfehlungen",
+  "set.hint.timezone": "Gilt für alle Zeiten im Dashboard",
+  "set.hint.registration": "Dein Dashboard bei TestBalloon",
+  "set.hint.download": "Alle Ergebnisse in einer Datei"
+}

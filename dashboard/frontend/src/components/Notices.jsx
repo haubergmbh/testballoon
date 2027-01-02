@@ -51,8 +51,9 @@ export default function Notices({ open = false, readOnly = false, accountEmail =
     <SettingsCard
       title={t('note.title')}
       words="notices"
+      hint={t('set.hint.notices')}
       defaultOpen={open}
-      status={data?.server?.host && <ConnectionLight works={data.server.works} failed={data.server.failed} />}
+      status={data?.server && (data.server.host ? <ConnectionLight works={data.server.works} failed={data.server.failed} /> : 'none')}
     >
       <p className="sqa-muted">{t(data?.tests ? 'note.introTests' : 'note.intro')}</p>
       {msg && (

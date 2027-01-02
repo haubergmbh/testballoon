@@ -30,11 +30,9 @@ import RunLog from './components/RunLog.jsx'
 import MonitorPanel from './components/MonitorPanel.jsx'
 import MoodlePanel from './components/MoodlePanel.jsx'
 import Pages from './components/Pages.jsx'
-import Pairing from './components/Pairing.jsx'
 import NoDomain from './components/NoDomain.jsx'
 import { ProofNote } from './components/Proof.jsx'
 import { ProofContext, missingProof } from './proof.js'
-import Notices from './components/Notices.jsx'
 import StatusPanel from './components/StatusPanel.jsx'
 import SavedTests from './components/SavedTests.jsx'
 import IgnoreDialog from './components/IgnoreDialog.jsx'
@@ -52,7 +50,6 @@ import { PROJECT_URL, accessLink } from './links.js'
 import { canStartRun, editionKey, gateToolSettings, TOOL_SETTINGS, gateAccountItems, gateRunner } from './features.js'
 import { canIn, canStartSuite, gateAccess, isAdmin } from './access.js'
 import { registry, withPluginPages } from './plugins.js'
-import EngineCard from './components/EngineCard.jsx'
 import { PluginDialog, PluginNotice, PluginPage, PluginSlot } from './components/PluginView.jsx'
 
 // The sections of the sidebar; the key is the `suite` of their runs. Plugins add pages of their own (plugins.js).
@@ -1012,11 +1009,7 @@ export default function App() {
           )
         ) : suite === 'settings' && (localInfo === undefined || !admin) ? null : suite === 'settings' ? (
           <SettingsSearch>
-            <Settings card={settingsCard} local={localRuns} readOnly={readOnly} onAiReady={setAiReady} />
-            <Notices open={settingsCard === 'notices'} readOnly={readOnly} accountEmail={localInfo?.email} />
-            <Pairing open={settingsCard === 'pairing'} readOnly={readOnly} />
-            <EngineCard open={settingsCard === 'engine'} readOnly={readOnly} />
-            <PluginSlot name="settings" readOnly={readOnly} />
+            <Settings card={settingsCard} local={localRuns} readOnly={readOnly} accountEmail={localInfo?.email} onAiReady={setAiReady} />
           </SettingsSearch>
         ) : compareSource ? (
           features !== null && (

@@ -67,7 +67,7 @@ export default function WeeklyTest({ readOnly = false }) {
   const known = data.domains.includes(domain)
 
   return (
-    <SettingsCard title={t('wk.title')} words="weekly" status={plan && <span className="small sqa-muted">{t(plan.enabled ? 'wk.on' : 'wk.off')}</span>}>
+    <SettingsCard title={t('wk.title')} words="weekly" hint={t('set.hint.weekly')} status={plan ? t(plan.enabled ? 'wk.on' : 'wk.off') : 'none'}>
       <p className="small sqa-muted">{t('wk.intro')}</p>
       {!plan && !data.domains.length ? (
         <p className="mb-0">{t('wk.noDomain')}</p>

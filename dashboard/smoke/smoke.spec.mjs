@@ -3951,7 +3951,7 @@ test('settings: every card closes, a failed connection is red when closed, the s
   )
   await page.goto(BASE + 'settings', { waitUntil: 'load' })
   const cards = page.locator('.sqa-content .sqa-card')
-  const heads = page.locator('.sqa-content .sqa-card > h2 > .sqa-card-header')
+  const heads = page.locator('.sqa-content .sqa-card > h3 > .sqa-card-header')
   const ai = page.getByRole('button', { name: 'AI provider' })
   const pairing = page.getByRole('button', { name: 'Pairing with Moodle or WordPress' })
   await expect(ai).toContainText('No connection')
@@ -3976,9 +3976,16 @@ test('settings: every card closes, a failed connection is red when closed, the s
   await head.click()
   await expect(notices.getByLabel('E-mail address')).toHaveValue('new@example.com')
 
+  // Four groups; one without a match goes with its heading.
+  const groups = ['Website and tests', 'Notices and AI', 'Display and reports', 'Dashboard and access']
+  for (const name of groups) await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: groups[2] }).getByRole('button', { name: 'Time zone' })).toContainText('all times in the dashboard')
+
   const search = page.getByRole('searchbox', { name: 'Search settings' })
   for (const word of ['email', 'E-Mail', 'mail']) {
     await search.fill(word)
+    await expect(page.getByRole('heading', { level: 2, name: groups[1], exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: groups[2], exact: true })).toBeHidden()
     await expect(notices).toBeVisible()
     await expect(ai).toBeHidden()
     await expect(pairing).toBeHidden()
@@ -4028,7 +4035,8 @@ test('load test engine: the license key is entered in the settings, a refused on
   await card.getByRole('button', { name: 'Change access' }).click()
   await expect(card.getByLabel('License key')).toHaveValue('')
   await card.getByRole('button', { name: 'Cancel' }).click()
-  expect((await card.boundingBox()).width).toBeLessThanOrEqual(720) // as wide as the other cards
+  const other = await page.getByRole('region', { name: 'Time zone' }).boundingBox()
+  expect((await card.boundingBox()).width).toBe(other.width) // as wide as the other cards
   // Stored but refused: seen without opening the card.
   await page.route('**/api/engine', (route) =>
     route.fulfill({ json: { available: true, url: 'https://engine.testballoon.com', connected: true, unreadable: false, result: 'refused' } }),

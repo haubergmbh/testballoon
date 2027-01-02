@@ -1,0 +1,20 @@
+{
+  "set.website": "Website and tests",
+  "set.notices": "Notices and AI",
+  "set.reports": "Display and reports",
+  "set.access": "Dashboard and access",
+  "set.none": "Not set up",
+  "set.accounts": "{n} accounts",
+  "set.account": "1 account",
+  "set.registered": "Registered",
+  "set.pending": "Waiting for confirmation",
+  "set.hint.pairing": "Connects your website through the TestBalloon plugin",
+  "set.hint.credentials": "For tests that sign in to your website",
+  "set.hint.weekly": "One test that starts by itself once a week",
+  "set.hint.engine": "For load tests from our servers",
+  "set.hint.notices": "Mail about outages and finished tests",
+  "set.hint.ai": "For evaluations and recommendations",
+  "set.hint.timezone": "Applies to all times in the dashboard",
+  "set.hint.registration": "Your dashboard at TestBalloon",
+  "set.hint.download": "All results in one file"
+}

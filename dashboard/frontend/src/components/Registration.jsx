@@ -109,7 +109,12 @@ export default function Registration({ readOnly = false }) {
   )
 
   return (
-    <SettingsCard title={t(registered ? 'reg.usageTitle' : 'reg.title')} words={registered ? 'registered' : 'registration'}>
+    <SettingsCard
+      title={t(registered ? 'reg.usageTitle' : 'reg.title')}
+      words={registered ? 'registered' : 'registration'}
+      hint={t('set.hint.registration')}
+      status={registered ? t('set.registered') : pending && t('set.pending')}
+    >
       {pending && (
         <p>
           {t('reg.pending', { email: state.form.email })}{' '}
