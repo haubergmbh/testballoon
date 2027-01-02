@@ -11,7 +11,7 @@ import { CrawlRefused, maskSecret, roleSessions, rolesProblem, saveSessions, sec
 import { collectTests, deriveStats, playwrightVersion, schemaOkForReport } from '../lib/pw-contract.mjs'
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
-import { countSeverities, httpsUrl, MAX_PAGES, writeResult } from './util.mjs'
+import { browserMeta, countSeverities, httpsUrl, MAX_PAGES, writeResult } from './util.mjs'
 
 const NODE_MODULES = fileURLToPath(new URL('../node_modules', import.meta.url))
 const STEP_REPORTER = fileURLToPath(new URL('../lib/step-reporter.mjs', import.meta.url))
@@ -152,6 +152,26 @@ export function checksOf(report) {
   })
 }
 
+// The address to show with a failure picture, '' when unknown. It comes from the test's process, so nothing in it is trusted:
+// no credentials or fragment, and no query when it may carry a token or show a person.
+export function shownAddress(raw) {
+  if (typeof raw !== 'string' || !URL.canParse(raw)) return ''
+  const u = new URL(raw)
+  if (!/^https?:$/.test(u.protocol)) return ''
+  const bare = isAction(u.href) || isPersonal(u.href)
+  return `${u.origin}${u.pathname}${bare ? '' : u.search}`
+}
+
+function failurePages(attachments) {
+  const note = attachments.find((a) => a.name === 'failure-pages' && typeof a.body === 'string')
+  try {
+    const urls = JSON.parse(Buffer.from(note?.body || '', 'base64').toString('utf8'))
+    return Array.isArray(urls) ? urls : []
+  } catch {
+    return []
+  }
+}
+
 // Pure: Playwright JSON report → result contract (+ files to upload). Exported for the unit tests.
 export function reportToResult(report, workdir, durationMs, suite = 'custom') {
   const stats = report ? deriveStats(report) : { passed: 0, failed: 1, skipped: 0, duration: durationMs }
@@ -164,10 +184,15 @@ export function reportToResult(report, workdir, durationMs, suite = 'custom') {
     const device = t.projectName && t.projectName !== 'desktop' ? `[${t.projectName}] ` : ''
     const title = `${device}${spec.title || 'test'}`.slice(0, 200)
     findings.push({ tool: 'playwright', severity: 'high', name: `Test failed: ${title}`, url: '', reference: '', detail: messageOf(last.error).slice(0, 1000) })
-    for (const a of last.attachments || []) {
+    const files = last.attachments || []
+    const isShot = (a) => a.path && a.name === 'screenshot' && a.contentType === 'image/png'
+    const pages = failurePages(files)
+    // A page the test closed has a picture but no address: then none is named rather than a wrong one.
+    const known = pages.length === files.filter(isShot).length
+    for (const a of files) {
       if (!a.path) continue
       const rel = relative(join(workdir, 'out'), a.path)
-      if (a.name === 'screenshot' && a.contentType === 'image/png') shots.push({ file: rel, kind: 'failure', name: title })
+      if (isShot(a)) shots.push({ file: rel, kind: 'failure', name: title, group_key: title, page_url: known ? shownAddress(pages.shift()) : '' })
       if (a.name === 'trace') traces.push({ file: rel, label: title.slice(0, 100) })
     }
   }
@@ -188,6 +213,7 @@ export function reportToResult(report, workdir, durationMs, suite = 'custom') {
     findings,
     severity_counts: countSeverities(findings),
     tool_versions: ver ? { playwright: ver } : {},
+    tool_meta: browserMeta(),
     schema_ok: Boolean(report && schemaOkForReport(report)),
     checks: report ? checksOf(report) : [],
     _screenshots: shots,

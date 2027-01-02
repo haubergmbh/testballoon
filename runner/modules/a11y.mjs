@@ -7,7 +7,7 @@ import { maskSecret, RECIPES, roleSessions, rolesProblem, saveSessions, secretsO
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { stateOf } from '../lib/page-state.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
-import { countSeverities, httpsUrl, pagesProblem, writeResult } from './util.mjs'
+import { browserMeta, countSeverities, httpsUrl, pagesProblem, writeResult } from './util.mjs'
 
 const PRESETS = {
   wcag2a: ['wcag2a'],
@@ -199,6 +199,7 @@ async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} 
       queue.map((q) => q.url),
     ),
     tool_versions: versions,
+    tool_meta: browserMeta(),
     schema_ok: Boolean(pageError || (roles && loginError)) || (scanned > 0 && shapeOk),
     ...(roles
       ? {

@@ -14,6 +14,11 @@ const test = pw.test.extend({
       if (frame === page.mainFrame() && /^https?:/.test(frame.url()) && urls.size < MAX_NOTED) urls.add(frame.url());
     }));
     await use(context);
+    // Where a failed test ended, one address per open page, in the order of its failure pictures.
+    const open = context.pages().map((p) => p.url());
+    if (testInfo.status !== testInfo.expectedStatus && open.length) {
+      await testInfo.attach('failure-pages', { contentType: 'application/json', body: JSON.stringify(open) }).catch(() => {});
+    }
     if (!urls.size || !process.env.TB_VISITED_DIR) return;
     const state = await context.storageState().catch(() => null); // the test closed its browser itself
     try {

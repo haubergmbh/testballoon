@@ -248,6 +248,18 @@ test('suites: a library spec still runs, with screenshots when asked', { skip: n
   }),
 )
 
+test('suites: the picture of a failed test says on which page it was taken', { skip: noBrowser }, () =>
+  site(async (target) => {
+    const spec = "import { test, expect } from '@playwright/test';\ntest('a', async ({ page }) => { await page.goto('/broken'); expect(1).toBe(2); });"
+    const r = await runQa(target, { spec, devices: ['desktop'] })
+    assert.deepEqual(
+      r.screenshots.map((s) => [s.group_key, s.page_url]),
+      [['a', `${new URL(target).origin}/broken`]],
+    )
+    assert.match(r.contract.tool_meta.engine_version, /^\d+\./)
+  }),
+)
+
 // Start page with links to /p/1 … /p/60, one of them broken, and an account behind a login form.
 async function shop(fn) {
   const server = createServer((req, res) => {

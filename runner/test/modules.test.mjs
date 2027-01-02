@@ -125,11 +125,31 @@ test('qa: report → contract, failures carry screenshot and trace', () => {
   assert.equal(r.failed, 1)
   assert.equal(r.schema_ok, true)
   assert.equal(r.findings[0].detail, 'Timeout')
-  assert.deepEqual(r._screenshots, [{ file: 'pw/a/test-failed-1.png', kind: 'failure', name: 'login' }])
+  assert.deepEqual(r._screenshots, [{ file: 'pw/a/test-failed-1.png', kind: 'failure', name: 'login', group_key: 'login', page_url: '' }])
   assert.deepEqual(r._traces, [{ file: 'pw/a/trace.zip', label: 'login' }])
   const none = reportToResult(null, '/w', 5)
   assert.equal(none.failed, 1)
   assert.equal(none.schema_ok, false)
+})
+
+test('qa: a failure picture names its page, without anything secret or personal', () => {
+  const shown = (...notes) => {
+    const files = [1, 2].map((n) => ({ name: 'screenshot', contentType: 'image/png', path: `/w/out/${n}.png` }))
+    const noted = notes.map((body) => ({ name: 'failure-pages', contentType: 'application/json', body: Buffer.from(body).toString('base64') }))
+    const t = { status: 'unexpected', results: [{ attachments: [...files, ...noted] }] }
+    return reportToResult({ suites: [{ specs: [{ title: 'a', tests: [t] }] }] }, '/w', 5)._screenshots.map((s) => s.page_url)
+  }
+  assert.deepEqual(shown('["https://a.example/course/view.php?id=2#top","https://b.example/"]'), [
+    'https://a.example/course/view.php?id=2',
+    'https://b.example/',
+  ])
+  assert.deepEqual(shown('["https://u:p@a.example/x?token=abc","https://a.example/login/logout.php?sesskey=abc"]'), [
+    'https://a.example/x',
+    'https://a.example/login/logout.php',
+  ])
+  assert.deepEqual(shown('["javascript:alert(1)",7]'), ['', ''])
+  for (const odd of ['["https://a.example/"]', '{}', 'oops']) assert.deepEqual(shown(odd), ['', '']) // rather none than a wrong one
+  assert.deepEqual(shown(), ['', ''])
 })
 
 test('qa: login placeholders become JSON literals, the password is masked', async () => {

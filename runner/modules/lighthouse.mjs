@@ -19,7 +19,7 @@ import {
 import { findPages, MAX_FOUND } from '../lib/find-pages.mjs'
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
-import { httpsUrl, pagesProblem, writeResult } from './util.mjs'
+import { browserMeta, httpsUrl, pagesProblem, writeResult } from './util.mjs'
 
 // Lighthouse 13 rejects its former pwa category; saved settings may still name it.
 const RETIRED = ['pwa']
@@ -187,6 +187,7 @@ async function run({ job, outDir, log, stop = NO_STOP, step = () => {} }) {
     severity_counts: countSeverities(findings),
     kpis: { scores, score_parts: scoreParts(lhr, only), cwv, form_factor: formFactor, ...(pages.length ? { pages } : {}), ...(crawl ? { crawl } : {}) },
     tool_versions: { lighthouse: lhVersion(lhr) },
+    tool_meta: browserMeta(),
     schema_ok: true,
   })
 }
