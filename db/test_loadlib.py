@@ -111,6 +111,11 @@ def test_zones_add_up():
     early = L.clean_part({**part("sin", 1000, 20), "seconds": 126, "stopped": True}, params)
     ok, k = L.merge([a, early], params)
     assert (ok, k["stopped_s"]) == (False, 126) and "stopped_s" not in L.merge([a, b], params)[1]
+    mine = L.clean_part({**part("sin", 1000, 20), "seconds": 126, "stopped": True, "by_user": True}, params)
+    ok, k = L.merge([{**mine, "zone": "nbg1"}, mine], params)
+    assert (ok, k["stopped_s"], k["stopped_by_user"]) == (True, 126, True)
+    ok, k = L.merge([{**early, "zone": "nbg1"}, mine], params)
+    assert (ok, "stopped_by_user" in k) == (False, False), "too many errors count more"
     assert not L.merge([L.clean_part(part(z, 0), params) for z in params["zones"]], params)[0]
 
 

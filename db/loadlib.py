@@ -531,6 +531,7 @@ def clean_part(raw, params):
         "seconds": seconds,
         "codes": _codes(raw.get("codes")),
         **({"stopped": True} if raw.get("stopped") is True else {}),
+        **({"by_user": True} if raw.get("by_user") is True else {}),
     }
 
 
@@ -588,7 +589,8 @@ def _steps(parts):
 
 def merge(parts, params):
     """(passed, kpis) of the whole run. A source without a result makes the run fail, never pass unnoticed. So does one that
-    ended early because too many requests failed."""
+    ended early because too many requests failed. One that its user stopped is judged by its requests until then."""
+    by_user = any(p.get("by_user") for p in parts) and not any(p.get("stopped") and not p.get("by_user") for p in parts)
     stopped = [p["seconds"] for p in parts if p.get("stopped")]
     silent = {_zone_of(s) for s in set(sources(params)) - {p["zone"] for p in parts}}
     missing = [z for z in params["zones"] if z in silent]
@@ -606,7 +608,7 @@ def merge(parts, params):
                 }
             )
     count = params.get("sources") or {}
-    passed = not missing and not stopped and total["samples"] > 0 and total["error_pct"] <= MAX_ERROR_PCT
+    passed = not missing and (by_user or not stopped) and total["samples"] > 0 and total["error_pct"] <= MAX_ERROR_PCT
     kpis = {
         **total,
         "max_error_pct": MAX_ERROR_PCT,
@@ -617,6 +619,8 @@ def merge(parts, params):
     }
     if stopped:
         kpis["stopped_s"] = round(min(stopped))
+    if by_user:
+        kpis["stopped_by_user"] = True
     steps, pages = _steps(parts), params.get("pages") or {}
     if paths := params.get("paths"):  # several pages without a plan
         kpis["params"]["path"] = ", ".join(paths)

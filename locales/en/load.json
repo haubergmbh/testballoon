@@ -43,6 +43,7 @@
   "load.limitOk": "Passed: the error rate is not above {n}%.",
   "load.limitBad": "Failed: the error rate is above {n}%.",
   "load.stoppedErrors": "Ended early after {time} minutes because too many requests failed.",
+  "load.stoppedUser": "Stopped at your request after {time} minutes. The values cover the time until then.",
   "load.noAnswer": "Failed: no request was sent.",
   "load.pages": "Values by page",
   "load.step.page": "Page",

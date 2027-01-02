@@ -260,7 +260,12 @@ export function loadVerdict(run) {
   const limit = kpis.max_error_pct
   if (limit == null || kpis.samples == null) return null
   const ended = Number(kpis.stopped_s)
-  if (ended > 0) return { key: 'load.stoppedErrors', limit, time: Math.floor(ended / 60) + ':' + String(ended % 60).padStart(2, '0') }
+  if (ended > 0)
+    return {
+      key: kpis.stopped_by_user ? 'load.stoppedUser' : 'load.stoppedErrors',
+      limit,
+      time: Math.floor(ended / 60) + ':' + String(ended % 60).padStart(2, '0'),
+    }
   if (Number(kpis.samples) === 0) return { key: 'load.noAnswer', limit }
   const over = Number(kpis.error_pct) > Number(limit)
   if (over !== (run.status === 'failed')) return null
