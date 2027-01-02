@@ -223,7 +223,7 @@ test(
     assert.deepEqual([crawl, r.schema_ok], [{ similar: 0, excluded: 0, truncated: true }, true])
     const late = await runModule(lighthouse, {
       target_url: `${origin}/`,
-      params: { categories: ['seo'], max_urls: 3, limit_s: 100, urls: [`${origin}/about`] },
+      params: { categories: ['seo'], max_urls: 3, limit_s: 100, urls: [origin, `${origin}/about`] },
     })
     assert.deepEqual([late.kpis.pages.map((p) => p.scores), late.kpis.crawl.truncated], [[{}, {}], true])
   },

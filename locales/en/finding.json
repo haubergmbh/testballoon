@@ -133,5 +133,20 @@
   "finding.internal-files-are-publicly-accessible.todo": "Block access on the server. Replace any credentials the files contained.",
   "finding.pages-may-be-cached.title": "Pages may be cached",
   "finding.pages-may-be-cached.why": "Personal pages could stay visible on shared devices.",
-  "finding.pages-may-be-cached.todo": "Set Cache-Control: no-store for personal pages. Public pages need no change."
+  "finding.pages-may-be-cached.todo": "Set Cache-Control: no-store for personal pages. Public pages need no change.",
+  "finding.outdated-encryption.title": "Server allows outdated encryption",
+  "finding.outdated-encryption.why": "Old methods have known weaknesses. Attackers in the same network could use them.",
+  "finding.outdated-encryption.todo": "Switch off TLS 1.0, TLS 1.1 and weak ciphers. All current browsers work with TLS 1.2 and 1.3.",
+  "finding.certificate-and-encryption-details.title": "Details of certificate and encryption",
+  "finding.certificate-and-encryption-details.why": "For information only: every visitor can read these details. They are not a weakness.",
+  "finding.certificate-and-encryption-details.todo": "Nothing to do.",
+  "finding.technology-can-be-recognised.title": "Technology in use can be recognised",
+  "finding.technology-can-be-recognised.why": "This is true of almost every website. Attackers use it to look for outdated versions.",
+  "finding.technology-can-be-recognised.todo": "Keep the system, themes and extensions up to date.",
+  "finding.files-for-search-engines.title": "Public files for search engines and notices",
+  "finding.files-for-search-engines.why": "Files such as robots.txt and sitemap.xml are meant to be public. Anyone can read the addresses in them.",
+  "finding.files-for-search-engines.todo": "Check that they name no internal addresses.",
+  "finding.email-addresses-are-public.title": "Email addresses are visible on the page",
+  "finding.email-addresses-are-public.why": "Programs collect such addresses and send spam or forged messages.",
+  "finding.email-addresses-are-public.todo": "Show only addresses that visitors need, for example in the legal notice."
 }
