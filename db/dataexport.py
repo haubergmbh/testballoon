@@ -5,6 +5,7 @@ One .tar.gz holds everything a dashboard owns as test/result data:
   manifest.json                    format, schema version, row counts, SHA-256 of every other member
   data/<table>.jsonl               one JSON object per row, ids kept (rows reference each other by id)
   data/plugins/<table>.jsonl       rows of an Enterprise plugin table (contract v2; never 'for OS')
+  data/extra/<table>.jsonl         rows to read or to use elsewhere, an import leaves them out (only when asked for)
   files/screenshots/<rel>          screenshot + thumbnail files referenced by sqa_screenshot
   files/traces/<rel>               trace.zip files referenced by sqa_trace
 
@@ -60,6 +61,8 @@ TABLES = (
 NO_ID_ORDER = {"sqa_setting": "target, kind", "sqa_cred": "label", "monitor_day": "check_id, day", "run_deleted": "run_uuid"}
 SECRET_COLUMNS = {"sqa_setting": "secret", "sqa_cred": "secret"}
 SECRETS_MEMBER = "secrets.json.enc"
+# Values of load tests second by second. They belong to jobs of this installation, so no import takes them.
+EXTRA_TABLES = {"load_live": "run_uuid, zone, t", "load_zone": "run_uuid, zone"}
 # Columns that hold a relative file path, and the store (key in `dirs`) they point into.
 FILE_COLUMNS = {
     "sqa_screenshot": (("s3_key", "screenshots"), ("thumb_key", "screenshots")),
@@ -236,6 +239,7 @@ def export_archive(
     cred_key=None,
     plugin_tables=None,
     remote=None,
+    extra_tables=False,
 ):
     """Write the export of the connected DB + file stores (`dirs`: {'screenshots': path, 'traces': path}) to the
     binary file object `out`. Returns the manifest. Missing referenced files are listed, not fatal.
@@ -245,6 +249,7 @@ def export_archive(
     secrets_password: also export the stored test passwords, encrypted with this password (scrypt + AES-GCM) in
     secrets.json.enc; needs cred_key (DASH_CRED_KEY). Never for the 'for OS' export.
     plugin_tables: {plugin: [{"name", "order", "secret"}]} of the loaded plugins; left out 'for OS'.
+    extra_tables: also EXTRA_TABLES, for a person or another program.
     remote: (size, read) of the plugin contract v14 for files that are not on the disk.
     """
     if secrets_password and spec_domain is not None:
@@ -291,6 +296,16 @@ def export_archive(
                             if rel:
                                 wanted[f"files/{store}/{rel}"] = (store, rel)
                 manifest["tables"][table] = {"rows": count, "sha256": add(f"data/{table}.jsonl", path)}
+            if extra_tables and spec_domain is None:
+                manifest["extra"] = {}
+                for table, order in EXTRA_TABLES.items():
+                    path = os.path.join(tmp, table + ".jsonl")
+                    count = 0
+                    with open(path, "w", encoding="utf-8") as fh:
+                        for row in _rows(conn, table, order=order):
+                            fh.write(json.dumps(row, default=_json_default, ensure_ascii=False, sort_keys=True) + "\n")
+                            count += 1
+                    manifest["extra"][table] = {"rows": count, "sha256": add(f"data/extra/{table}.jsonl", path)}
             if plugin_tables and spec_domain is None and (extra or {}).get("edition") != "os":
                 versions = plugin_versions(conn)
                 manifest["plugins"] = {}
@@ -403,6 +418,11 @@ def _verify(path):
         unknown_tables = set(manifest["tables"]) - set(TABLES)
         if unknown_tables:
             raise ExportError(f"unknown tables: {', '.join(sorted(unknown_tables))}")
+        extra = manifest.get("extra") or {}
+        if not isinstance(extra, dict) or not all(t.isidentifier() and isinstance(m, dict) for t, m in extra.items()):
+            raise ExportError("manifest.json incomplete")
+        for table, meta in extra.items():
+            expected[f"data/extra/{table}.jsonl"] = meta.get("sha256")
         for _, table, meta in _plugin_entries(manifest):
             expected[f"data/plugins/{table}.jsonl"] = meta.get("sha256")
         for arcname, digest in manifest["files"].items():
