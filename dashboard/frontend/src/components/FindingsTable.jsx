@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n.js'
 import { PluginSlot } from './PluginView.jsx'
+import { ownWords } from '../ownfindings.js'
 import { registry } from '../plugins.js'
+import { referenceOf } from '../references.js'
+import { sectionOf } from '../routes.js'
+import Help from './Help.jsx'
 import { ActionMenu, SortTh, TablePager, TableSearch, useTableView } from './tablekit.jsx'
 
 // Same colours as the traffic light.
@@ -15,6 +19,41 @@ function deviceOf(f) {
   return m ? m[1] : 'desktop'
 }
 
+// Low and info findings of an area: what the person chose last, else shown only for SEO, where most advice is of that kind.
+const lowKey = (section) => 'sqa.findings.low.' + section
+function lowWanted(section) {
+  try {
+    const stored = window.localStorage.getItem(lowKey(section))
+    if (stored) return stored === '1'
+  } catch {
+    /* no storage: the default */
+  }
+  return section === 'lighthouse'
+}
+
+// The reference of a finding; where there is more to say, a click explains it and leads to the official rule.
+function Reference({ finding }) {
+  const { t } = useLang()
+  const ref = referenceOf(finding, t)
+  if (!ref) return finding.reference
+  const text = (
+    <>
+      {ref.why && <span className="d-block">{ref.why}</span>}
+      {ref.todo && <span className="d-block mt-1">{ref.todo}</span>}
+      {ref.links.map((l) => (
+        <a key={l.href} className="d-block mt-2" href={l.href} target="_blank" rel="noopener noreferrer">
+          {l.text}
+        </a>
+      ))}
+    </>
+  )
+  return (
+    <Help label={ref.title || finding.name} text={text}>
+      {ref.label}
+    </Help>
+  )
+}
+
 // Findings register for a selected security/accessibility run. Sortable/searchable/paged, and findings can
 // be hidden individually or grouped (bulk-select), in this run or for good (onIgnore) — reversible; Show hidden brings
 // them back with Restore. Single findings are never deleted.
@@ -22,7 +61,17 @@ export default function FindingsTable({ findings, suite, readOnly = false, onHid
   const [sel, setSel] = useState(() => new Set())
   // low/info (incl. console warnings) are collapsed by default so the user isn't drowned in cosmetic
   // noise — a checkbox reveals them; high/medium always show.
-  const [showLowInfo, setShowLowInfo] = useState(false)
+  const section = sectionOf(suite)
+  const [lowChoice, setLowChoice] = useState({}) // by area, a stored choice is read below
+  const showLowInfo = useMemo(() => lowChoice[section] ?? lowWanted(section), [lowChoice, section])
+  function setShowLowInfo(on) {
+    setLowChoice((c) => ({ ...c, [section]: on }))
+    try {
+      window.localStorage.setItem(lowKey(section), on ? '1' : '0')
+    } catch {
+      /* ignore private-mode storage errors */
+    }
+  }
   const [deviceFilter, setDeviceFilter] = useState('') // '' = all browsers/devices
 
   // Drop stale selections whenever the finding set changes (new run, or after a hide/restore refetch).
@@ -48,11 +97,12 @@ export default function FindingsTable({ findings, suite, readOnly = false, onHid
     [all, showLowInfo, deviceFilter],
   )
 
+  const { t: text } = useLang()
   const columns = useMemo(() => {
     const cols = [
       { key: 'severity', sortVal: (f) => SEV_RANK[f.severity] ?? 9, searchVals: (f) => f.severity },
       { key: 'tool', sortVal: (f) => f.tool, searchVals: (f) => f.tool },
-      { key: 'title', sortVal: (f) => f.name, searchVals: (f) => f.name },
+      { key: 'title', sortVal: (f) => ownWords(f, text).name, searchVals: (f) => ownWords(f, text).name },
       { key: 'url', sortVal: (f) => f.url, searchVals: (f) => f.url },
       { key: 'reference', sortVal: (f) => f.reference, searchVals: (f) => f.reference },
     ]
@@ -64,9 +114,8 @@ export default function FindingsTable({ findings, suite, readOnly = false, onHid
       )
     }
     return cols
-  }, [hasRisk])
+  }, [hasRisk, text])
 
-  const { t: text } = useLang()
   const t = useTableView(shown, columns, {
     printAll: true,
     storeKey: 'findings',
@@ -175,22 +224,24 @@ export default function FindingsTable({ findings, suite, readOnly = false, onHid
                 {f.hidden && <span className="small sqa-muted ms-2">{text(f.ignore_uuid ? 'ign.hidden' : 'find.hidden')}</span>}
               </td>
               <td className="sqa-cell-main">
-                <strong>{f.name}</strong>
+                <strong>{ownWords(f, text).name}</strong>
                 {f.detail && (
-                  <span className="small sqa-muted sqa-wide sqa-clip" title={f.detail}>
-                    {f.detail}
+                  <span className="small sqa-muted sqa-wide sqa-clip" title={ownWords(f, text).detail}>
+                    {ownWords(f, text).detail}
                   </span>
                 )}
               </td>
               <td className="sqa-cell-page">{f.url}</td>
               <td className="sqa-wide sqa-muted">{f.tool}</td>
-              <td className="sqa-wide sqa-muted">{f.reference}</td>
+              <td className="sqa-wide sqa-muted">
+                <Reference finding={f} />
+              </td>
               {hasRisk && <td className="sqa-wide sqa-muted text-nowrap">{f.cwe ? 'CWE-' + f.cwe : '—'}</td>}
               {hasRisk && <td className="sqa-wide sqa-muted">{f.owasp || '—'}</td>}
               {hasRisk && <td className="sqa-wide sqa-muted">{f.cvss == null ? '—' : Number(f.cvss).toFixed(1)}</td>}
               <td className="sqa-row-actions">
                 <ActionMenu
-                  label={text('table.more') + ' — ' + f.name}
+                  label={text('table.more') + ' — ' + ownWords(f, text).name}
                   items={
                     onHide
                       ? f.hidden

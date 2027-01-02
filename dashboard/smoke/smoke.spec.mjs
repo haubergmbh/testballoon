@@ -4993,3 +4993,32 @@ test('a website that lost its proof is grey everywhere, says why and keeps its r
   await expect(unproven.getByRole('button', { name: /^Pages/ })).toHaveCount(0)
   await expect(page.getByRole('region', { name: proven })).toContainText('does not answer at the moment')
 })
+
+test('findings: a reference explains itself and leads to the rule; SEO shows low findings until somebody hides them', async ({ page }) => {
+  await pinEnglish(page)
+  const row = (id, tool, severity, name, reference) => ({ id, tool, severity, name, reference, url: '/', hidden: false })
+  const byRun = (url) =>
+    url.includes('run-aaa')
+      ? [
+          row(1, 'axe', 'high', 'Links must have discernible text', 'wcag2a, wcag244, wcag412'),
+          row(2, 'axe', 'high', 'Something new', 'cat.color, best-practice'),
+        ]
+      : [row(3, 'lighthouse', 'info', 'Unused CSS', 'audit:unused-css-rules')]
+  await page.route('**/api/findings?*', (r) => r.fulfill({ json: byRun(r.request().url()) }))
+  await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'WCAG 2.4.4, 4.1.2' }).click()
+  const link = page.getByRole('link', { name: 'Rule 2.4.4 of the WCAG at the W3C' })
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html')
+  await page.keyboard.press('Escape')
+  await expect(link).toBeHidden()
+  await expect(page.getByRole('cell', { name: 'cat.color, best-practice' })).toBeVisible()
+
+  const low = page.getByRole('checkbox', { name: 'Show low and info (1)' })
+  await page.goto(BASE + 'seo/runs/run-seo3', { waitUntil: 'load' })
+  await expect(low).toBeChecked()
+  await expect(page.getByRole('cell', { name: 'Unused CSS', exact: true })).toBeVisible()
+  await low.uncheck()
+  await page.reload({ waitUntil: 'load' })
+  await expect(low).not.toBeChecked()
+})
