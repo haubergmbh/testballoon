@@ -92,10 +92,15 @@ export function countryName(zone) {
   return new Intl.DisplayNames([globalThis.document?.documentElement.lang || 'en'], { type: 'region' }).of(country)
 }
 
+// Countries people also call something else, as zone.also.<country> in the language files. Only the search uses them.
+const ALSO = ['GB', 'US']
+
 // Does a zone fit what someone looks for: part of its place, country or provider, each word somewhere?
 export function zoneFits(t, zone, query) {
   const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-  const text = plain(zoneName(t, zone) + ' ' + countryName(zone))
+  const { country } = placeOf(zone)
+  const also = ALSO.includes(country) ? t('zone.also.' + country) : ''
+  const text = plain([zoneName(t, zone), countryName(zone), also].join(' '))
   return plain(query)
     .split(/\s+/)
     .every((word) => text.includes(word))

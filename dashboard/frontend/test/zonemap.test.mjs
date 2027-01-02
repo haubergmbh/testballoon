@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { EUROPE } from '../src/europemap.js'
 import { MAP_VIEW } from '../src/worldmap.js'
 import { inEurope, nameSpots, onMap, spread } from '../src/zonemap.js'
+import { DICT } from '../src/i18n.js'
 import { countryName, learnZones, pointOf, zoneFits, ZONES } from '../src/zones.js'
 
 // Scaleway is not offered at the moment, ash and sin only belong to earlier runs.
@@ -70,4 +71,10 @@ test('the search finds a zone by place, country and provider, without accents', 
   assert.equal(countryName('nowhere'), '')
   for (const q of ['', 'palermo', 'ITALY', 'aws ital']) assert.ok(zoneFits(t, 'xpal', q), q)
   assert.ok(!zoneFits(t, 'xpal', 'finland'))
+  learnZones([{ zone: 'xlon', lat: 51.5, lon: -0.12, country: 'GB', provider: 'aws', names: { en: 'London' } }])
+  for (const lang of ['de', 'en']) {
+    const words = (key) => DICT[key]?.[lang] || key
+    for (const q of ['uk', 'London uk', lang === 'de' ? 'Großbritannien' : 'great britain']) assert.ok(zoneFits(words, 'xlon', q), q)
+    assert.ok(!zoneFits(words, 'xpal', 'uk'))
+  }
 })

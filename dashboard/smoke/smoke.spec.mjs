@@ -1980,7 +1980,7 @@ test('print: findings are open, screenshots carry number and address, traces sta
   await expect(page.getByText('Traces:')).toBeVisible()
   await expect(page.locator('.sqa-shot-name').first()).toBeHidden()
   await expect(items).toHaveCount(8)
-  const before = await open.count()
+  await expect(open).toHaveCount(1)
   await page.emulateMedia({ media: 'print' })
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
   await expect(items).toHaveCount(12)
@@ -1991,7 +1991,7 @@ test('print: findings are open, screenshots carry number and address, traces sta
   await page.emulateMedia({ media: 'screen' })
   await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
   await expect(items).toHaveCount(8)
-  await expect(open).toHaveCount(before)
+  await expect(open).toHaveCount(1)
 })
 
 test('start dialog: the tests of the core and of a plugin in one choice', async ({ page }) => {
