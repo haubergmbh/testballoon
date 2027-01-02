@@ -9,6 +9,19 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - SEO & speed: the headline names the weakest page only when a score is weak. In PDF reports of Enterprise the first page says that its scores are
   those of the start page.
 - Load tests with TestBalloon Turbine: new locations Zurich, Querétaro (Mexico) and Hong Kong, as far as they are open to your account.
+- The start dialog of every test uses the website you chose at the top of the page. The field for the website is gone from the dialog, and
+  kinds of tests that do not work for this website are not offered.
+- "Page list" in function tests: a checkbox takes screenshots or leaves them out. Every kind of function test says whether it takes pictures.
+- The table of all runs shows the result with a traffic light: "Good", "Can be improved" or "Action needed". "Failed" is only for runs that did
+  not finish.
+- The log of a test is open from the start while the test runs. Once you close it, it stays closed.
+- Accessibility and SEO & speed say so when only the sign-in page of your website could be checked, and what to do about it.
+- References in the table of findings explain themselves with a click and lead to the official rule, for example WCAG 2.4.4.
+- SEO & speed shows low findings and notes in the table right away. Your own choice is remembered for every area.
+- Findings about pages that did not open appear in the language you chose.
+- "Screens" says why a test that follows links has no pictures.
+- A test signs out its test accounts when it ends.
+- The basic security check reads the protective headers also behind a redirect, so a page that must not be embedded is recognised.
 
 ## 0.1.82
 
