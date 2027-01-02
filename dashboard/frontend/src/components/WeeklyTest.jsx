@@ -62,6 +62,9 @@ export default function WeeklyTest({ readOnly = false }) {
   const fitting = data.specs.filter((s) => !s.site || s.site === domain)
   const others = data.specs.length - fitting.length
   const spec = fitting.some((s) => s.uuid === form.spec_uuid) ? form.spec_uuid : ''
+  // Saved before only fitting tests were offered: it will not start, so say it before the appointment is missed.
+  const planned = plan?.kind === 'qa' && data.specs.find((s) => s.uuid === plan.spec_uuid)
+  const misfit = planned && planned.site && planned.site !== plan.domain
   const save = (e) => {
     e.preventDefault()
     send(api.weeklySave({ ...form, spec_uuid: spec, domain }), 'rs.saved')
@@ -76,6 +79,7 @@ export default function WeeklyTest({ readOnly = false }) {
         <p className="mb-0">{t('wk.noDomain')}</p>
       ) : (
         <form onSubmit={save}>
+          {misfit && <p className="alert alert-warning py-2">{t('run.err.test_other_site')}</p>}
           <FieldLabel htmlFor="wk-kind" help={t('help.wk.kind')}>
             {t('wk.kind')}
           </FieldLabel>

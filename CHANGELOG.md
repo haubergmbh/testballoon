@@ -17,7 +17,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   when you start a test again.
 - A load test usually starts after about 2 minutes, the start dialog now says so. Before, it named 3 to 10 minutes.
 - Start dialog, schedules and weekly test offer only saved tests that fit the chosen website: its own ones and those without a fixed website.
-  The server refuses a test of another website.
+  The server refuses a test of another website. A schedule or weekly test you saved earlier with such a test no longer starts and says so:
+  open it and choose a test that fits.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
 - In the dark appearance the maps show light land on a dark sea, so countries and names are easy to read.
