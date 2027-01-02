@@ -2731,14 +2731,14 @@ test('overview: system status and load test engine lead to the status page, the 
   })
   await page.route('**/api/engine', (route) => route.fulfill({ json: engine }))
   await page.goto(BASE, { waitUntil: 'load' })
-  await expect(page.getByRole('button', { name: 'Load test engine' })).toContainText('Request access')
+  await expect(page.getByRole('button', { name: 'TestBalloon Turbine' })).toContainText('Request access')
   await expect(page.getByRole('button', { name: 'System status' })).toContainText('services running')
   engine = { available: true, url: '', connected: true, unreadable: false, result: 'ok', minutes: 240 }
   await page.reload({ waitUntil: 'load' })
-  await expect(page.getByRole('button', { name: 'Load test engine' })).toContainText('240 min')
+  await expect(page.getByRole('button', { name: 'TestBalloon Turbine' })).toContainText('240 min')
   engine = { available: true, url: '', connected: false, unreadable: false }
   await page.reload({ waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Load test engine' }).click()
+  await page.getByRole('button', { name: 'TestBalloon Turbine' }).click()
   await expect(page).toHaveURL(BASE + 'settings')
   await page.goto(BASE, { waitUntil: 'load' })
   await page.getByRole('button', { name: 'System status' }).click()
@@ -4000,8 +4000,8 @@ test('settings: every card closes, a failed connection is red when closed, the s
 
 test('load test engine: the license key is entered in the settings, a refused one is explained, the stored one is not shown', async ({ page }) => {
   await page.goto(BASE + 'settings', { waitUntil: 'load' })
-  const card = page.locator('.sqa-card', { hasText: 'Load tests from our zones' })
-  await card.getByRole('button', { name: 'Load tests from our zones' }).click()
+  const card = page.locator('.sqa-card', { hasText: 'TestBalloon Turbine' })
+  await card.getByRole('button', { name: 'TestBalloon Turbine' }).click()
   await expect(card.getByText('under "Licenses"')).toBeVisible()
   await expect(card.getByRole('link', { name: 'Request access' })).toHaveAttribute('href', 'https://app.testballoon.com/my/?lang=en')
   if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/access.png` })
@@ -4047,7 +4047,7 @@ test('load test engine: the license key is entered in the settings, a refused on
   await page.route('**/api/engine', (route) => route.fulfill({ json: { available: false } }))
   await page.reload({ waitUntil: 'load' })
   await expect(page.locator('.sqa-card').first()).toBeVisible()
-  await expect(page.getByText('Load tests from our zones')).toHaveCount(0)
+  await expect(page.getByText('TestBalloon Turbine')).toHaveCount(0)
 })
 
 test('with several domains: every start dialog offers them and the run goes to the chosen one', async ({ page }) => {

@@ -2,7 +2,7 @@
   "plan.title": "Upload a JMeter plan",
   "plan.upload": "Upload",
   "plan.checking": "Checking …",
-  "plan.intro": "The plan runs in our load test engine, from the zones you choose at the start. It is stored encrypted.",
+  "plan.intro": "The plan runs with TestBalloon Turbine, from the zones you choose at the start. It is stored encrypted.",
   "plan.files": "Plan (.jmx) and its CSV files",
   "plan.filesHelp": "Select all files together, 1 MB at most.",
   "plan.whatRuns": "What runs and what does not?",

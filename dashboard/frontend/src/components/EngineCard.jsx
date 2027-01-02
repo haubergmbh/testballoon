@@ -8,7 +8,7 @@ import { FieldLabel } from './Help.jsx'
 import { ConnectionLight } from './ResultBlocks.jsx'
 import SettingsCard from './SettingsCard.jsx'
 
-// Address and token of the cloud engine. The stored token is never shown.
+// Address and token of TestBalloon Turbine, our cloud engine. The stored token is never shown.
 export default function EngineCard({ readOnly = false, open = false }) {
   const { t, lang } = useLang()
   const [data, setData] = useState(null)
@@ -48,7 +48,11 @@ export default function EngineCard({ readOnly = false, open = false }) {
 
   return (
     <SettingsCard
-      title={t('engine.title')}
+      title={
+        <>
+          <i className="bi bi-fan me-1" aria-hidden="true"></i> {t('engine.title')}
+        </>
+      }
       words="engine"
       hint={t('set.hint.engine')}
       defaultOpen={open}

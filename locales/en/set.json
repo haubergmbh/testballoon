@@ -11,7 +11,7 @@
   "set.hint.pairing": "Connects your website through the TestBalloon plugin",
   "set.hint.credentials": "For tests that sign in to your website",
   "set.hint.weekly": "One test that starts by itself once a week",
-  "set.hint.engine": "For load tests from our servers",
+  "set.hint.engine": "Load testing from Germany, the EU and around the world",
   "set.hint.notices": "Mail about outages and finished tests",
   "set.hint.ai": "For evaluations and recommendations",
   "set.hint.timezone": "Applies to all times in the dashboard",

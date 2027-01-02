@@ -2,7 +2,7 @@
   "plan.title": "JMeter-Plan hochladen",
   "plan.upload": "Hochladen",
   "plan.checking": "Wird geprüft …",
-  "plan.intro": "Der Plan läuft in unserer Lasttest-Engine, aus den Zonen, die du beim Start wählst. Er wird verschlüsselt gespeichert.",
+  "plan.intro": "Der Plan läuft mit der TestBalloon Turbine, aus den Zonen, die du beim Start wählst. Er wird verschlüsselt gespeichert.",
   "plan.files": "Plan (.jmx) und seine CSV-Dateien",
   "plan.filesHelp": "Wähle alle Dateien zusammen aus, höchstens 1 MB.",
   "plan.whatRuns": "Was läuft und was nicht?",
