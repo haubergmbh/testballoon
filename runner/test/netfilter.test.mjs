@@ -30,6 +30,7 @@ test('the order of the rules: own services first, closed networks before the all
   }
   const order = [
     'ip daddr 172.18.0.1/32 meta l4proto { tcp, udp } th dport 53 accept',
+    'th dport 53 reject',
     'ip daddr 172.18.0.1/32 reject',
     'ip daddr 172.18.0.4/16 tcp dport { 8091, 8080 } accept',
     'ip daddr 172.18.0.4/16 reject',
@@ -50,9 +51,10 @@ test('name servers: only the ones in use, all when Docker does not tell', () => 
   assert.deepEqual(nameServers(`${docker}# ExtServers: [host(127.0.0.53)]\n`), ['127.0.0.11/32'])
   assert.deepEqual(nameServers('nameserver 10.89.0.1\nnameserver fe80::1%eth0\n'), ['10.89.0.1/32', 'fe80::1/128'])
   assert.equal(nameServers(docker), null)
-  const line = 'th dport 53 accept'
-  const of = (dns) => rules({ own: [], gateways: [], allowed: [], ports: [8091], dns }).split(line).length - 1
-  assert.deepEqual([of(null), of([]), of(['10.89.0.1/32'])], [1, 0, 1])
+  const of = (dns) => rules({ own: [], gateways: [], allowed: [], ports: [8091], dns }).match(/\S+ th dport 53 \w+|ip daddr \S+ meta.* 53 \w+/g)
+  assert.deepEqual(of(null), ['} th dport 53 accept'])
+  assert.deepEqual(of([]), ['} th dport 53 reject'])
+  assert.deepEqual(of(['10.89.0.1/32']), ['ip daddr 10.89.0.1/32 meta l4proto { tcp, udp } th dport 53 accept', '} th dport 53 reject'])
 })
 
 test('a site in a closed network is named before the run', async () => {
