@@ -38,7 +38,7 @@
   "rs.threads": "Users ({min}–{max})",
   "rs.rampup": "Ramp-up (s, 0–{max})",
   "rs.duration": "Duration (minutes)",
-  "rs.loadStop": "If a run is stopped, the time that ran counts, at least the minimum duration.",
+  "rs.loadStop": "If a run is stopped, it counts to the end of the current 5-minute block, at least the minimum duration.",
   "rs.accPreset": "WCAG conformance",
   "rs.lh.formFactor": "Form factor",
   "rs.lh.mobile": "Mobile",

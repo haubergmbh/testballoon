@@ -16,7 +16,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   5 minutes, from 301 users per source for at least 10. Saved durations in between are not changed, the start dialog offers the next step.
   The local load generator stays as it is, and so do small tests that use no minutes.
 - A load test that you stop says how long it ran ("Stopped after 2:10 of 10:00 minutes") and keeps the values measured until then.
-  The time that ran is charged, at least the minimum duration. Before the load begins, stopping is free.
+  You are charged to the end of the current 5-minute block, at least the minimum duration. Before the load begins, stopping is free.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.

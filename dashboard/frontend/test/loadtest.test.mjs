@@ -100,13 +100,15 @@ test('long tests read as minutes', () => {
 
 test('what stopping costs, before the start', () => {
   const rates = [
-    { users: 100, minutes: 1, least: 1 },
-    { users: 500, minutes: 1, least: 9 },
+    { users: 300, minutes: 1, least: 5 },
+    { users: 500, minutes: 1, least: 10 },
   ]
   const note = (threads, zones, r = rates) => stopNote({ threads, duration: 600, zones }, r)
-  assert.deepEqual(note(500, ['nbg1']), { key: 'trig.loadStop', minutes: 9 })
-  assert.deepEqual(note(200, ['nbg1', 'ash']), { key: 'trig.loadStopEach1', minutes: 1 })
-  assert.deepEqual(note(500, ['nbg1'], null), { key: 'trig.loadStop1', minutes: 1 })
+  assert.deepEqual(note(500, ['nbg1']), { key: 'trig.loadStop', minutes: 10, block: 5 })
+  assert.deepEqual(note(300, ['nbg1']), { key: 'trig.loadStopBlock', minutes: 5, block: 5 })
+  assert.deepEqual(note(200, ['nbg1', 'ash']), { key: 'trig.loadStopEachBlock', minutes: 5, block: 5 })
+  assert.deepEqual(note(800, ['nbg1', 'ash']), { key: 'trig.loadStopEach', minutes: 10, block: 5 })
+  assert.deepEqual(note(500, ['nbg1'], null), { key: 'trig.loadStop1', minutes: 1, block: 5 })
 })
 
 test('lead time and end of the test', () => {

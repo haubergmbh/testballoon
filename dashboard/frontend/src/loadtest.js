@@ -172,13 +172,15 @@ const stepOf = (form, rates) => (rates || []).find((r) => usersEach(form) <= r.u
 export const rateOf = (form, rates) => stepOf(form, rates).minutes || 1
 export const leastMinutes = (form, rates) => stepOf(form, rates).least || 1
 
-// What stopping costs: the time that ran, at least the minimum duration.
+const STEP_MIN = 5 // the durations on offer, and the blocks in which a stopped test is charged
+
+// What stopping costs: to the end of the block that runs, at least the minimum duration. Without a rule the time that ran.
 export function stopNote(form, rates) {
   const minutes = leastMinutes(form, rates)
-  return { key: 'trig.loadStop' + (sourceCount(form) > 1 ? 'Each' : '') + (minutes > 1 ? '' : '1'), minutes }
+  const size = minutes > STEP_MIN ? '' : minutes > 1 ? 'Block' : '1'
+  return { key: 'trig.loadStop' + (sourceCount(form) > 1 ? 'Each' : '') + size, minutes, block: STEP_MIN }
 }
 
-const STEP_MIN = 5
 const SHORT_MIN = [1, 2, 3, 4] // only for the small tests without minutes
 
 // The durations on offer in minutes. Our engine takes them in steps, as long as the users need at least. A small test
