@@ -62,6 +62,22 @@ test('security names of all three tools find their text', () => {
   assert.equal(title('X-Content-Type-Options Header Missing'), title('X-Content-Type-Options nosniff missing'))
 })
 
+test('missing protective headers are named, once each and all of them', () => {
+  const nuclei = (header) =>
+    f('info', 'HTTP Missing Security Headers', { tool: 'nuclei', reference: 'http-missing-security-headers', detail: `Text.\nMatch: ${header}` })
+  const [item] = groupFindings(
+    [
+      f('low', 'Referrer-Policy missing', { tool: 'basecheck' }),
+      f('low', 'Permissions Policy Header Not Set', { tool: 'zap' }),
+      ...['permissions-policy', 'referrer-policy', 'cross-origin-opener-policy', 'x-permitted-cross-domain-policies', 'missing-content-type'].map(nuclei),
+    ],
+    SECURITY_FINDINGS,
+  )
+  assert.deepEqual(item.places, ['Cross-Origin-Opener-Policy', 'Permissions-Policy', 'Referrer-Policy', 'X-Permitted-Cross-Domain-Policies'])
+  const issuer = groupFindings([f('info', 'Detect SSL Certificate Issuer', { reference: 'ssl-issuer' })], SECURITY_FINDINGS)[0]
+  assert.equal(issuer.text.id, 'certificate-and-encryption-details')
+})
+
 test('axe rules of WCAG A and AA have a plain text', () => {
   for (const name of [
     'Inline text spacing must be adjustable with custom stylesheets',

@@ -47,6 +47,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
 - On your own server, tests ask only the name server of the server for addresses, and a typing error in `TEST_NETWORKS` is reported by the
   installation right away.
+- Security results name the protective headers that are missing, and explain the finding about the issuer of the certificate.
 - Comparisons start with "At a glance": both traffic lights, what changed in one sentence, the values as bars, the response times of
   two load tests in one chart, and every function test by name.
 - Findings in comparisons have the same names as on the result page, and the same finding on several pages is one entry.
