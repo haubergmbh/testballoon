@@ -26,6 +26,7 @@ const OWN = {
   amil: ['aws', 'eu', 45.46, 9.19, 'IT'],
   aspa: ['aws', 'eu', 41.65, -0.89, 'ES'],
   asto: ['aws', 'eu', 59.33, 18.07, 'SE'],
+  alon: ['aws', 'world', 51.5, -0.12, 'GB'],
   aiad: ['aws', 'world', 39.04, -77.49, 'US'],
   asin: ['aws', 'world', 1.29, 103.85, 'SG'],
   asao: ['aws', 'world', -23.55, -46.63, 'BR'],

@@ -5,7 +5,6 @@ import { isSmall, LEAD_TIME, runTimes, stopNote, timeText } from '../loadtest.js
 // start without it. cloud: from the servers of our engine, else from the own runner.
 export default function LoadConfirm({ cloud = true, form, choice = {}, planKind, checked, onChange }) {
   const { t } = useLang()
-  const [least, longest] = runTimes(form).total
   const stop = stopNote(form, choice.rates)
   return (
     <div data-part="load-confirm">
@@ -14,9 +13,9 @@ export default function LoadConfirm({ cloud = true, form, choice = {}, planKind,
           <h3 className="h6">{t('trig.flow')}</h3>
           <ol className="sqa-loadflow">
             {[
-              ['trig.flowReady', t('trig.flowReadyNote', { least: LEAD_TIME[0], longest: LEAD_TIME[1] })],
+              ['trig.flowReady', t('trig.flowReadyNote', { n: LEAD_TIME })],
               ['trig.flowLoad', timeText(t, form.duration)],
-              ['trig.sumResult', t('trig.sumResultIn', { least, longest })],
+              ['trig.sumResult', t('trig.sumResultIn', { n: runTimes(form).total })],
             ].map(([k, note]) => (
               <li key={k}>
                 <strong>{t(k)}</strong>

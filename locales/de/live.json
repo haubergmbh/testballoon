@@ -2,7 +2,7 @@
   "live.title": "Live-Ansicht",
   "live.phase.waiting": "Noch läuft keine Last",
   "live.phase.starting": "Gleich geht’s los",
-  "live.startHint": "Die Standorte werden vorbereitet. Das kann bis zu 10 Minuten dauern.",
+  "live.startHint": "Die Standorte werden vorbereitet. Das dauert meist etwa 2 Minuten, selten bis zu 10.",
   "live.phase.begins": "Los geht’s: Der Lasttest läuft",
   "live.freeUntil": "Bis es losgeht, kostet der Test nichts.",
   "live.stopFree": "Kostenlos abbrechen",

@@ -1348,17 +1348,17 @@ test('load test: values are chosen at the start and shown with the results', asy
   const zone = (name) => dialog.getByRole('checkbox', { name })
   await expect(zone('Nuremberg')).toBeChecked()
   await expect(chosen).toContainText('Nuremberg (Hetzner)')
-  await expect(dialog.getByText('after 13 to 20 minutes').first()).toBeVisible()
+  await expect(dialog.getByText('usually after about 12 minutes').first()).toBeVisible()
   await zone(/Nuremberg/).uncheck()
   await expect(next).toBeDisabled()
   await dialog.getByRole('button', { name: 'World', exact: true }).click()
   await dialog.locator('.sqa-zonemap-zone[data-zone="ash"]').click() // the map chooses as well
   await expect(zone('Ashburn, USA (Hetzner)')).toBeChecked()
   await expect(chosen).toContainText('Ashburn, USA (Hetzner)')
-  await expect(dialog.getByText('after 13 to 20 minutes').first()).toBeVisible()
+  await expect(dialog.getByText('usually after about 12 minutes').first()).toBeVisible()
   await next.click()
   await expect(dialog.getByText('25 users, 10 minutes, ramp-up 10 seconds')).toBeVisible()
-  await expect(dialog.getByText('3 to 10 minutes, at no cost')).toBeVisible()
+  await expect(dialog.getByText('usually about 2 minutes, at no cost')).toBeVisible()
   await expect(start).toBeDisabled() // not confirmed yet
   await dialog.getByRole('button', { name: 'Test', exact: true }).click() // back to a step, the values stay
   await expect(dialog.getByLabel('Duration')).toHaveValue('10')
