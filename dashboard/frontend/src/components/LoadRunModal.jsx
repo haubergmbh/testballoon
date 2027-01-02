@@ -28,6 +28,7 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
   const [agreed, setAgreed] = useState('') // the values the user confirmed; any change asks again
 
   const [step, setStep] = useState(0)
+  const [placed, setPlaced] = useState(!!pending.again) // a test that runs again has its locations already
 
   useEffect(() => {
     const onKey = (e) => {
@@ -69,13 +70,17 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
   const form = wanted && fitDuration(wanted, choice, planKind)
   const errors = form ? loadErrors(form, choice, planKind) : []
   const values = JSON.stringify([form, plan, chosen])
+  const goTo = (n) => {
+    setStep(n)
+    if (n > 0) setPlaced(true)
+  }
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const noZones = !!form && !choice.zones.length
   const blocked = !form || noZones || [atValues, atPlaces, (all) => all][step](errors).length > 0 || (step === 2 && agreed !== values)
   const submit = (e) => {
     e.preventDefault()
     if (blocked) return
-    if (step < 2) setStep(step + 1)
+    if (step < 2) goTo(step + 1)
     else if (agreed === values)
       onConfirm({ ...loadPayload({ ...form, plan }), ...(form.free && isSmall(form, choice.free, planKind) ? { free: true } : {}) }, chosen)
   }
@@ -87,10 +92,12 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
       names={[t('trig.stepTest'), t('trig.stepPlaces'), t('trig.stepStart')]}
       step={step}
       blocked={blocked}
-      onStep={setStep}
+      onStep={goTo}
       onSubmit={submit}
       onCancel={onCancel}
-      side={form && <LoadSummary target={target} what={shown} form={form} choice={choice} errors={errors} credit={credit} planKind={planKind} />}
+      side={
+        form && <LoadSummary target={target} what={shown} form={form} choice={choice} errors={errors} credit={credit} planKind={planKind} placed={placed} />
+      }
     >
       {step === 0 && (
         <>

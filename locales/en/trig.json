@@ -102,6 +102,7 @@
   "trig.sumWhat": "Content",
   "trig.sumLoadLabel": "Load",
   "trig.sumFrom": "From",
+  "trig.sumFromNext": "Choose in the next step",
   "trig.sumTest": "{users}, {time}",
   "trig.sumTestRamp": "{users}, {time}, ramp-up {ramp}",
   "trig.sumSeconds": "{n} seconds",
