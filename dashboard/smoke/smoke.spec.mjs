@@ -1592,7 +1592,8 @@ test('own runner: a section starts its run on the local runner', async ({ page }
   await page.goto(BASE + 'accessibility', { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.getByLabel('Domain')).toHaveValue('app.example.com')
+  await expect(dialog).toContainText('Target: app.example.com')
+  await expect(dialog.getByLabel('Domain')).toHaveCount(0) // the website is chosen on the page
   await expect(dialog.getByLabel('Path')).toHaveValue('/')
   await expect(dialog.getByText('credit')).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Start run' }).click()
@@ -1685,15 +1686,18 @@ test('own runner: a small load test with fixed limits, live curves, a map once t
 
 test('own runner: a run without domain proof opens the proof on the domains page', async ({ page }) => {
   await ownRunner(page)
-  await page.route('**/api/run/start', (route) => route.fulfill({ json: { status: 'rejected', reason: 'ownership_unverified' } }))
+  let sent
+  await page.route('**/api/run/start', (route) => {
+    sent = route.request().postDataJSON().target_url
+    return route.fulfill({ json: { status: 'rejected', reason: 'ownership_unverified' } })
+  })
   await pinEnglish(page)
   await page.goto(BASE + 'seo', { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Set up test' }).click()
-  await page.getByRole('dialog').getByLabel('Domain').selectOption('Other address…')
-  await page.getByRole('dialog').getByLabel('URL (https)').fill('https://new.example.com/')
   await page.getByRole('dialog').getByRole('button', { name: 'Start run' }).click()
   await expect(page).toHaveURL(/\/domains$/)
-  await expect(page.getByRole('alert')).toContainText('ownership of new.example.com is not proven yet')
+  await expect(page.getByRole('alert')).toContainText('is not proven yet')
+  expect(sent).toBe('https://app.example.com/')
   await expect(page.getByText('proof-value-shown-in-the-smoke-test')).toBeVisible()
 })
 
@@ -1749,26 +1753,34 @@ test('own runner: the start dialog offers only tests of the chosen website', asy
     route.fulfill({ json: { targets: ['app', 'shop', 'www'].map((d) => ({ domain: d + '.example.com', verified_at: 1766000000 })) } }),
   )
   await pinEnglish(page)
-  await websites(page, 'shop.example.com')
+  await websites(page, 'shop.example.com', 'app.example.com', 'www.example.com')
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Set up test' }).click()
+  const startOn = async (site) => {
+    if (site) {
+      await page.keyboard.press('Escape')
+      await page.locator('.sqa-site-button').click()
+      await page.getByRole('option', { name: site }).click()
+    }
+    await page.getByRole('button', { name: 'Set up test' }).click()
+  }
+  await startOn()
   const dialog = page.getByRole('dialog')
   const choice = dialog.getByLabel('Saved test', { exact: true })
   await expect(choice.locator('option')).toHaveText(['', 'Cart'])
   await expect(choice).toHaveValue('s1')
   await expect(dialog).toContainText('1 more for other websites')
-  await dialog.getByLabel('Domain').selectOption('app.example.com')
+  await startOn('app.example.com')
   await expect(choice.locator('option')).toHaveText(['', 'Login'])
   await expect(choice).toHaveValue('s2')
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tests-of-site.png` })
-  await dialog.getByLabel('Domain').selectOption('www.example.com')
+  await startOn('www.example.com')
   await expect(dialog).toContainText('There is no saved test for www.example.com yet.')
   await expect(dialog.getByRole('button', { name: 'Choose template' })).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Start run' })).toHaveCount(0)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/no-test-of-site.png` })
 })
 
-test('own runner: a recorded test starts at its own address, another domain is chosen, not typed', async ({ page }) => {
+test('own runner: a recorded test starts at its own address, any other one on the chosen website', async ({ page }) => {
   await ownRunner(page)
   const spec = (uuid, name, address) => ({ uuid, name, kind: 'recorded', target: '', address, lastrun: 0, default_identities: [] })
   await page.route('**/api/spec/list', (route) =>
@@ -1810,20 +1822,19 @@ test('own runner: a recorded test starts at its own address, another domain is c
   await expect(savedCard(page).getByRole('row', { name: /Cart/ })).toContainText('shop.example.com')
   const dialog = page.getByRole('dialog')
   await page.getByRole('button', { name: 'Run — Cart' }).click()
-  await expect(dialog.getByLabel('Domain')).toHaveValue('shop.example.com')
+  await expect(dialog).toContainText('Target: shop.example.com')
   await expect(dialog.getByLabel('Path')).toHaveValue('/cart')
   await dialog.getByRole('button', { name: 'Start run' }).click()
   // Without an address of its own a test starts at the site in view, here that of the newest run.
   await page.getByRole('button', { name: 'Run — Relative' }).click()
-  await expect(dialog.getByLabel('Domain')).toHaveValue('www.example.com')
-  await dialog.getByLabel('Domain').selectOption('app.example.com')
+  await expect(dialog).toContainText('Target: www.example.com')
   await dialog.getByLabel('Path').fill('login')
   await dialog.getByRole('button', { name: 'Start run' }).click()
   await expect
     .poll(() => sent.map((s) => [s.spec_uuid, s.target_url]))
     .toEqual([
       ['s1', 'https://shop.example.com/cart'],
-      ['s2', 'https://app.example.com/login'],
+      ['s2', 'https://www.example.com/login'],
     ])
 })
 
@@ -2079,6 +2090,8 @@ test('start dialog: the tests of the core and of a plugin in one choice', async 
   await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('radio', { name: /^Standard test/ })).toBeChecked()
+  await expect(dialog.getByRole('radio', { name: /^Example test/ })).toBeVisible()
+  await expect(dialog.getByRole('radio', { name: /^Example elsewhere/ })).toHaveCount(0) // not the website chosen on the page
   await dialog.getByRole('radio', { name: /^Saved test/ }).check()
   await expect(dialog.getByLabel('Which test?')).toHaveValue('s1')
   await dialog.getByRole('radio', { name: /^Example test/ }).check()
@@ -4112,6 +4125,14 @@ test('open source: pages and one account for the tests, and what the paired webs
   start = page.waitForRequest('**/api/run/start')
   await dialog.getByRole('button', { name: 'Start', exact: false }).click()
   expect((await start).postDataJSON()).toEqual({ kind: 'qa', target_url: 'https://app.example.com/', suite: 'pages' })
+  await page.reload({ waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Set up test' }).click()
+  await dialog.getByRole('radio', { name: /^Page list/ }).check()
+  await dialog.getByLabel('With screenshots').uncheck()
+  await expect(dialog).toContainText('This only checks whether the pages load')
+  start = page.waitForRequest('**/api/run/start')
+  await dialog.getByRole('button', { name: 'Start', exact: false }).click()
+  expect((await start).postDataJSON()).toEqual({ kind: 'qa', target_url: 'https://app.example.com/', suite: 'pages', shots: false })
 })
 
 test('settings: every card closes, a failed connection is red when closed, the search hides the rest', async ({ page }) => {
@@ -4232,7 +4253,7 @@ test('load test engine: the license key is entered in the settings, a refused on
   await expect(page.getByText('TestBalloon Turbine')).toHaveCount(0)
 })
 
-test('with several domains: every start dialog offers them and the run goes to the chosen one', async ({ page }) => {
+test('with several domains: every start dialog takes the one chosen on the page and offers no other', async ({ page }) => {
   await pinEnglish(page)
   await page.route('**/api/config', async (route) => {
     const response = await route.fetch()
@@ -4261,12 +4282,16 @@ test('with several domains: every start dialog offers them and the run goes to t
     sent.push([kind, uuid || ''])
     return route.fulfill({ json: { status: 'rejected', reason: 'duplicate' } })
   })
+  await websites(page, 'app.example.com', 'blog.example.com')
   const dialog = page.getByRole('dialog')
   for (const path of ['security', 'accessibility', 'seo', 'loadtest', 'qa']) {
     await page.goto(BASE + path, { waitUntil: 'load' })
+    await page.locator('.sqa-site-button').click()
+    await page.getByRole('option', { name: 'blog.example.com' }).click()
     await page.getByRole('button', { name: 'Set up test' }).click()
-    await expect(dialog.getByLabel('Domain')).toHaveValue('t1')
-    await dialog.getByLabel('Domain').selectOption('t2')
+    await expect(dialog).toContainText('blog.example.com')
+    await expect(dialog).not.toContainText('app.example.com')
+    await expect(dialog.getByLabel('Domain')).toHaveCount(0)
     if (path === 'loadtest') await toStart(dialog)
     if (path === 'loadtest') await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
     await dialog.getByRole('button', { name: path === 'loadtest' ? 'Start load test' : 'Start run' }).click()
@@ -4952,16 +4977,22 @@ test('page list without a page on the chosen domain: only the start page is chec
   await page.route('**/api/pages', (route) =>
     route.fulfill({ json: { domains: ['app.example.com', 'shop.example.com'], pages, off: [], found: [], titles: {}, exclude: {} } }),
   )
+  await websites(page, 'app.example.com', 'shop.example.com')
   await page.goto(BASE + 'qa')
-  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('radio', { name: /^Page list/ }).check()
+  const startOn = async (site) => {
+    await page.locator('.sqa-site-button').click()
+    await page.getByRole('option', { name: site }).click()
+    await page.getByRole('button', { name: 'Set up test' }).click()
+    await dialog.getByRole('radio', { name: /^Page list/ }).check()
+  }
   const go = dialog.locator('button[type=submit]')
   const why = dialog.getByText('Only the start page is switched on for shop.example.com')
-  await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('app.example.com')
+  await startOn('app.example.com')
   await expect(why).toHaveCount(0)
   await expect(go).toBeEnabled()
-  await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('shop.example.com')
+  await page.keyboard.press('Escape')
+  await startOn('shop.example.com')
   await expect(why).toBeVisible()
   await expect(go).toBeEnabled()
   await dialog.getByRole('button', { name: 'View and change the list of pages' }).click()
@@ -5001,26 +5032,17 @@ test('a website that lost its proof is grey everywhere, says why and keeps its r
   await start.press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.sqa-runs-table, .sqa-table').first()).toBeVisible()
-  // The other one starts as usual; its dialog lists the lost one, but it cannot be chosen.
+  // The other one starts as usual.
   await menu.click()
   await expect(page.getByRole('option', { name: /app\.example\.com.*Not verified/ })).toBeVisible()
   await page.getByRole('option', { name: /shop\.example\.com/ }).click()
   await expect(note).toHaveCount(0)
   await start.click()
-  const domain = page.getByRole('dialog').getByRole('combobox', { name: 'Domain' })
-  await expect(domain).toHaveValue(proven)
-  await expect(domain.locator('option', { hasText: 'app.example.com (Not verified)' })).toBeDisabled()
-  // It names the outage before the start, and the way to the proof of the locked one, also for a typed address.
+  // Its dialog names the outage before the start and offers no other website.
   const dialog = page.getByRole('dialog')
-  await expect(domain.locator('option:checked')).toHaveText('shop.example.com (does not answer at the moment)')
+  await expect(dialog).toContainText('Target: shop.example.com')
   await expect(dialog).toContainText('shop.example.com does not answer properly at the moment')
-  await expect(dialog).toContainText('can be chosen only with the proof')
-  await expect(dialog.getByRole('button', { name: 'Open domains' })).toHaveCount(1)
-  await domain.selectOption('other')
-  await dialog.getByLabel('URL', { exact: false }).fill('https://app.example.com/shop')
-  await expect(dialog).toContainText('app.example.com is not verified')
-  await dialog.getByRole('button', { name: 'Open domains' }).click()
-  await expect(page).toHaveURL(/\/domains$/)
+  await expect(dialog).not.toContainText(lost)
   // The domains page shows the way to the proof, and a silent website keeps its own.
   await page.goto(BASE + 'domains', { waitUntil: 'load' })
   const unproven = page.getByRole('region', { name: lost })

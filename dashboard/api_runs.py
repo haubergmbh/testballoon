@@ -205,6 +205,7 @@ class RunRequests:
                     "spec_uuid": body.get("spec_uuid"),
                     "load": body.get("load"),
                     "suite": body.get("suite"),
+                    "shots": body.get("shots"),
                     "pages": body.get("pages"),
                     "cred": body.get("cred"),
                     **{k: body[k] for k in ("mode", "confirm") if k in body},

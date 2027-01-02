@@ -7,9 +7,9 @@ import { LockedHint, ProofNote, SiteOption } from './Proof.jsx'
 const OTHER = 'other' // the choice of an address outside the proven domains
 export const asUrl = (s) => (!s || s.includes('://') ? s || '' : `https://${s}/`)
 
-// The address of a run on the own runner, the same in every start dialog (ui.AddressField for plugins): a proven
-// domain and its path, or any other address. value is the whole address; an empty one becomes view (host of the site the
-// page shows) if it is proven, else the first proven domain. onDomains(list) tells the dialog what is proven. Domains without a
+// The address of a run on the own runner, the same in every start dialog (ui.AddressField for plugins). view: the website chosen
+// on the page (its host): the run stays there and only the path can be changed. Without one: a proven domain and its path, or any
+// other address; an empty value becomes the first proven domain. value is the whole address. onDomains(list) tells the dialog what is proven. Domains without a
 // proof are listed but cannot be chosen. The list shows at once; old proofs are then looked for again, so that an outage is
 // named here and not only after the start.
 export default function AddressField({ id = 'run', value, onChange, view = '', onDomains }) {
@@ -22,6 +22,10 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
   now.current = { value, onChange, view, onDomains }
 
   useEffect(() => {
+    if (view && targetHost(now.current.value || '') !== view) now.current.onChange(asUrl(view))
+  }, [view])
+
+  useEffect(() => {
     let alive = true
     const show = (targets) => {
       if (!alive) return
@@ -32,7 +36,7 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
       const p = now.current
       setDomains(proven)
       if (p.onDomains) p.onDomains(proven)
-      if (!p.value && proven.length) p.onChange(asUrl(proven.includes(p.view) ? p.view : proven[0]))
+      if (!p.view && !p.value && proven.length) p.onChange(asUrl(proven[0]))
     }
     const read = (fresh) => api.targetList(fresh).then((r) => show(r.targets || []))
     read(false)
@@ -50,18 +54,29 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
         {t('lib.loading')}
       </p>
     )
-  const parts = other ? null : splitAddress(value, [...domains, ...unproven])
+  const parts = other ? null : splitAddress(value, view ? [view] : [...domains, ...unproven])
   const setPart = (host, path) => onChange(`https://${host}${path.startsWith('/') ? '' : '/'}${path}`)
   const choose = (d) => {
     setOther(d === OTHER)
     if (d !== OTHER) setPart(d, parts ? parts.path : '/')
   }
   const host = parts ? parts.host : targetHost(value || '')
-  const lost = unproven.includes(host)
-  const listed = domains.length > 0 || unproven.length > 0
+  const lost = view ? !domains.includes(host) : unproven.includes(host)
+  const listed = Boolean(view) || domains.length > 0 || unproven.length > 0
   return (
     <>
-      {listed && (
+      {view && parts && (
+        <div className="sqa-run-url mb-3">
+          <span className="sqa-muted">{t('trig.target')}:</span> <span className="sqa-run-url-val">{host}</span>
+        </div>
+      )}
+      {view && parts && (
+        <div className="sqa-boxfield">
+          <label htmlFor={id + '-path'}>{t('run.path')}</label>
+          <input id={id + '-path'} className="form-control" value={parts.path} onChange={(e) => setPart(parts.host, e.target.value)} />
+        </div>
+      )}
+      {!view && listed && (
         <div className="row g-2">
           <div className={'sqa-boxfield sqa-boxfield--site ' + (parts ? 'col-sm-7' : 'col-12')}>
             <i className="bi bi-globe2" aria-hidden="true" />
@@ -84,7 +99,7 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
           )}
         </div>
       )}
-      {!parts && (
+      {!view && !parts && (
         <div className={listed ? 'mt-2' : ''}>
           <label className="form-label small" htmlFor={id + '-url'}>
             {t('run.url')}
@@ -109,7 +124,7 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
         </div>
       )}
       <div role="status">{silent.includes(host) && <p className="small mt-2 mb-0">{t('trig.siteSilent', { domain: host })}</p>}</div>
-      {!lost && domains.length > 0 && unproven.length > 0 && <LockedHint />}
+      {!view && !lost && domains.length > 0 && unproven.length > 0 && <LockedHint />}
     </>
   )
 }

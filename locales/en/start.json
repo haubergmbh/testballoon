@@ -10,5 +10,10 @@
   "start.checkText": "Start page and your page list",
   "start.basecheck": "Basic check",
   "start.basecheckText": "Gentle, without any attack",
-  "start.which": "Which test?"
+  "start.which": "Which test?",
+  "start.shots": "With pictures",
+  "start.noShots": "Without pictures",
+  "start.withShots": "With screenshots",
+  "start.withShotsText": "One picture per page.",
+  "start.onlyLoad": "This only checks whether the pages load."
 }
