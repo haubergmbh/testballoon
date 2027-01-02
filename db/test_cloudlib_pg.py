@@ -420,6 +420,8 @@ def test_known_sources_stay_while_the_engine_names_none():
     keep = cloudlib._keep_sources
     assert keep([at], before) == before
     assert keep([{**at, "ready": 1}], before) == [{**at, "ready": 1, "sources": ["ready", "created"]}]
+    one = [{**at, "sources": ["preparing"]}]  # the other one has no place yet
+    assert keep([{**at, "ready": 1}], one) == [{**at, "ready": 1, "sources": ["ready"]}]
     for now in ({**at, "sources": ["ordered"]}, {**at, "state": "ready", "ready": 2}, {**at, "state": "busy"}, {**at, "zone": "nbg1"}):
         assert keep([now], before) == [now]
     assert keep([at], []) == keep([at], [{**before[0], "state": "busy"}]) == [at]

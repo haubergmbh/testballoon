@@ -10,6 +10,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
 - The engine now names the locations, so new ones appear without an update of the dashboard.
+- While a load test waits, a source without a server says "Waits for a free slot" instead of "being prepared".
 - Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
   start names long times in minutes.
 - Load tests with the TestBalloon engine run for 5 to 120 minutes in steps of 5. As soon as the new rule starts, they run for at least

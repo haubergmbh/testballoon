@@ -26,7 +26,7 @@ import steplib
 
 DEFAULT_URL = "https://engine.testballoon.com"
 PLACE_STATES = ("ready", "busy", "start", "away")
-SOURCE_STATES = ("ready", "preparing", "created", "ordered")
+SOURCE_STATES = ("ready", "preparing", "created", "ordered", "busy")
 WAITING_POLL_S = 2
 ACCESS_KEY = "engine_access"  # dash_kv, not exported: a copy of the data must not carry the token along
 POST_PATHS = ("/api/engine/save", "/api/engine/test", "/api/engine/delete")
@@ -69,14 +69,14 @@ _OPENER = urllib.request.build_opener(_NoRedirect)
 
 def _keep_sources(places, before):
     """The engine names no sources for a moment, between letting one in and calling it ready: what was known stays."""
-    known = {p["zone"]: p["sources"] for p in before if p["state"] == "start" and "sources" in p}
+    known = {p["zone"]: p for p in before if p["state"] == "start" and "sources" in p}
 
     def kept(p):
         if p["state"] != "start" or "sources" in p or p["zone"] not in known:
             return p
-        coming = [s for s in known[p["zone"]] if s != "ready"]
-        missing = max(p["need"] - p["ready"], 0)
-        return {**p, "sources": ["ready"] * p["ready"] + coming[max(len(coming) - missing, 0) :]}
+        old = known[p["zone"]]
+        coming = [s for s in old["sources"] if s != "ready"]  # the first of them are ready now
+        return {**p, "sources": ["ready"] * p["ready"] + coming[max(p["ready"] - old["ready"], 0) :]}
 
     return [kept(p) for p in places]
 
