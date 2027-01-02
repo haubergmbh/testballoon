@@ -73,6 +73,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   with such errors is yellow and says so. Before, it said that everything works.
 - A function test that follows links names the pages that did not open, with the page that links to them, and is yellow then. Earlier runs show
   it too.
+- Enterprise: the start dialog of a function test stays with the website you chose. Before, it moved to another one when yours had no plugin.
+  Kinds of tests that need the plugin are offered only for websites that have it.
 - The location search of load tests finds countries by their other common names, such as "UK" or "USA".
 
 ## 0.1.81
