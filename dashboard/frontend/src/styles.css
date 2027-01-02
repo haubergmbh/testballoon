@@ -1,5 +1,7 @@
 /* TestBalloon dashboard. Sand/off-white surfaces, black text, brown used sparingly for primary
    actions. Layout: sticky top main-nav, left section sidebar on desktop, fixed bottom bar on phones. */
+/* The maps keep their light colours in the dark appearance. */
+.sqa-mapframe-box > *,
 :root {
   --tb-paper: #f6f2eb;
   --tb-surface: #fffdf9;
@@ -64,10 +66,6 @@
   --tb-primary-hover: #e8c7a8;
   --tb-on-primary: #24180f;
   --tb-tint: #38322b;
-  --tb-map-sea: #14120f;
-  --tb-map-land: #5d5449;
-  --tb-map-line: #a89c8c;
-  --tb-map-home: #80664f;
   --tb-run: #5f4636;
   --tb-passed-bg: #26382a;
   --tb-passed-text: #a9d3ac;
@@ -98,6 +96,7 @@
   --tb-area-seo-line: #d7a765;
   --tb-area-monitoring: #7fa1af;
 }
+[data-contrast='high'] .sqa-mapframe-box > *,
 [data-contrast='high'] {
   --tb-paper: #fff;
   --tb-surface: #fff;
@@ -143,10 +142,6 @@
   --tb-primary-hover: #fff;
   --tb-on-primary: #000;
   --tb-tint: #2e2923;
-  --tb-map-sea: #000;
-  --tb-map-land: #4d453c;
-  --tb-map-line: #ddd5ca;
-  --tb-map-home: #6e5743;
   --tb-run: #3d2b20;
   --tb-passed-bg: #10230f;
   --tb-passed-text: #bdeabf;
