@@ -6,6 +6,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 
 - SEO & speed: the headline names the weakest page only when a score is weak. In PDF reports of Enterprise the first page says that its scores are
   those of the start page.
+- Load tests with TestBalloon Turbine: new locations Zurich, Querétaro (Mexico) and Hong Kong, as far as they are open to your account.
 
 ## 0.1.82
 
