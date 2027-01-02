@@ -1,31 +1,51 @@
 import { useLang } from '../i18n.js'
 import { mostSources, sourcesIn } from '../loadtest.js'
 import { useMedia } from '../usemedia.js'
-import { LAND, MAP_VIEW } from '../worldmap.js'
-import { nameSpots, spread } from '../zonemap.js'
+import { EUROPE } from '../europemap.js'
+import { WORLD } from '../worldmap.js'
+import { inEurope, nameSpots, spread } from '../zonemap.js'
 import { zoneColors, zoneName } from '../zones.js'
 
-// The zones on the world map, a click chooses or leaves one. For the mouse and touch only: the list below it does the same
+// Around Europe on the world map.
+const [LEFT, TOP] = [WORLD.project(-11, 50)[0], WORLD.project(0, 71)[1]]
+const FRAME = { x: LEFT, y: TOP, width: WORLD.project(40, 50)[0] - LEFT, height: WORLD.project(0, 35)[1] - TOP }
+
+// The zones on the map of Europe or the world, a click chooses or leaves one. For the mouse and touch only: the list below it does the same
 // and is what the keyboard and screen readers use. canPick(zone): there is room for it. Names only for the chosen ones, the others as a tooltip.
-export default function ZoneMap({ choice, form, onToggle, canPick }) {
+// onEurope: a click on Europe on the world map.
+export default function ZoneMap({ choice, form, onToggle, canPick, europe, onEurope }) {
   const { t } = useLang()
   const k = useMedia('(max-width: 575.98px)') ? 1.8 : 1 // the map shrinks on a phone, its marks must not
   const colors = zoneColors(form.zones)
+  const map = europe ? EUROPE : WORLD
   const points = spread(
-    choice.zones.map((z) => z.zone),
+    choice.zones.map((z) => z.zone).filter((z) => !europe || inEurope(z)),
     k,
+    map,
   )
   const shown = choice.zones.filter((z) => points[z.zone]).sort((a, b) => form.zones.includes(a.zone) - form.zones.includes(b.zone)) // the chosen ones on top
   const label = (z) => zoneName(t, z) + (mostSources(choice, z) > 1 && form.zones.includes(z) ? ` × ${sourcesIn(form, z)}` : '')
-  const spots = nameSpots(points, Object.fromEntries(form.zones.map((z) => [z, label(z)])), k)
+  const spots = nameSpots(points, Object.fromEntries(form.zones.map((z) => [z, label(z)])), k, map)
   return (
     <svg
       className="sqa-map sqa-zonemap mb-2"
-      viewBox={MAP_VIEW.join(' ')}
+      viewBox={map.view.join(' ')}
       role="img"
-      aria-label={t('trig.mapAlt', { zones: form.zones.map(label).join(', ') || '–' })}
+      aria-label={t(europe ? 'trig.mapAltEurope' : 'trig.mapAlt', { zones: form.zones.map(label).join(', ') || '–' })}
     >
-      <path className="sqa-map-land" d={LAND} />
+      <path className="sqa-map-land" d={map.land} />
+      {europe ? (
+        <>
+          <path className="sqa-zonemap-home" d={map.home} />
+          <path className="sqa-zonemap-border" d={map.borders} />
+        </>
+      ) : (
+        onEurope && (
+          <rect className="sqa-zonemap-frame" {...FRAME} rx="8" onClick={onEurope}>
+            <title>{t('trig.mapZoom')}</title>
+          </rect>
+        )
+      )}
       {shown.map(({ zone }) => {
         const [x, y] = points[zone]
         const on = form.zones.includes(zone)

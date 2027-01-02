@@ -6,8 +6,8 @@ const EDGE = 8
 
 // Question mark next to a field or setting: opens a small bubble with the explanation. label: name of
 // the field, text: the finished text. Must not stand inside the <label>. What everybody has to read before acting (costs,
-// limits, warnings) stays visible on the page and never moves in here.
-export default function Help({ label, text }) {
+// limits, warnings) stays visible on the page and never moves in here. icon: of Bootstrap Icons, for facts instead of help.
+export default function Help({ label, text, icon = 'question-circle' }) {
   const { t } = useLang()
   const id = useId()
   const button = useRef(null)
@@ -46,7 +46,7 @@ export default function Help({ label, text }) {
   return (
     <span className="sqa-help" onKeyDown={onKeyDown}>
       <button ref={button} type="button" popoverTarget={id} aria-label={t('help.open')} aria-describedby={id + '-label'}>
-        <i className="bi bi-question-circle" aria-hidden="true" />
+        <i className={'bi bi-' + icon} aria-hidden="true" />
       </button>
       <span
         ref={bubble}

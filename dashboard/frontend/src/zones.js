@@ -1,45 +1,45 @@
-import { project } from './worldmap.js'
+import { WORLD } from './worldmap.js'
 
 // The dashboard's own runner: always alone, on the map only where the user put it.
 export const LOCAL_ZONE = 'local'
 // The engine says which zones there are and how they are called (learnZones), so a new one needs no new version. These are only
 // for an older engine and for earlier runs. In their fixed order, same as ZONES in db/loadlib.py.
 const OWN = {
-  nbg1: ['hetzner', 'de', 49.45, 11.08],
-  fsn1: ['hetzner', 'de', 50.48, 12.37],
-  ash: ['hetzner', 'world', 39.04, -77.49], // ash and sin only in earlier runs
-  sin: ['hetzner', 'world', 1.29, 103.85],
-  spar: ['scaleway', 'eu', 48.86, 2.35],
-  sams: ['scaleway', 'eu', 52.37, 4.9],
-  swaw: ['scaleway', 'eu', 52.23, 21.01],
-  bfra: ['bunny', 'de', 50.11, 8.68],
-  bmad: ['bunny', 'eu', 40.42, -3.7],
-  bsto: ['bunny', 'eu', 59.33, 18.07],
-  blax: ['bunny', 'world', 34.05, -118.24],
-  bsao: ['bunny', 'world', -23.55, -46.63],
-  bjnb: ['bunny', 'world', -26.2, 28.05],
-  btyo: ['bunny', 'world', 35.69, 139.69],
-  bsyd: ['bunny', 'world', -33.87, 151.21],
-  afra: ['aws', 'de', 50.11, 8.68],
-  aiad: ['aws', 'world', 39.04, -77.49],
-  asin: ['aws', 'world', 1.29, 103.85],
-  asao: ['aws', 'world', -23.55, -46.63],
-  acpt: ['aws', 'world', -33.92, 18.42],
-  abom: ['aws', 'world', 19.08, 72.88],
-  atyo: ['aws', 'world', 35.69, 139.69],
-  asyd: ['aws', 'world', -33.87, 151.21],
+  nbg1: ['hetzner', 'de', 49.45, 11.08, 'DE'],
+  fsn1: ['hetzner', 'de', 50.48, 12.37, 'DE'],
+  ash: ['hetzner', 'world', 39.04, -77.49, 'US'], // ash and sin only in earlier runs
+  sin: ['hetzner', 'world', 1.29, 103.85, 'SG'],
+  spar: ['scaleway', 'eu', 48.86, 2.35, 'FR'],
+  sams: ['scaleway', 'eu', 52.37, 4.9, 'NL'],
+  swaw: ['scaleway', 'eu', 52.23, 21.01, 'PL'],
+  bfra: ['bunny', 'de', 50.11, 8.68, 'DE'],
+  bmad: ['bunny', 'eu', 40.42, -3.7, 'ES'],
+  bsto: ['bunny', 'eu', 59.33, 18.07, 'SE'],
+  blax: ['bunny', 'world', 34.05, -118.24, 'US'],
+  bsao: ['bunny', 'world', -23.55, -46.63, 'BR'],
+  bjnb: ['bunny', 'world', -26.2, 28.05, 'ZA'],
+  btyo: ['bunny', 'world', 35.69, 139.69, 'JP'],
+  bsyd: ['bunny', 'world', -33.87, 151.21, 'AU'],
+  afra: ['aws', 'de', 50.11, 8.68, 'DE'],
+  aiad: ['aws', 'world', 39.04, -77.49, 'US'],
+  asin: ['aws', 'world', 1.29, 103.85, 'SG'],
+  asao: ['aws', 'world', -23.55, -46.63, 'BR'],
+  acpt: ['aws', 'world', -33.92, 18.42, 'ZA'],
+  abom: ['aws', 'world', 19.08, 72.88, 'IN'],
+  atyo: ['aws', 'world', 35.69, 139.69, 'JP'],
+  asyd: ['aws', 'world', -33.87, 151.21, 'AU'],
 }
 export const ZONES = Object.keys(OWN)
-const PLACES = new Map(ZONES.map((z) => [z, { provider: OWN[z][0], level: OWN[z][1], lat: OWN[z][2], lon: OWN[z][3] }]))
+const PLACES = new Map(ZONES.map((z) => [z, { provider: OWN[z][0], level: OWN[z][1], lat: OWN[z][2], lon: OWN[z][3], country: OWN[z][4] }]))
 // What a customer chooses by: Germany, the EU outside Germany, everywhere else.
 export const LEVELS = ['de', 'eu', 'world']
 
-// What the engine says about zones; it goes before what this version knows. rows: [{ zone, provider, level, lat, lon, names }].
+// What the engine says about zones; it goes before what this version knows. rows: [{ zone, provider, level, lat, lon, country, names }].
 // missing: only zones without a name so far, for what an earlier run kept (params.places).
 export function learnZones(rows, missing = false) {
-  for (const { zone, provider, level, lat, lon, names } of rows || []) {
+  for (const { zone, provider, level, lat, lon, country, names } of rows || []) {
     if (missing && PLACES.has(zone)) continue
-    const said = Object.entries({ provider, level, names, ...(lat == null || lon == null ? {} : { lat, lon }) }).filter(([, v]) => v != null)
+    const said = Object.entries({ provider, level, country, names, ...(lat == null || lon == null ? {} : { lat, lon }) }).filter(([, v]) => v != null)
     if (said.length) PLACES.set(zone, { ...PLACES.get(zone), ...Object.fromEntries(said) })
   }
 }
@@ -50,8 +50,8 @@ export const cloudOf = (zone) => placeOf(zone).provider || 'hetzner'
 export const levelOf = (zone) => placeOf(zone).level || 'world'
 // { lat, lon } of a zone, null when nobody says where it is.
 export const whereIs = (zone) => (placeOf(zone).lat == null ? null : { lat: placeOf(zone).lat, lon: placeOf(zone).lon })
-// The same on the map.
-export const pointOf = (zone) => (whereIs(zone) ? project(placeOf(zone).lon, placeOf(zone).lat) : null)
+// The same on a map.
+export const pointOf = (zone, map = WORLD) => (whereIs(zone) ? map.project(placeOf(zone).lon, placeOf(zone).lat) : null)
 
 // A load test has at most three zones, so three colours are enough. They are checked for colour vision deficiency against the
 // card background. The first zones have a fixed colour, the others take a free one.
@@ -71,12 +71,28 @@ export function zoneColors(zones) {
   return out
 }
 
-// Always with its provider: "Nuremberg (Hetzner)".
-export function zoneName(t, zone) {
+// With its provider: "Nuremberg (Hetzner)". Without only where the provider stands next to it.
+export function zoneName(t, zone, withCloud = true) {
   if (zone === LOCAL_ZONE) return t('zone.' + zone)
   const { names = {}, provider } = placeOf(zone)
   const name = names[globalThis.document?.documentElement.lang] || names.en || (ZONES.includes(zone) ? t('zone.' + zone) : zone)
-  return provider ? `${name} (${cloudName(t, provider)})` : name
+  return provider && withCloud ? `${name} (${cloudName(t, provider)})` : name
+}
+
+// Country of a zone in the language of the page, '' when nobody says it.
+export function countryName(zone) {
+  const { country } = placeOf(zone)
+  if (!/^[A-Z]{2}$/.test(country || '')) return ''
+  return new Intl.DisplayNames([globalThis.document?.documentElement.lang || 'en'], { type: 'region' }).of(country)
+}
+
+// Does a zone fit what someone looks for: part of its place, country or provider, each word somewhere?
+export function zoneFits(t, zone, query) {
+  const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const text = plain(zoneName(t, zone) + ' ' + countryName(zone))
+  return plain(query)
+    .split(/\s+/)
+    .every((word) => text.includes(word))
 }
 
 // Name of a cloud; a new one under its own name.

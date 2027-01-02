@@ -1,13 +1,21 @@
 // Where the zones and their names stand on the map of the start dialog. No React, unit-tested in test/zonemap.test.mjs.
-import { MAP_VIEW } from './worldmap.js'
+import { EUROPE } from './europemap.js'
+import { WORLD } from './worldmap.js'
 import { pointOf } from './zones.js'
+
+// Is the zone on the map of Europe?
+export function inEurope(zone) {
+  const [x, y] = pointOf(zone, EUROPE) || []
+  const [left, top, width, height] = EUROPE.view
+  return x > left && x < left + width && y > top && y < top + height
+}
 
 const NEAR = 29 // map units between two zones, so that each can be clicked
 const ROUNDS = 80
 
 // { zone: [x, y] }: zones that lie too close together are pushed apart, two in the same city too. k: how much larger the marks are.
-export function spread(zones, k = 1) {
-  const at = zones.map((zone) => ({ zone, p: pointOf(zone) })).filter((z) => z.p)
+export function spread(zones, k = 1, map = WORLD) {
+  const at = zones.map((zone) => ({ zone, p: pointOf(zone, map) })).filter((z) => z.p)
   for (let round = 0; round < ROUNDS; round++)
     at.forEach((a, i) =>
       at.slice(i + 1).forEach((b) => {
@@ -39,8 +47,8 @@ const box = ([x, y], [dx, dy, anchor], length, k) => {
 const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
 
 // { zone: [x, y, anchor] }, x and y before the scale k: the place of each name that covers the least of other zones and names. names: { zone: text } of the chosen ones.
-export function nameSpots(points, names, k = 1) {
-  const [x0, y0, width, height] = MAP_VIEW
+export function nameSpots(points, names, k = 1, map = WORLD) {
+  const [x0, y0, width, height] = map.view
   const dots = Object.entries(points).map(([zone, [x, y]]) => [zone, [x - 14 * k, y - 14 * k, x + 14 * k, y + 14 * k]])
   const taken = []
   const out = {}

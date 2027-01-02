@@ -265,13 +265,13 @@ def test_limit_of_the_account():
 def test_zone_of_a_new_provider():
     """The engine names a zone this version does not know: it is offered with its place and can be started."""
     engine, answers, calls = start((200, {"status": "ok"}))
-    place = {"provider": "newcloud", "level": "eu", "lat": 59.9, "lon": 10.7, "names": {"en": "Oslo"}}
+    place = {"provider": "newcloud", "level": "eu", "lat": 59.9, "lon": 10.7, "country": "NO", "names": {"en": "Oslo"}}
     rows = [{"zone": "xosl", "on_demand": True, "load": True, **place}, {"zone": "nbg1", "ready": True, "load": True, "lat": 999, "lon": 1, "names": "x"}]
     answers["/v1/zones"] = (200, {"zones": [*rows, {"zone": "Bad!", "ready": True, "load": True}], "max_sources_zone": 3, "providers": {"newcloud": 1}})
     save(engine)
     offered = {z["zone"]: z for z in engine.zones()}
     assert ("GET", "/v1/zones", None, TOKEN) in calls  # the license key goes along, in the header
-    bad = {"provider": "../x", "level": "<b>", "lat": "1", "lon": 1, "names": {"en": "a\nb", "<i>": "x", "de": 7}, "key": "secret"}
+    bad = {"provider": "../x", "level": "<b>", "lat": "1", "lon": 1, "country": "no", "names": {"en": "a\nb", "<i>": "x", "de": 7}, "key": "secret"}
     assert cloudlib._place(bad) == {}
     assert set(offered) == {"xosl", "nbg1"} and {k: offered["xosl"][k] for k in place} == place
     assert not set(place) & set(offered["nbg1"]) and engine.start_choice()["providers"] == {"newcloud": 1}

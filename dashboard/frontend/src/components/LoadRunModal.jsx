@@ -83,7 +83,7 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
   return (
     <div className="sqa-modal-backdrop" onClick={onCancel} role="presentation">
       <div
-        className="sqa-card sqa-modal sqa-modal--steps"
+        className={'sqa-card sqa-modal sqa-modal--steps' + (step === 1 ? ' sqa-modal--wide' : '')}
         onClick={(e) => e.stopPropagation()}
 
         role="dialog"
