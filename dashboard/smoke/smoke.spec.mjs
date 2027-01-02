@@ -3197,7 +3197,8 @@ test('load test: a waiting run names its reason and has a stop button', async ({
   })
   await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
   const live = page.getByRole('region', { name: 'Live view' })
-  await expect(live.getByText('The load test is waiting')).toBeVisible()
+  await expect(live.getByRole('status').getByText('No load yet')).toBeVisible()
+  await expect(page).toHaveTitle('Waiting · app.example.com')
   const lights = live.getByRole('list', { name: 'What is ready and what still waits' }).getByRole('listitem')
   await expect(lights).toContainText([
     /Order.*Accepted/,
@@ -3209,11 +3210,48 @@ test('load test: a waiting run names its reason and has a stop button', async ({
   if (process.env.SHOTS) await live.screenshot({ path: `${process.env.SHOTS}/wait.png` })
   await expect(page.locator('.sqa-run-row').getByText('Queued, waiting for: Ashburn, USA (Hetzner)')).toBeVisible()
   await expect(page.locator('.sqa-run-row').getByRole('button', { name: 'Stop' })).toBeVisible()
-  await live.getByRole('button', { name: 'Stop' }).click()
+  await live.getByRole('button', { name: 'Stop for free' }).click()
   await expect(live.getByText('The load test is being stopped')).toBeVisible()
   await expect(live.getByRole('button', { name: 'Stopping' })).toBeDisabled()
   await expect(page.locator('.sqa-run-row').getByRole('button', { name: 'Stopping' })).toBeDisabled()
   expect(stopped).toEqual(['load-wait'])
+})
+
+// What stopping costs stands next to the button, as long as the account counts that way.
+test('load test: the start shows clearly, with the cost of stopping', async ({ page }) => {
+  await pinEnglish(page)
+  let rates = [{ users: 300, minutes: 1, least: 5 }]
+  const sample = { zone: 'nbg1', t: 8, span_ms: 2000, users: 20, requests: 20, errors: 0, avg_ms: 200, p95_ms: 300, connect_ms: 12, codes: { '2xx': 20 } }
+  await page.route('**/api/load/zones', (route) => route.fulfill({ json: { zones: [], rates } }))
+  await page.route('**/api/run/list', (route) =>
+    route.fulfill({ json: { runs: [{ task_uuid: 'load-on', kind: 'performance', created: 1766000000, status: 'running' }] } }),
+  )
+  await page.route('**/api/load/live?*', (route) =>
+    route.fulfill({
+      json: {
+        run_uuid: 'load-on',
+        status: 'running',
+        started: 1766000000,
+        error_code: '',
+        target: 'app.example.com',
+        samples: [sample],
+        params: { threads: 20, rampup: 0, duration: 300, zones: ['nbg1'], path: '/', plan: '' },
+      },
+    }),
+  )
+  const box = page.locator('[data-part=live-phase]')
+  const costs = box.getByText('You are charged to the end of the current 5-minute block.')
+  await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
+  await expect(box.getByRole('status')).toHaveText('Here we go: the load test is running')
+  await expect(box.getByText(/^Since .* · 0:08 of 5:00 minutes$/)).toBeVisible()
+  await expect(costs).toBeVisible()
+  await expect(page).toHaveTitle('▶ Load test running · app.example.com')
+  rates = [{ users: 500, minutes: 1 }]
+  const asked = page.waitForResponse('**/api/load/zones')
+  await page.reload({ waitUntil: 'load' })
+  await asked
+  await expect(box.getByRole('button', { name: 'Stop' })).toBeVisible()
+  await expect(costs).toHaveCount(0)
 })
 
 // Not every source started: the user decides, sees what it costs and can start the same test again.
@@ -3358,6 +3396,7 @@ for (const [name, width] of [
     await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
     const live = page.getByRole('region', { name: 'Live view' })
     await expect(live.getByText('The load test is running')).toBeVisible()
+    await expect(page).toHaveTitle('▶ Load test running · ' + (await live.getByRole('heading', { level: 2 }).nth(1).textContent()))
     await expect(live.getByRole('img', { name: /World map.*Nuremberg \(Hetzner\): 10 users.*Singapore \(Hetzner\): 10 users/ })).toBeVisible()
     await expect(live.getByText(/closest to the zone Nuremberg/)).toBeVisible()
     await expect(live.locator('canvas')).toHaveCount(4)

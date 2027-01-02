@@ -55,17 +55,18 @@ const outcome = (run, t, lang) =>
   outcomeText(run, t, (v, digits) => Number(v).toLocaleString(localeFor(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits }))
 
 // Stops a test that waits or runs, the same button for every kind of test. stopping: it was pressed, the test ends soon.
-export function StopRun({ onStop, stopping = false, strong = false }) {
+// free: no load yet, so stopping costs nothing.
+export function StopRun({ onStop, stopping = false, strong = false, free = false }) {
   const { t } = useLang()
   return (
     <button
       type="button"
-      className={'btn btn-sm flex-shrink-0 sqa-stop ' + (strong ? 'btn-danger' : 'btn-outline-danger')}
+      className={'btn btn-sm flex-shrink-0 sqa-stop ' + (free ? 'btn-outline-secondary' : strong ? 'btn-danger' : 'btn-outline-danger')}
       disabled={stopping}
       onClick={onStop}
       title={t('q.stopTitle')}
     >
-      <i className="bi bi-stop-fill" aria-hidden="true"></i> {t(stopping ? 'q.stopping' : 'q.stop')}
+      <i className={'bi ' + (free ? 'bi-x-lg' : 'bi-stop-fill')} aria-hidden="true"></i> {t(stopping ? 'q.stopping' : free ? 'live.stopFree' : 'q.stop')}
     </button>
   )
 }
