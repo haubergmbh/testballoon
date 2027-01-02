@@ -31,6 +31,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - "Pages for the tests" follows a changed test account or pairing without a reload.
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
+- On your own server, tests ask only the name server of the server for addresses, and a typing error in `TEST_NETWORKS` is reported by the
+  installation right away.
 
 ## 0.1.81
 

@@ -206,7 +206,7 @@ basic security check.
 Tests: `runner` (`npm test`), `db/test_runnerq_pg.py`, `dashboard/test_runner_http.py`, `ingest/test_app_http.py`.
 
 **Network filter:** Started as root, the entrypoint sets nftables rules in the network of the container (`runner/src/netfilter.mjs`) and then
-gives up all rights. Open are the two services above, DNS and public addresses; `TEST_NETWORKS` allows private networks. Started as
+gives up all rights. Open are the two services above, the name servers in use and public addresses; `TEST_NETWORKS` allows private networks. Started as
 `pwuser` there is no filter; then something outside has to limit the network.
 
 **Runner plugins:** Additional services load from `/runner/plugins/*/service.mjs` (`start({ log, env, token })`).
