@@ -1034,6 +1034,23 @@ def test_10_live_view_and_place_of_a_load_test():
     c.close()
 
 
+def test_11_a_stopped_load_test_keeps_its_values_and_says_how_long_it_ran():
+    c = db()
+    params = server.loadlib.start_params({"threads": 200, "rampup": 0, "duration": 300, "zones": ["nbg1"], "path": "/"})
+    job = runnerq.create(c, "loadtest", "https://shop.example.com/", params, "42", lambda d: True)
+    with c.cursor() as cur:
+        cur.execute("UPDATE runner_job SET status = 'running', started_at = now() WHERE uuid = %s", (job["uuid"],))
+    c.commit()
+    assert server.run_log(job["run_uuid"], -1)["measured"] is None
+    sample = {"span_ms": 2000, "users": 200, "requests": 10, "errors": 0, "avg_ms": 90, "p95_ms": 120, "connect_ms": 9, "codes": {"200": 10}}
+    assert server.loadlib.save_live(c, job["run_uuid"], "nbg1", [{**sample, "t": t} for t in (2, 130)], params) == 2
+    runnerq.finish(c, job["uuid"], False, "cancelled", 3)
+    log = server.run_log(job["run_uuid"], -1)
+    assert (log["status"], log["minutes"], log["measured"]) == ("cancelled", 3, [130, 300])
+    assert len(server.load_live(job["run_uuid"], -1)["samples"]) == 2
+    c.close()
+
+
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     try:

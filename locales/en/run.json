@@ -105,6 +105,7 @@
   "run.err.many_zones": "A load test comes from at most three locations.",
   "run.err.many_users": "The load test needs more sources for that many users, at most 500 users per source. Nothing was charged.",
   "run.err.load_limit": "This load test is above your limit for the load test engine. Nothing was charged. You can request a higher limit in your TestBalloon account.",
+  "run.err.load_short": "This load test is shorter than the minimum duration for this many users. Nothing was charged. Choose a longer duration.",
   "run.err.free_used": "Your small load tests without minutes are used up for now. You can start right away with load test minutes.",
   "run.err.free_used_until": "Your small load tests without minutes are used up for now. The next one is possible from {at}. You can start right away with load test minutes.",
   "run.err.zone_unavailable": "A chosen zone is not available right now. Nothing was charged.",

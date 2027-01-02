@@ -105,6 +105,7 @@
   "run.err.many_zones": "Ein Lasttest kommt aus höchstens drei Standorten.",
   "run.err.many_users": "Für so viele Nutzer braucht der Lasttest mehr Quellen, höchstens 500 Nutzer je Quelle. Es wurde nichts abgebucht.",
   "run.err.load_limit": "Dieser Lasttest liegt über deinem Limit für die Lasttest-Engine. Es wurde nichts abgebucht. Ein höheres Limit kannst du in deinem TestBalloon-Konto anfragen.",
+  "run.err.load_short": "Dieser Lasttest ist kürzer als die Mindestdauer für so viele Nutzer. Es wurde nichts abgebucht. Wähle eine längere Dauer.",
   "run.err.free_used": "Deine kleinen Lasttests ohne Minuten sind gerade aufgebraucht. Mit Lasttest-Minuten kannst du sofort starten.",
   "run.err.free_used_until": "Deine kleinen Lasttests ohne Minuten sind gerade aufgebraucht. Der nächste ist ab {at} möglich. Mit Lasttest-Minuten kannst du sofort starten.",
   "run.err.zone_unavailable": "Eine gewählte Zone ist zurzeit nicht verfügbar. Es wurde nichts abgebucht.",

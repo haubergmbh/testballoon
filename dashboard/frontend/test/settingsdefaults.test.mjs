@@ -11,7 +11,7 @@ const meta = {
 
 test('unset settings open with a valid choice everywhere', () => {
   const load = withDefaults('performance', { threads: null }, meta)
-  assert.deepEqual([load.threads, load.rampup, load.duration, load.target_path], [10, 10, 60, '/'])
+  assert.deepEqual([load.threads, load.rampup, load.duration, load.target_path], [10, 10, 300, '/'])
   assert.equal(withDefaults('accessibility', {}).preset, 'wcag21aa')
   assert.deepEqual(withDefaults('lighthouse', { categories: ['pwa'], budgets: [] }), {
     target_path: '/',

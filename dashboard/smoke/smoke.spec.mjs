@@ -1328,31 +1328,34 @@ test('load test: values are chosen at the start and shown with the results', asy
   await dialog.getByLabel('Users (').fill('501')
   await expect(next).toBeDisabled()
   await dialog.getByLabel('Users (').fill('25')
-  await dialog.getByLabel('Duration').fill('90')
+  await expect(dialog.getByText('Not possible here: 60 seconds. Selected: 5 minutes.')).toBeVisible() // saved as 60 seconds
+  await expect(dialog.getByLabel('Duration').getByRole('option').first()).toHaveText('5')
+  await dialog.getByLabel('Duration').selectOption('10')
+  await expect(dialog.getByText('Not possible here')).toHaveCount(0)
   await next.click()
   const zone = (name) => dialog.getByRole('checkbox', { name })
   await expect(zone('Nuremberg')).toBeChecked()
   const chosen = dialog.getByRole('list', { name: 'Chosen locations' })
   await expect(chosen).toContainText('Nuremberg (Hetzner) starts after 3 to 10 minutes')
-  await expect(dialog.getByText('Result expected after 5 to 12 min.')).toBeVisible()
+  await expect(dialog.getByText('Result expected after 13 to 20 min.')).toBeVisible()
   await zone(/Nuremberg/).uncheck()
   await expect(next).toBeDisabled()
   await dialog.getByRole('button', { name: 'World', exact: true }).click()
   await dialog.locator('.sqa-zonemap-zone', { hasText: 'USA' }).click() // the map chooses as well
   await expect(zone('Ashburn, USA (Hetzner)')).toBeChecked()
   await expect(chosen).toContainText('Ashburn, USA (Hetzner) starts after 3 to 10 minutes')
-  await expect(dialog.getByText('Result expected after 5 to 12 min.')).toBeVisible()
+  await expect(dialog.getByText('Result expected after 13 to 20 min.')).toBeVisible()
   await next.click()
-  await expect(dialog.getByText('25 users, 90 seconds, ramp-up 10 seconds')).toBeVisible()
+  await expect(dialog.getByText('25 users, 10 minutes, ramp-up 10 seconds')).toBeVisible()
   await expect(dialog.getByText(/3 to 10 min lead time at no cost/)).toBeVisible()
   await expect(start).toBeDisabled() // not confirmed yet
   await dialog.getByRole('button', { name: 'Test', exact: true }).click() // back to a step, the values stay
-  await expect(dialog.getByLabel('Duration')).toHaveValue('90')
+  await expect(dialog.getByLabel('Duration')).toHaveValue('10')
   await toStart(dialog)
   await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
   await start.click()
   await expect(page.getByText('Load test queued.')).toBeVisible()
-  expect(sent).toEqual({ kind: 'performance', run: '', load: { threads: 25, rampup: 10, duration: 90, zones: ['ash'], path: '/' }, confirm: true })
+  expect(sent).toEqual({ kind: 'performance', run: '', load: { threads: 25, rampup: 10, duration: 600, zones: ['ash'], path: '/' }, confirm: true })
   // The result of the failed run.
   await page
     .locator('.sqa-run-row', { hasText: '20' })
@@ -1423,7 +1426,7 @@ test('load test: a recorded load test is listed and started', async ({ page }) =
   await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
   await dialog.getByRole('button', { name: 'Start load test' }).click()
   await expect(page.getByText('Load test queued.')).toBeVisible()
-  expect(sent.load).toEqual({ threads: 10, rampup: 10, duration: 60, zones: ['nbg1'], plan: 'r1' })
+  expect(sent.load).toEqual({ threads: 10, rampup: 10, duration: 300, zones: ['nbg1'], plan: 'r1' })
 })
 
 test('own runner: a JMeter plan is uploaded, checked and started in our zones', async ({ page }) => {
@@ -1484,7 +1487,7 @@ test('own runner: a JMeter plan is uploaded, checked and started in our zones', 
     .toEqual({
       kind: 'performance',
       target_url: 'https://app.example.com/',
-      load: { threads: 5, rampup: 10, duration: 60, zones: ['nbg1', 'ash'], plan: 'p1' },
+      load: { threads: 5, rampup: 10, duration: 300, zones: ['nbg1', 'ash'], plan: 'p1' },
       confirm: true,
     })
 })
@@ -3046,14 +3049,14 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   await dialog.getByRole('checkbox', { name: /USA/ }).check()
   await expect(dialog.getByRole('group', { name: /Sources in/ })).toHaveCount(1) // only one server in the USA
   await expect(dialog.getByText('30 users are split between 3 sources, about 10 each.')).toBeVisible()
-  await expect(dialog.getByText('2 min × 3 sources. The run uses at most 6 of 120 load test minutes.')).toBeVisible()
+  await expect(dialog.getByText('5 min × 3 sources. The run uses at most 15 of 120 load test minutes.')).toBeVisible()
   await toStart(dialog)
   await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
   await dialog.getByRole('button', { name: 'Start load test' }).click()
   await expect.poll(() => sent.length).toBe(2)
   expect(sent).toEqual([
     { threads: 30, rampup: 0, duration: 120, zones: ['nbg1'], path: '/', free: true },
-    { threads: 30, rampup: 0, duration: 120, zones: ['nbg1', 'ash'], sources: { nbg1: 2 }, path: '/' },
+    { threads: 30, rampup: 0, duration: 300, zones: ['nbg1', 'ash'], sources: { nbg1: 2 }, path: '/' }, // no small test any more
   ])
 })
 
@@ -3089,7 +3092,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('Users (3–4500)')).toBeVisible()
-  await expect(dialog.getByLabel('Duration (s, 60–1200)')).toBeVisible()
+  await expect(dialog.getByLabel('Duration (minutes)').getByRole('option')).toHaveText(['5', '10', '15', '20'])
   await expect(dialog.getByText(/^Your limit per load test .* 4500 users .* 20 minutes\./)).toBeVisible()
   await expect(dialog.getByRole('link', { name: 'Request a higher limit' })).toHaveAttribute('href', 'https://app.testballoon.com/my/?lang=en')
   await dialog.locator('#load-threads').fill('4500')
@@ -3144,7 +3147,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Start load test' }).click()
   await expect
     .poll(() => sent)
-    .toEqual({ threads: 4500, rampup: 0, duration: 60, zones: ['nbg1', 'bfra', 'btyo'], sources: { nbg1: 3, bfra: 3, btyo: 3 }, path: '/' })
+    .toEqual({ threads: 4500, rampup: 0, duration: 300, zones: ['nbg1', 'bfra', 'btyo'], sources: { nbg1: 3, bfra: 3, btyo: 3 }, path: '/' })
 })
 
 // A load test that finds no free server says so and can be stopped from the live view and the list.
@@ -3387,12 +3390,12 @@ for (const [name, width] of [
     await expect(dialog.getByRole('button', { name: 'Next' })).toBeDisabled()
     await zone('Nuremberg').check()
     await zone('Ashburn, USA (Hetzner)').check()
-    await expect(dialog.getByText('at most 4 of 120 load test minutes')).toBeVisible()
+    await expect(dialog.getByText('at most 10 of 120 load test minutes')).toBeVisible()
     await toStart(dialog)
     await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
     await dialog.getByRole('button', { name: 'Start load test' }).click()
     await expect(page.getByText('A chosen zone is not available right now. Nothing was charged.')).toBeVisible()
-    expect(sent.load).toEqual({ threads: 30, rampup: 0, duration: 61, zones: ['nbg1', 'ash'], path: '/' })
+    expect(sent.load).toEqual({ threads: 30, rampup: 0, duration: 300, zones: ['nbg1', 'ash'], path: '/' })
 
     // Queued shows a message; once the test runs it makes room for the live view.
     let state = 'queued'

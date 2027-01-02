@@ -61,7 +61,7 @@ export function loadBounds(choice = {}) {
 }
 
 // Same limits as db/loadlib.py: every source needs at least one user. choice: what the engine offers (api.loadZones).
-export function loadErrors(form, choice = {}) {
+export function loadErrors(form, choice = {}, planKind = '') {
   const bad = outOfBounds(form, loadBounds(choice))
   if (!form.zones.length) return [...bad, 'zones']
   if (form.zones.length > (choice.max_zones || 3)) return [...bad, 'manyZones']
@@ -74,7 +74,9 @@ export function loadErrors(form, choice = {}) {
   if (Object.entries(choice.providers || {}).some(([cloud, most]) => cloudSources(form, cloud) > most)) return [...bad, 'cloud']
   if (bad.includes('threads')) return bad
   if (Number(form.threads) < n) return [...bad, 'fewUsers']
-  return Number(form.threads) > n * USERS_PER_SOURCE ? [...bad, 'manyUsers'] : bad
+  if (Number(form.threads) > n * USERS_PER_SOURCE) return [...bad, 'manyUsers']
+  if (form.free && isSmall(form, choice.free, planKind)) return bad // has limits of its own
+  return !bad.includes('duration') && Number(form.duration) < leastMinutes(form, choice.rates) * 60 ? [...bad, 'short'] : bad
 }
 
 // Where the engine offers it, a small test from one source costs no minutes; an uploaded plan sets its users itself.
@@ -161,12 +163,50 @@ export function pathOf(address) {
   }
 }
 
-// What a minute of the test uses, by the users of the source with the most. rates: [{ users, minutes }], the smallest step
-// first, as TestBalloon says it; without them every minute counts once.
-export function rateOf(form, rates) {
-  const users = Math.ceil(Number(form.threads) / sourceCount(form))
-  const step = (rates || []).find((r) => users <= r.users) || (rates || []).at(-1)
-  return step ? step.minutes : 1
+// Users of the source with the most.
+export const usersEach = (form) => Math.ceil(Number(form.threads) / sourceCount(form))
+
+// rates: [{ users, minutes, least }], the smallest step first, as TestBalloon says it: what a minute of the test uses, and how
+// many minutes it takes at least, by the users of the source with the most. Without them every minute counts once.
+const stepOf = (form, rates) => (rates || []).find((r) => usersEach(form) <= r.users) || (rates || []).at(-1) || {}
+export const rateOf = (form, rates) => stepOf(form, rates).minutes || 1
+export const leastMinutes = (form, rates) => stepOf(form, rates).least || 1
+
+// What stopping costs: the time that ran, at least the minimum duration.
+export function stopNote(form, rates) {
+  const minutes = leastMinutes(form, rates)
+  return { key: 'trig.loadStop' + (sourceCount(form) > 1 ? 'Each' : '') + (minutes > 1 ? '' : '1'), minutes }
+}
+
+const STEP_MIN = 5
+const SHORT_MIN = [1, 2, 3, 4] // only for the small tests without minutes
+
+// The durations on offer in minutes. Our engine takes them in steps, as long as the users need at least. A small test
+// without minutes may be shorter.
+export function durations(form, choice = {}, planKind = '') {
+  const most = loadBounds(choice).duration[1] / 60
+  const least = leastMinutes(form, choice.rates)
+  const short = form.free && isSmall({ ...form, duration: 60 }, choice.free, planKind) ? SHORT_MIN : []
+  const steps = Array.from({ length: Math.floor(most / STEP_MIN) }, (_, i) => (i + 1) * STEP_MIN).filter((m) => m >= least)
+  return [...short, ...steps]
+}
+
+// form with the next duration on offer instead of the one that is saved or was chosen for fewer users; own keeps that one.
+export function fitDuration(form, choice, planKind) {
+  const own = Number(form.duration)
+  const offered = durations(form, choice, planKind)
+  const minutes = offered.find((m) => m * 60 >= own) || offered.at(-1)
+  return { ...form, own, duration: minutes ? minutes * 60 : own }
+}
+
+// The minimum duration in one sentence, null while the account says none.
+export function leastNote(rates) {
+  const last = (rates || []).at(-1)
+  if (!last || !(last.least > 1)) return null
+  const before = rates.at(-2)
+  return before && before.least < last.least
+    ? { key: 'trig.loadLeastFrom', least: rates[0].least, from: before.users + 1, most: last.least }
+    : { key: 'trig.loadLeast', least: last.least }
 }
 
 // Load test minutes a run costs at most: its test time from every source. Start and upload are free.

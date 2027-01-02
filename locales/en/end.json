@@ -1,5 +1,6 @@
 {
   "end.title": "Run without a result",
   "end.stoppedAfter": "Running time until it was stopped: {time}.",
+  "end.stoppedOf": "Stopped after {at} of {of} minutes.",
   "end.stoppedBefore": "Stopped before the test started."
 }

@@ -1042,6 +1042,7 @@ def run_log(run_uuid, after):
         "started": job["started_at"],
         "finished": job["finished_at"],
         "minutes": job["minutes"],
+        "measured": _runner_db(loadlib.measured, run_uuid, job["params"]) if job["kind"] == "loadtest" else None,
         "now": int(time.time()),
         "steps": _runner_db(steplib.read, run_uuid, after),
     }
@@ -1323,6 +1324,7 @@ UNATTENDED_REASONS = {
     "account_unavailable",
     "no_login",
     "load_limit",
+    "load_short",
 }
 
 

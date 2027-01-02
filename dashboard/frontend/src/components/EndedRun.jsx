@@ -1,5 +1,6 @@
 import { useLang } from '../i18n.js'
 import { canAgain } from '../again.js'
+import { clock } from '../loadlive.js'
 import { usedText } from '../loadtest.js'
 import { endReason } from '../runqueue.js'
 import { elapsed } from '../runsteps.js'
@@ -17,6 +18,9 @@ export default function EndedRun({ log, onAgain }) {
   const stopped = log.status === 'cancelled'
   const run = { run_uuid: log.run_uuid, suite: log.suite || log.kind, target: log.target, choice: log.choice }
   const after = log.started ? elapsed(log.finished - log.started) : ''
+  const stoppedAt = log.measured
+    ? t('end.stoppedOf', { at: clock(log.measured[0]), of: clock(log.measured[1]) })
+    : t(after && log.kind !== 'performance' ? 'end.stoppedAfter' : 'end.stoppedBefore', { time: after })
   return (
     <>
       <section className="sqa-card sqa-last open mb-3" aria-label={t('end.title')} data-part="ended">
@@ -29,7 +33,7 @@ export default function EndedRun({ log, onAgain }) {
             <h2 className="h5 mb-0 text-break">{siteOf(log.target)}</h2>
           </div>
           <div className="text-break">
-            {stopped ? t(after ? 'end.stoppedAfter' : 'end.stoppedBefore', { time: after }) : endReason(t, log)} {usedText(t, log.minutes)}
+            {stopped ? stoppedAt : endReason(t, log)} {usedText(t, log.minutes)}
           </div>
           <div className="small sqa-muted mt-1 text-break">{[testLabel(taskRun(log), t), log.name || beyondSite(log.target)].filter(Boolean).join(' · ')}</div>
         </div>

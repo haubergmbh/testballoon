@@ -9,6 +9,7 @@ import {
   loadBounds,
   loadErrors,
   loadPayload,
+  fitDuration,
   outOfBounds,
   pathOf,
   PREVIEW_BOUNDS,
@@ -22,6 +23,7 @@ import LoadTimes from './LoadTimes.jsx'
 import PagePick from './PagePick.jsx'
 import PagesNote from './PagesNote.jsx'
 import LoadConfirm from './LoadConfirm.jsx'
+import { LoadDuration, LoadLeast } from './LoadDuration.jsx'
 import LoadLimit from './LoadLimit.jsx'
 import LoadSummary from './LoadSummary.jsx'
 import { StepsFoot, StepsHead } from './Steps.jsx'
@@ -39,9 +41,10 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
   const { t } = useLang()
   const qa = pending.kind === 'qa'
   const isLoad = pending.kind === 'performance'
-  const [load, setLoad] = useState({ ...PREVIEW_DEFAULTS, ...(pending.again ? againForm(pending.again, []) : {}), zones: [], sources: {} })
+  const [wanted, setLoad] = useState({ ...PREVIEW_DEFAULTS, ...(pending.again ? againForm(pending.again, []) : {}), zones: [], sources: {} })
   const [choice, setChoice] = useState({ zones: [] }) // what our engine offers; no zones while it is not connected
   const [cloud, setCloud] = useState(isLoad && !!pending.spec) // a saved load test runs in our engine only
+  const load = cloud ? fitDuration(wanted, choice) : wanted
   const bounds = cloud ? loadBounds(choice) : PREVIEW_BOUNDS
   const errors = !isLoad ? [] : cloud ? loadErrors(load, choice) : outOfBounds(load, bounds)
   const [agreed, setAgreed] = useState('') // the values the user confirmed; any change asks again
@@ -265,24 +268,32 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                         </div>
                       )}
                       <div className="row g-2 mt-2 mb-3 align-items-end">
-                        {Object.entries(bounds).map(([k, [min, max]]) => (
-                          <div className={cloud ? 'col-sm-4' : 'col-sm-6'} key={k}>
-                            <FieldLabel htmlFor={'lr-' + k} className="small" help={t('help.load.' + k)}>
-                              {t((cloud ? 'rs.' : 'trig.preview.') + k, { min, max })}
-                            </FieldLabel>
-                            <input
-                              id={'lr-' + k}
-                              type="number"
-                              className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
-                              min={min}
-                              max={max}
-                              value={load[k]}
-                              onChange={(e) => setValue(k, e.target.value)}
-                            />
-                            {errors.includes(k) && <div className="invalid-feedback">{t('trig.preview.range', { min, max })}</div>}
+                        {Object.entries(bounds)
+                          .filter(([k]) => !cloud || k !== 'duration')
+                          .map(([k, [min, max]]) => (
+                            <div className={cloud ? 'col-sm-4' : 'col-sm-6'} key={k}>
+                              <FieldLabel htmlFor={'lr-' + k} className="small" help={t('help.load.' + k)}>
+                                {t((cloud ? 'rs.' : 'trig.preview.') + k, { min, max })}
+                              </FieldLabel>
+                              <input
+                                id={'lr-' + k}
+                                type="number"
+                                className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
+                                min={min}
+                                max={max}
+                                value={load[k]}
+                                onChange={(e) => setValue(k, e.target.value)}
+                              />
+                              {errors.includes(k) && <div className="invalid-feedback">{t('trig.preview.range', { min, max })}</div>}
+                            </div>
+                          ))}
+                        {cloud && (
+                          <div className="col-sm-4">
+                            <LoadDuration id="lr-duration" form={load} choice={choice} onChange={(v) => setValue('duration', v)} />
                           </div>
-                        ))}
+                        )}
                       </div>
+                      {cloud && <LoadLeast rates={choice.rates} form={load} />}
                       {cloud ? <LoadLimit choice={choice} /> : <p className="small sqa-muted mb-0">{t('trig.preview.hint')}</p>}
                     </>
                   )}
