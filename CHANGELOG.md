@@ -12,7 +12,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
 - The start dialog of a load test has a new look: three steps, and next to them always what is about to start, when the result is expected and
-  how many minutes it uses at most. The locations are tiles below a larger map.
+  how many minutes it uses at most. The locations are tiles below a larger map. They are named there once you have reached that step, or at once
+  when you start a test again.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
 - In the dark appearance the maps show light land on a dark sea, so countries and names are easy to read.

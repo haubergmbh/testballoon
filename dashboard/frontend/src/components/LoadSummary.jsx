@@ -37,11 +37,13 @@ function LoadCost({ form, choice, errors, credit, planKind, cloud }) {
 }
 
 // What is about to start, next to every step. what: name of the saved test or the page. cloud: from zones of our engine.
-export default function LoadSummary({ target, what, form, choice = {}, errors, credit, planKind, cloud = true }) {
+// placed: the user has seen the step with the locations, before that the preselected ones are not named.
+export default function LoadSummary({ target, what, form, choice = {}, errors, credit, planKind, cloud = true, placed = true }) {
   const { t } = useLang()
-  const from = cloud
+  const places = cloud
     ? form.zones.map((z) => zoneName(t, z) + (sourcesIn(form, z) > 1 ? ` (${t('trig.sourceN', { n: sourcesIn(form, z) })})` : '')).join(', ')
     : t('zone.local')
+  const from = placed ? places : t('trig.sumFromNext')
   const valid = !errors.some((e) => ['threads', 'rampup', 'duration'].includes(e))
   const load =
     valid &&
@@ -71,7 +73,7 @@ export default function LoadSummary({ target, what, form, choice = {}, errors, c
             </div>
           ))}
       </dl>
-      {cloud && <LoadProviders zones={form.zones} />}
+      {cloud && placed && <LoadProviders zones={form.zones} />}
       <LoadCost form={form} choice={choice} errors={errors} credit={credit} planKind={planKind} cloud={cloud} />
     </>
   )
