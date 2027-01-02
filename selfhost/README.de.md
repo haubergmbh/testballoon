@@ -37,7 +37,7 @@ location / {
 
 ## Enterprise-Ausgabe
 
-Enterprise kommt 2027. [Registriere dich](https://app.testballoon.com/login/signup.php), um einen Beta-Zugang zu beantragen. Das Paket installierst du genauso. Das Skript fragt zusätzlich nach deinem
+Enterprise gibt es als Beta. [Für die Beta anmelden](https://app.testballoon.com/login/signup.php). Das Paket installierst du genauso. Das Skript fragt zusätzlich nach deinem
 Lizenzschlüssel (`tbl_...`), weil die Images von `registry.testballoon.com` kommen. Den Schlüssel erzeugst du auf
 [app.testballoon.com](https://app.testballoon.com) unter „Lizenzen“. Docker merkt ihn sich auf dem Server für spätere Updates. Trage
 denselben Schlüssel nach der ersten Anmeldung im Dashboard unter „Einstellungen“ ein, damit die Funktionen frei werden.

@@ -18,7 +18,10 @@ export function landingUrl(lang) {
 // Privacy policy of the registration: it opens in this language, or in English where it has none.
 export const privacyUrl = (registerUrl, lang) => `${registerUrl}/privacy?lang=${encodeURIComponent(lang)}`
 
-// Where the owner of a dashboard requests a license for our load test zones or beta access to Enterprise: the start page of the
+// Where the owner of a dashboard requests a license for our load test zones: the start page of the
 // TestBalloon account, behind its sign-in. Released images carry this address, so it must keep working. It names the language and
 // nothing about the dashboard.
 export const accessLink = (lang) => `https://app.testballoon.com/my/?lang=${encodeURIComponent(lang)}`
+
+// Registration for the beta of Enterprise. The same holds for this address.
+export const betaLink = (lang) => `https://app.testballoon.com/login/signup.php?lang=${encodeURIComponent(lang)}`

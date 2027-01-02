@@ -62,7 +62,7 @@ We say so openly, because you should know it before you use TestBalloon. From he
 
 This repository is the complete open source edition: one domain, one administrator, one run at a time, one weekly
 test. Hauber GmbH maintains some extensions, such as several domains, any number of schedules and reports, and offers them as the Enterprise edition.
-Enterprise is coming in 2027. [Sign up](https://app.testballoon.com/login/signup.php) to request beta access.
+Enterprise is in beta. [Sign up for the beta](https://app.testballoon.com/login/signup.php).
 
 ## What we stand for
 

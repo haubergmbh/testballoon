@@ -1980,7 +1980,7 @@ test('own runner: account shows the local admin, overview has no Moodle cards', 
   await expect(page.locator('.sqa-edition')).toHaveText(/^Open Source \S+/)
   await expect(page.locator('.sqa-footer a[href*="hauber.gmbh"]')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'TestBalloon on GitHub' })).toHaveAttribute('href', /^https:\/\/github\.com\//)
-  await expect(page.getByRole('link', { name: /^Enterprise is coming in 2027/ })).toHaveAttribute('href', 'https://app.testballoon.com/my/?lang=en')
+  await expect(page.getByRole('link', { name: 'Sign up for the beta' })).toHaveAttribute('href', 'https://app.testballoon.com/login/signup.php?lang=en')
   await page.getByRole('button', { name: 'Main menu' }).click()
   await page.locator('.sqa-menu-dropdown').getByRole('button', { name: 'Account' }).click()
   await expect(page.getByText('admin@example.com')).toBeVisible()
