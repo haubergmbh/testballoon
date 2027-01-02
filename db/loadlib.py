@@ -530,6 +530,7 @@ def clean_part(raw, params):
         "bytes": _int(raw.get("bytes"), 2**62),
         "seconds": seconds,
         "codes": _codes(raw.get("codes")),
+        **({"stopped": True} if raw.get("stopped") is True else {}),
     }
 
 
@@ -586,7 +587,9 @@ def _steps(parts):
 
 
 def merge(parts, params):
-    """(passed, kpis) of the whole run. A source without a result makes the run fail, never pass unnoticed."""
+    """(passed, kpis) of the whole run. A source without a result makes the run fail, never pass unnoticed. So does one that
+    ended early because too many requests failed."""
+    stopped = [p["seconds"] for p in parts if p.get("stopped")]
     silent = {_zone_of(s) for s in set(sources(params)) - {p["zone"] for p in parts}}
     missing = [z for z in params["zones"] if z in silent]
     total = _values(parts)
@@ -603,7 +606,7 @@ def merge(parts, params):
                 }
             )
     count = params.get("sources") or {}
-    passed = not missing and total["samples"] > 0 and total["error_pct"] <= MAX_ERROR_PCT
+    passed = not missing and not stopped and total["samples"] > 0 and total["error_pct"] <= MAX_ERROR_PCT
     kpis = {
         **total,
         "max_error_pct": MAX_ERROR_PCT,
@@ -612,7 +615,13 @@ def merge(parts, params):
         "params": {k: params.get(k) for k in ("threads", "rampup", "duration", "path", "plan")}
         | {"zone": ", ".join(z + (f" ({count[z]})" if z in count else "") for z in params["zones"])},
     }
+    if stopped:
+        kpis["stopped_s"] = round(min(stopped))
     steps, pages = _steps(parts), params.get("pages") or {}
+    if paths := params.get("paths"):  # several pages without a plan
+        kpis["params"]["path"] = ", ".join(paths)
+        kpis["by_page"] = True
+        pages = {p: p for p in paths}
     for s in steps:
         if s["name"] in pages:
             s["path"] = pages[s["name"]]

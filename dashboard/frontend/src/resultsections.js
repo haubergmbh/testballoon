@@ -185,7 +185,9 @@ function loadView(run, findings, { t, number }) {
   return {
     state: res.state,
     headline: t(res.headline),
-    detail: missing.length ? t('load.missingZones', { zones: zoneNames(t, missing.join(', ')) }) : verdict && t(verdict.key, { n: verdict.limit }),
+    detail: missing.length
+      ? t('load.missingZones', { zones: zoneNames(t, missing.join(', ')) })
+      : verdict && t(verdict.key, { n: verdict.limit, time: verdict.time }),
     partial: missing.length > 0,
     lab: t('load.lab'),
     parts: res.parts.map((p) => ({

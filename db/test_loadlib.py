@@ -104,6 +104,13 @@ def test_zones_add_up():
     ok, k = L.merge([a], params)
     assert not ok and k["missing_zones"] == ["sin"]
     assert not L.merge([a, L.clean_part(part("sin", 100, 60), params)], params)[0]
+    page = {"samples": 50, "errors": 1, "sum_ms": 500, "min_ms": 1, "max_ms": 20, "hist": {"40": 50}}
+    paged = L.clean_part({**part("nbg1"), "steps": [{"name": "/", **page}, {"name": "/shop", **page}]}, params)
+    k = L.merge([paged], {**params, "paths": ["/", "/shop"]})[1]
+    assert (k["by_page"], k["params"]["path"], [s["path"] for s in k["steps"]]) == (True, "/, /shop", ["/", "/shop"])
+    early = L.clean_part({**part("sin", 1000, 20), "seconds": 126, "stopped": True}, params)
+    ok, k = L.merge([a, early], params)
+    assert (ok, k["stopped_s"]) == (False, 126) and "stopped_s" not in L.merge([a, b], params)[1]
     assert not L.merge([L.clean_part(part(z, 0), params) for z in params["zones"]], params)[0]
 
 

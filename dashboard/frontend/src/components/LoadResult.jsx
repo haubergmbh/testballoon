@@ -33,20 +33,27 @@ const STEP_COLUMNS = [
 const STEP_FORMAT = { samples: 'int', error_pct: 'percent', avg_ms: 'ms', p95_ms: 'ms', max_ms: 'ms' }
 
 // Values of each request of an uploaded JMeter plan over all zones.
-function StepTable({ steps, target }) {
+function StepTable({ steps, target, byPage }) {
   const { t, lang } = useLang()
   const rows = useMemo(() => steps.map((s, n) => ({ ...s, n })), [steps])
   const host = targetHost(target)
+  const title = t(byPage ? 'load.pages' : 'load.steps')
   const table = useTableView(rows, STEP_COLUMNS, { storeKey: 'loadsteps', printAll: true })
   return (
     <div className="mt-3" data-part="load-steps">
-      <h3 className="h6 small sqa-muted text-uppercase">{t('load.steps')}</h3>
-      <div className="table-responsive sqa-zones-scroll" role="region" aria-label={t('load.steps')} tabIndex={0}>
+      <h3 className="h6 small sqa-muted text-uppercase">{title}</h3>
+      <div className="table-responsive sqa-zones-scroll" role="region" aria-label={title} tabIndex={0}>
         <table className="sqa-table sqa-table--flush sqa-zones">
           <thead>
             <tr>
               {STEP_COLUMNS.map((c) => (
-                <SortTh key={c.key} label={t('load.step.' + c.key)} colKey={c.key} sort={table.sort} onSort={table.toggleSort} />
+                <SortTh
+                  key={c.key}
+                  label={t(byPage && c.key === 'step' ? 'load.step.page' : 'load.step.' + c.key)}
+                  colKey={c.key}
+                  sort={table.sort}
+                  onSort={table.toggleSort}
+                />
               ))}
             </tr>
           </thead>
@@ -154,7 +161,7 @@ export default function LoadResult({ run, readOnly }) {
           />
         )}
       </div>
-      {kpis.steps && kpis.steps.length > 0 && <StepTable steps={kpis.steps} target={run.target} />}
+      {kpis.steps && kpis.steps.length > 0 && <StepTable steps={kpis.steps} target={run.target} byPage={kpis.by_page} />}
     </div>
   )
 }

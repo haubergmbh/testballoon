@@ -31,6 +31,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   You are charged to the end of the current 5-minute block, at least the minimum duration. Before the load begins, stopping is free.
 - The live view of a load test shows clearly when the load begins: a box says "No load yet" and changes to "Here we go: the load test is
   running", with the time of the start. The browser tab says it too.
+- A load test that the load service ended early because too many requests failed says so and after how many minutes.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Turbine". Below TestBalloon Turbine you see that it
   costs load test minutes and how many you have left.
