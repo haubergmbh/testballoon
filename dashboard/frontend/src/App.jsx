@@ -991,13 +991,13 @@ export default function App() {
           )
         ) : suite === 'settings' && (localInfo === undefined || !admin) ? null : suite === 'settings' ? (
           <SettingsSearch>
-            <Settings card={settingsCard} readOnly={readOnly} onAiReady={setAiReady} />
+            <Settings card={settingsCard} local={localRuns} readOnly={readOnly} onAiReady={setAiReady} />
             <Notices open={settingsCard === 'notices'} readOnly={readOnly} accountEmail={localInfo?.email} />
             {(localRuns || controlOn) && (
               <Pages
                 open={settingsCard === 'pages'}
+                view={site}
                 readOnly={readOnly}
-                managed={!localRuns}
                 intro={controlHint('pages')}
                 openSource={edition === 'edition.os'}
                 {...(readOnly ? {} : pluginTests)}

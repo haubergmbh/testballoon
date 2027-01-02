@@ -148,7 +148,7 @@ export function foldersOf(rows) {
   if (pages.length <= MANY) return []
   const found = new Map()
   for (const r of pages) {
-    const path = folderOf(r.url)
+    const path = r.part || folderOf(r.url)
     const f = found.get(path) || { path, n: 0, bad: 0 }
     f.n++
     if (['failed', 'warn', 'flaky'].includes(r.state)) f.bad++

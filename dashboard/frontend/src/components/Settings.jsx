@@ -4,6 +4,7 @@ import { useLang } from '../i18n.js'
 import AiConnection from './AiConnection.jsx'
 import { AiPromptForm } from './AiPrompt.jsx'
 import CredentialSets from './CredentialSets.jsx'
+import PageLoginHelp from './PageLoginHelp.jsx'
 import Registration from './Registration.jsx'
 import ResultsDownload from './ResultsDownload.jsx'
 import { ConnectionLight } from './ResultBlocks.jsx'
@@ -14,8 +15,8 @@ import WeeklyTest from './WeeklyTest.jsx'
 // General settings: what applies to every tool: time zone, credentials and the user's
 // AI provider. Plugins add theirs below (slot settings).
 // The settings of one tool live on its own page (ToolSettings), the domains on theirs.
-// card: the card a button elsewhere leads to, open at once.
-export default function Settings({ card = '', readOnly = false, onAiReady }) {
+// local: this dashboard runs the tests itself, so the account also opens the pages for the tests. card: the card a button elsewhere leads to, open at once.
+export default function Settings({ card = '', local = false, readOnly = false, onAiReady }) {
   const { t } = useLang()
   const [ai, setAi] = useState(null) // the stored AI provider
   const loadAi = useCallback(
@@ -35,6 +36,7 @@ export default function Settings({ card = '', readOnly = false, onAiReady }) {
       <TimeZone readOnly={readOnly} />
       <WeeklyTest readOnly={readOnly} />
       <SettingsCard title={t('rs.credentials')} words="credentials">
+        {local && <PageLoginHelp />}
         <CredentialSets />
       </SettingsCard>
       <SettingsCard

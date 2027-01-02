@@ -44,7 +44,15 @@ class SiteRequests:
                     return 400, {"error": "bad request"}
                 kept, refused = self._speclib(pagelib.set_excluded, body["domain"], body.get("text") or "", self._session_userid() or "")
                 return 200, {"status": "ok", "exclude": kept, "refused": refused[:20]}
-            added, refused = self._speclib(pagelib.add, body.get("text") or "", domains, self._session_userid() or "")
+            if path == "/api/pages/active":
+                urls = body.get("urls")
+                if not isinstance(urls, list) or not isinstance(body.get("active"), bool):
+                    return 400, {"error": "bad request"}
+                return 200, {"status": "ok", "changed": self._speclib(pagelib.set_active, urls, body["active"], domains, self._session_userid() or "")}
+            domain = body.get("domain") or ""
+            if domain and domain not in domains:
+                return 400, {"error": "bad request"}
+            added, refused = self._speclib(pagelib.add, body.get("text") or "", domains, self._session_userid() or "", domain)
             return 200, {"status": "ok", "added": added, "refused": refused[:20]}
 
         self._pages_answer(work)

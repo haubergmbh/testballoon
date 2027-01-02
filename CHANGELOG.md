@@ -7,7 +7,10 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
   EU, and combine them in one test. New: Falkenstein, Paris, Amsterdam, Warsaw, Northern Virginia, Singapore, São Paulo, Cape Town,
   Mumbai, Tokyo and Sydney, as far as your engine offers them.
-- Function test with the page list: when no pages are entered for the chosen domain, the start dialog says so and leads to the list.
+- Settings, "Pages for the tests": one list per website, each page with a switch. Pages that tests found are in the same list. A search,
+  filters and switches for all matches help with long lists. The start page always belongs to the list, and the accounts moved to
+  "Test accounts".
+- Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 
 ## 0.1.81
 

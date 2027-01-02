@@ -118,7 +118,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
     noSpecs ||
     domains === null ||
     !url.trim() ||
-    (qa && (!spec || (spec === PAGES && !count))) ||
+    (qa && !spec) ||
     (last ? errors : at === 'Test' ? atValues(errors) : atPlaces(errors)).length > 0 ||
     (isLoad && last && agreed !== loadValues)
   const submit = (e) => {

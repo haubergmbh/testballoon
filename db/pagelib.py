@@ -4,7 +4,7 @@ import re
 from urllib.parse import urlsplit
 
 LIST_PATH = "/api/pages"
-POST_PATHS = ("/api/pages/add", "/api/pages/remove", "/api/pages/exclude")
+POST_PATHS = ("/api/pages/add", "/api/pages/remove", "/api/pages/active", "/api/pages/exclude")
 MAX_LENGTH = 2000
 MAX_PAGES = 5000  # what one run takes (runner/modules/util.mjs); a technical bound, far above any list kept by hand
 # Seconds one page may take in a run, so that a long list does not end in a timeout.
@@ -28,22 +28,44 @@ def clean(url, domains):
     return f"https://{parts.hostname}{parts.path or '/'}" + ("?" + parts.query if parts.query else "") if ok else ""
 
 
-def add(conn, text, domains, user):
-    """Store the addresses of a text, one per line or separated by spaces. Returns (new ones, the refused lines)."""
+def _store(cur, url, user, found):
+    """Put a page on the list, or switch it on again. True when that changed anything."""
+    cur.execute(
+        "INSERT INTO site_page (domain, url, created_by, found) VALUES (%s, %s, %s, %s)"
+        " ON CONFLICT (url) DO UPDATE SET active = true WHERE NOT site_page.active",
+        (urlsplit(url).hostname, url, str(user)[:64], found),
+    )
+    return cur.rowcount > 0
+
+
+def add(conn, text, domains, user, domain=""):
+    """Store the addresses of a text, one per line or separated by spaces. Returns (new ones, the refused lines).
+    domain: the website in view; then a path such as /shop is enough, and pages of other websites are refused."""
+    domains = {domain} if domain else domains
     good, bad = {}, []
     for word in str(text).split():
-        url = clean(word, domains)
+        url = clean(f"https://{domain}{word}" if domain and word.startswith("/") and not word.startswith("//") else word, domains)
         if url:
-            good[url] = urlsplit(url).hostname
+            good[url] = True
         else:
             bad.append(word[:200])
-    added = 0
     with conn.cursor() as cur:
-        for url, domain in good.items():
-            cur.execute("INSERT INTO site_page (domain, url, created_by) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING", (domain, url, str(user)[:64]))
-            added += cur.rowcount
+        added = sum(_store(cur, url, user, False) for url in good)
     conn.commit()
     return added, bad
+
+
+def set_active(conn, urls, active, domains, user):
+    """Switch pages on or off. A page a test found joins the list when it is switched on. Returns how many changed."""
+    good = {u for u in (clean(url, domains) for url in urls[:MAX_PAGES]) if u}
+    with conn.cursor() as cur:
+        if active:
+            n = sum(_store(cur, url, user, True) for url in sorted(good))
+        else:
+            cur.execute("UPDATE site_page SET active = false WHERE active AND url = ANY(%s)", (sorted(good),))
+            n = cur.rowcount
+    conn.commit()
+    return n
 
 
 def remove(conn, urls):
@@ -54,10 +76,11 @@ def remove(conn, urls):
     return n
 
 
-def listing(conn):
+def listing(conn, active=True):
+    """The pages the tests check, or those that are switched off. found: a test found the page, nobody typed it in."""
     with conn.cursor() as cur:
-        cur.execute("SELECT url, domain FROM site_page ORDER BY domain, url")
-        return [{"url": r[0], "domain": r[1]} for r in cur.fetchall()]
+        cur.execute("SELECT url, domain, found FROM site_page WHERE active = %s ORDER BY domain, url", (active,))
+        return [{"url": r[0], "domain": r[1], **({"found": True} if r[2] else {})} for r in cur.fetchall()]
 
 
 MAX_PATTERNS, MAX_PATTERN = 50, 200  # as in runner/lib/page-rules.mjs
@@ -97,36 +120,51 @@ def excluded(conn, domain):
 
 
 FOUND_RUNS = 20  # the latest runs that are looked at for pages they found
-MAX_FOUND = 200
+MAX_FOUND = 1000
+
+
+def _reached(pages, suite):
+    """(address, title, only after sign-in) of each page a run could open."""
+    for page in pages if isinstance(pages, list) else []:
+        if not isinstance(page, dict):
+            continue
+        if suite == "scope":
+            states = page.get("states") if isinstance(page.get("states"), dict) else {}
+            if "open" in states.values():
+                yield page.get("url"), str(page.get("title") or "")[:200], states.get("guest") != "open"
+        elif page.get("scores") and not page.get("error") if suite == "lighthouse" else page.get("state") == "ok" and not page.get("role"):
+            yield page.get("url"), "", False
 
 
 def found(conn, domains):
-    """Pages that the latest runs found by following links and that a guest can open, without the entered ones and start pages.
-    Only suggestions: nothing uses them before the user picks them."""
+    """(pages, titles): what the latest runs reached by following links, without the stored pages and start pages, and the known titles of all.
+    Only suggestions: nothing uses them before the user switches them on. login: a guest did not see the page."""
     with conn.cursor() as cur:
         cur.execute("SELECT url FROM site_page")
         known = {r[0] for r in cur.fetchall()}
         cur.execute(
-            "SELECT CASE WHEN suite = 'lighthouse' THEN kpis->'pages' ELSE checks END, suite FROM qa_runs"
-            " WHERE suite IN ('lighthouse', 'accessibility') AND NOT hidden ORDER BY created_at DESC LIMIT %s",
+            "SELECT CASE WHEN suite = 'lighthouse' THEN kpis->'pages' WHEN suite = 'scope' THEN kpis->'roles'->'pages' ELSE checks END, suite FROM qa_runs"
+            " WHERE (suite IN ('lighthouse', 'accessibility') OR suite = 'scope' AND kpis->'roles' IS NOT NULL) AND NOT hidden"
+            " ORDER BY created_at DESC LIMIT %s",
             (FOUND_RUNS,),
         )
         rows = cur.fetchall()
-    out = {}
+    out, titles = {}, {}
     for pages, suite in rows:
-        for page in pages if isinstance(pages, list) else []:
-            if not isinstance(page, dict):
+        for address, title, login in _reached(pages, suite):
+            url = clean(address, domains)
+            if not url:
                 continue
-            usable = page.get("scores") and not page.get("error") if suite == "lighthouse" else page.get("state") == "ok" and not page.get("role")
-            url = clean(page.get("url"), domains) if usable else ""
-            if url and url not in known and urlsplit(url).path + urlsplit(url).query != "/":
-                out[url] = urlsplit(url).hostname
-    return [{"url": url, "domain": out[url]} for url in sorted(out)[:MAX_FOUND]]
+            if title:
+                titles.setdefault(url, title)
+            if url not in known and urlsplit(url).path + urlsplit(url).query != "/":
+                out[url] = out.get(url, True) and login
+    return [{"url": url, "domain": urlsplit(url).hostname, **({"login": True} if out[url] else {})} for url in sorted(out)[:MAX_FOUND]], titles
 
 
 def of_domain(conn, domain):
     with conn.cursor() as cur:
-        cur.execute("SELECT url FROM site_page WHERE domain = %s ORDER BY url LIMIT %s", (domain, MAX_PAGES))
+        cur.execute("SELECT url FROM site_page WHERE domain = %s AND active ORDER BY url LIMIT %s", (domain, MAX_PAGES))
         return [r[0] for r in cur.fetchall()]
 
 

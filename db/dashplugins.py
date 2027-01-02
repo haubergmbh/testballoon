@@ -94,7 +94,7 @@ run_uuids) returns how many files of them lie where the dashboard cannot delete 
 
 Contract v23 ("api": 23.2, dashboard only): the start page of a section shows the last run and the list of runs, a result
 has a page of its own. New slots of the browser side: start-options (tests of the one start dialog), export-actions (menu "Export" of a
-result), report-actions (rows of the page "Reports"), pages-bar (list of entered pages); ui.page takes addTest. section-bar stands only
+result), report-actions (rows of the page "Reports"), pages-bar (list of entered pages, with the domain in view); ui.page takes addTest. section-bar stands only
 on a result page, saved-tests on the page "Tests"; both are deprecated.
 
 Contract v24 ("api": 24.6, dashboard only): crawl of start_unattended takes "max_depth", how many links away from the given

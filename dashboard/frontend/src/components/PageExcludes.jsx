@@ -4,8 +4,8 @@ import { useLang } from '../i18n.js'
 import { FieldLabel } from './Help.jsx'
 
 // Paths no run follows when it looks for pages, such as /old/*: one list per domain for all sections.
-// domain: the one of this form, else the user chooses among several.
-export default function PageExcludes({ domain = '', readOnly = false }) {
+// domain: the one of this form, else the user chooses among several. onSaved: called with the stored list.
+export default function PageExcludes({ domain = '', readOnly = false, onSaved = null }) {
   const { t } = useLang()
   const id = useId()
   const [lists, setLists] = useState(null) // {domain: [pattern]}
@@ -37,6 +37,7 @@ export default function PageExcludes({ domain = '', readOnly = false }) {
       const r = await api.pagesExclude(at, text)
       if (r.status !== 'ok') throw new Error('refused')
       setLists({ ...lists, [at]: r.exclude })
+      if (onSaved) onSaved(r.exclude)
       setText([...r.exclude, ...r.refused].join('\n'))
       setNote({ ok: !r.refused.length, refused: r.refused })
     } catch {
