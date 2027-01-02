@@ -15,7 +15,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   how many minutes it uses at most. The locations are tiles below a larger map.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
-- The maps have the same light colours in the dark appearance, so countries and names are easy to read.
+- In the dark appearance the maps show light land on a dark sea, so countries and names are easy to read.
 - TestBalloon Turbine now names the locations, so new ones appear without an update of the dashboard.
 - While a load test waits, a source without a server says "Waits for a free slot" instead of "being prepared".
 - Load tests with TestBalloon Turbine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
