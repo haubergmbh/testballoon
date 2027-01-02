@@ -1,6 +1,6 @@
 /* TestBalloon dashboard. Sand/off-white surfaces, black text, brown used sparingly for primary
    actions. Layout: sticky top main-nav, left section sidebar on desktop, fixed bottom bar on phones. */
-/* Land, names and points of the maps keep their light colours in the dark appearance, only the sea is dark (see .sqa-mapframe). */
+/* Names and points of the maps keep their light colours in the dark appearance: the land is light there, the sea dark (.sqa-mapframe). */
 .sqa-mapframe-box > *,
 :root {
   --tb-paper: #f6f2eb;
@@ -2998,6 +2998,9 @@ button.sqa-site-button:hover,
 }
 [data-bs-theme='dark'] .sqa-mapframe .sqa-map {
   --tb-map-sea: #1a1815;
+  --tb-map-land: #d6ccbe;
+  --tb-map-line: #bdb2a2;
+  --tb-map-home: #c6ae9b;
   --tb-map-edge: #443e37;
 }
 /* Seen on the light land and on the dark sea. */
@@ -3015,6 +3018,9 @@ button.sqa-site-button:hover,
 }
 [data-bs-theme='dark'][data-contrast='high'] .sqa-mapframe .sqa-map {
   --tb-map-sea: #000;
+  --tb-map-land: #e6ddd0;
+  --tb-map-line: #6b6258;
+  --tb-map-home: #d8c3b3;
   --tb-map-edge: #9a9083;
   --tb-field: #7d756a;
 }
