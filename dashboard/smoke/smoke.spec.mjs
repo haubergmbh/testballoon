@@ -3106,7 +3106,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await expect(dialog.getByRole('checkbox', { name: /Frankfurt/ })).toHaveCount(0) // closed
   await germany.click()
   await expect(dialog.getByRole('group', { name: 'EU (excl. Germany)' }).getByRole('checkbox')).toHaveCount(2)
-  await expect(dialog.getByText(/^Your settings only go to the locations you choose/)).toBeVisible()
+  await expect(dialog.getByText(/^Your settings and test data only go to the locations you choose/)).toBeVisible()
   await dialog.getByRole('checkbox', { name: /Frankfurt/ }).check()
   await more('Frankfurt')
   await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click() // on the map

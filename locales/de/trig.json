@@ -51,7 +51,7 @@
   "trig.level.de": "Deutschland",
   "trig.level.eu": "EU (exkl. Deutschland)",
   "trig.level.world": "Weltweit außerhalb der EU",
-  "trig.zoneData": "Deine Einstellungen gehen nur an die von dir gewählten Standorte und an TestBalloon auf Servern von Hetzner in Deutschland.",
+  "trig.zoneData": "Deine Einstellungen und Testdaten gehen nur an die von dir gewählten Standorte und an TestBalloon auf Servern von Hetzner in Deutschland.",
   "trig.cloud.hetzner": "Hetzner",
   "trig.cloud.scaleway": "Scaleway",
   "trig.cloud.bunny": "bunny.net",
