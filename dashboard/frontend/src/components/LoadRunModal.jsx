@@ -133,7 +133,7 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
                   {Object.entries(loadBounds(choice)).map(([k, [min, max]]) => (
                     <div className="col-sm-4" key={k}>
                       <FieldLabel htmlFor={'load-' + k} className="small" help={t('help.load.' + k)}>
-                        {t('rs.' + k, { max })}
+                        {t('rs.' + k, { min, max })}
                       </FieldLabel>
                       <input
                         id={'load-' + k}

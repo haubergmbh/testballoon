@@ -165,11 +165,11 @@ test('place on the map: own choice, then the address, then the estimate; never t
 })
 
 test('start with several zones', () => {
-  const form = { threads: 2, rampup: 0, duration: 61, zones: ['nbg1', 'sin'], path: '/a', plan: '' }
+  const form = { threads: 3, rampup: 0, duration: 61, zones: ['nbg1', 'sin'], path: '/a', plan: '' }
   assert.deepEqual(loadErrors(form), [])
-  assert.deepEqual(loadPayload(form), { threads: 2, rampup: 0, duration: 61, zones: ['nbg1', 'sin'], path: '/a' })
+  assert.deepEqual(loadPayload(form), { threads: 3, rampup: 0, duration: 61, zones: ['nbg1', 'sin'], path: '/a' })
   assert.equal(loadPayload({ ...form, plan: 'rec-uuid' }).path, undefined)
-  assert.deepEqual(loadErrors({ ...form, threads: 1 }), ['fewUsers'])
+  assert.deepEqual(loadErrors({ ...form, threads: 1 }), ['threads'])
   assert.deepEqual(loadErrors({ ...form, zones: [] }), ['zones'])
   assert.deepEqual(minutesNote(form), { key: 'trig.loadMinutes', n: 4 })
   assert.deepEqual(minutesNote(form, 4), { key: 'trig.loadLeft', n: 4, left: 4 })

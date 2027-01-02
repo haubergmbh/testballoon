@@ -21,13 +21,15 @@ _ZONE_RE = re.compile(r"[a-z0-9]{2,12}")
 ZONES_MAX = 3  # of one load test
 SOURCES_MAX = 3  # per zone; how many the engine really offers it says itself
 USERS_PER_SOURCE = 500
-BOUNDS = {"threads": (1, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, 3600), "duration": (1, 3600)}  # as in the engine
+USERS_MIN = 3  # of one load test, all sources together
+DURATION_MIN_S = 60
+BOUNDS = {"threads": (USERS_MIN, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, 3600), "duration": (DURATION_MIN_S, 3600)}
 LIMIT = {"users": USERS_PER_SOURCE, "minutes": 15}  # of one load test in our engine; the support raises it per account
 DEFAULTS = {"threads": 10, "rampup": 10, "duration": 60}  # without stored settings, as in settingsdefaults.js
 RUNNER_PLACE_KEY = "runner_place"  # dash_kv: belongs to this installation, never exported
-# Preview on the dashboard's own runner, also in the open source edition. The runner checks the same limits.
+# Preview on the dashboard's own runner, also in the open source edition. The runner checks the upper limits too.
 LOCAL_ZONE = "local"
-PREVIEW_BOUNDS = {"threads": (1, 100), "duration": (10, 600)}
+PREVIEW_BOUNDS = {"threads": (USERS_MIN, 100), "duration": (DURATION_MIN_S, 600)}
 PREVIEW_RAMPUP_S = 10
 LOAD_PER_SOURCE = 25_000  # users × steps one container carries without slowing down itself
 MAX_ERROR_PCT = 5  # share of failed requests up to which a load test still passes

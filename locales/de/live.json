@@ -2,7 +2,7 @@
   "live.title": "Live-Ansicht",
   "live.phase.waiting": "Der Lasttest wartet",
   "live.phase.starting": "Der Lasttest startet",
-  "live.startHint": "Bis der Test beginnt, kann es bis zu 10 Minuten dauern. Gezählt wird nur die Testdauer. Stoppst du vorher, kostet der Test nichts.",
+  "live.startHint": "Bis der Test beginnt, kann es bis zu 10 Minuten dauern. Gezählt wird nur die Testdauer. Kosten entstehen erst, wenn der Test wirklich beginnt.",
   "live.phase.running": "Der Lasttest läuft",
   "live.phase.saving": "Das Ergebnis wird gespeichert",
   "live.phase.cancelling": "Der Lasttest wird gestoppt",

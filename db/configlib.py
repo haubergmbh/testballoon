@@ -19,6 +19,8 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
+import loadlib
+
 RUN_KINDS = ("qa", "performance", "security", "accessibility", "lighthouse")
 PARAMDIM = "paramdimensions"
 KINDS = RUN_KINDS + (PARAMDIM,)
@@ -197,11 +199,11 @@ def normalize(kind, config, managed=False, max_urls=MAX_CRAWLER_URLS):
             errors["schedule_time"] = "invalid"
         _zone(config, managed, errors)
     elif kind == "performance":
-        if not 1 <= _int(config.get("threads"), 0) <= 500:
+        if not loadlib.USERS_MIN <= _int(config.get("threads"), 0) <= 500:
             errors["threads"] = "range"
         if not 0 <= _int(config.get("rampup"), -1) <= 3600:
             errors["rampup"] = "range"
-        if not 1 <= _int(config.get("duration"), 0) <= 3600:
+        if not loadlib.DURATION_MIN_S <= _int(config.get("duration"), 0) <= 3600:
             errors["duration"] = "range"
         _zone(config, managed, errors)
     elif kind == "security":
@@ -266,9 +268,9 @@ def normalize(kind, config, managed=False, max_urls=MAX_CRAWLER_URLS):
         "schedule_time": str(config.get("schedule_time") or ""),
         "zone": str(config.get("zone") or ""),
         "target_path": str(config.get("target_path", "/") if config.get("target_path") is not None else "/"),
-        "threads": max(1, min(500, _int(config.get("threads"), 10))),
+        "threads": max(loadlib.USERS_MIN, min(500, _int(config.get("threads"), 10))),
         "rampup": max(0, min(3600, _int(config.get("rampup"), 10))),
-        "duration": max(1, min(3600, _int(config.get("duration"), 60))),
+        "duration": max(loadlib.DURATION_MIN_S, min(3600, _int(config.get("duration"), 60))),
         "form_factor": str(config.get("form_factor") or ""),
         "categories": _cats(config.get("categories")),
         "budgets": budgets,
@@ -316,9 +318,9 @@ def shape(entry, has_password):
         "schedule_time": str(e.get("schedule_time") or ""),
         "zone": str(e.get("zone") or ""),
         "target_path": str(e.get("target_path") if e.get("target_path") is not None else "/"),
-        "threads": _int(e.get("threads"), 10),
+        "threads": max(loadlib.USERS_MIN, _int(e.get("threads"), 10)),  # stored before there was a minimum
         "rampup": _int(e.get("rampup"), 10),
-        "duration": _int(e.get("duration"), 60),
+        "duration": max(loadlib.DURATION_MIN_S, _int(e.get("duration"), 60)),
         "form_factor": str(e.get("form_factor") or "mobile"),
         "categories": [c for c in (e.get("categories") or []) if c],
         "budgets": e.get("budgets") if isinstance(e.get("budgets"), dict) else {},

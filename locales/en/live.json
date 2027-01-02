@@ -2,7 +2,7 @@
   "live.title": "Live view",
   "live.phase.waiting": "The load test is waiting",
   "live.phase.starting": "The load test is starting",
-  "live.startHint": "It can take up to 10 minutes until the test begins. Only the test time counts. If you stop before that, the test costs nothing.",
+  "live.startHint": "It can take up to 10 minutes until the test begins. Only the test time counts. Costs only arise once the test really begins.",
   "live.phase.running": "The load test is running",
   "live.phase.saving": "The result is being saved",
   "live.phase.cancelling": "The load test is being stopped",

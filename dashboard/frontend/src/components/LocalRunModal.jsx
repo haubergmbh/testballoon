@@ -232,10 +232,21 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                           <FieldLabel htmlFor="lr-from" className="small" help={t('help.load.from')}>
                             {t('trig.from')}
                           </FieldLabel>
-                          <select id="lr-from" className="form-select" value={cloud ? 'cloud' : 'own'} onChange={(e) => setCloud(e.target.value === 'cloud')}>
+                          <select
+                            id="lr-from"
+                            className="form-select"
+                            value={cloud ? 'cloud' : 'own'}
+                            onChange={(e) => setCloud(e.target.value === 'cloud')}
+                            aria-describedby={cloud ? 'lr-from-note' : undefined}
+                          >
                             <option value="own">{t('trig.fromOwn')}</option>
                             <option value="cloud">{t('trig.fromCloud')}</option>
                           </select>
+                          {cloud && (
+                            <p id="lr-from-note" className="small sqa-muted mt-1 mb-0">
+                              {choice.minutes == null ? t('trig.cloudPaid') : t('trig.cloudPaidLeft', { n: choice.minutes })}
+                            </p>
+                          )}
                         </div>
                       )}
                       {cloud && plans.length > 0 && (
@@ -257,7 +268,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                         {Object.entries(bounds).map(([k, [min, max]]) => (
                           <div className={cloud ? 'col-sm-4' : 'col-sm-6'} key={k}>
                             <FieldLabel htmlFor={'lr-' + k} className="small" help={t('help.load.' + k)}>
-                              {cloud ? t('rs.' + k, { max }) : t('trig.preview.' + k, { max })}
+                              {t((cloud ? 'rs.' : 'trig.preview.') + k, { min, max })}
                             </FieldLabel>
                             <input
                               id={'lr-' + k}

@@ -66,7 +66,7 @@
   "help.notices.email": "An diese Adresse gehen die Hinweise. Sie gilt erst, wenn der Link in der ersten Mail bestätigt ist. Praktisch ist eine Adresse, die mehrere im Team lesen.",
   "help.monitor.domain": "Die Website, die überwacht wird. Zur Auswahl stehen die Domains, die du unter „Domains“ bestätigt hast.",
   "help.load.plan": "Eine einzelne Seite oder ein gespeicherter Ablauf, etwa eine Aufnahme oder ein JMeter-Plan. Eine Seite reicht für den Anfang. Ein Ablauf zeigt, wie sich mehrere Schritte unter Last verhalten.",
-  "help.load.from": "Der eigene Runner läuft auf deinem Server und eignet sich für kleine Tests. Die Zonen von TestBalloon rufen deine Website von außen auf, so wie echte Besucher.",
+  "help.load.from": "Der lokale Lastgenerator läuft auf deinem eigenen Server, eignet sich für kleine Tests und verbraucht keine Lasttest-Minuten. Die TestBalloon Cloud-Engine ruft deine Website von außen auf, so wie echte Besucher, und verbraucht Lasttest-Minuten.",
   "help.tests.spec": "Der Test, der jetzt laufen soll. Gespeicherte Tests legst du unter „Gespeicherte Tests“ an.",
   "help.tests.planFiles": "Die .jmx-Datei speicherst du in JMeter. Liest dein Plan Werte aus CSV-Dateien, wähle diese gleich mit aus.",
   "help.ignore.reason": "Der Grund steht später in der Liste der ausgeblendeten Befunde. So wissen alle, warum er dort ist.\nBeispiel: Wird mit dem neuen Theme behoben",
