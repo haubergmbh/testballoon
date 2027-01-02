@@ -26,6 +26,7 @@ import LoadLimit from './LoadLimit.jsx'
 import LoadSummary from './LoadSummary.jsx'
 import { StepsFoot, StepsHead } from './Steps.jsx'
 import ZoneChoice from './ZoneChoice.jsx'
+import { lacksPages } from '../pagecount.js'
 import { LOCAL_ZONE } from '../zones.js'
 
 const PAGES = 'pages' // the choice "entered pages" beside the saved tests
@@ -33,8 +34,8 @@ const PAGES = 'pages' // the choice "entered pages" beside the saved tests
 // Start dialog of the local runner: the address (of the saved test, else the site in view), for QA also the saved test, for
 // the load test its few values, or the zones of our engine once it is connected. The server checks the
 // domain proof again; proven domains are offered here. A load test is started in steps, the locations only for our engine. only: 'pages' or 'saved' = the kind of QA test chosen in chooser.
-// onAddTest: opens the templates, null = the user may not add tests.
-export default function LocalRunModal({ pending, only = '', chooser = null, label, onConfirm, onCancel, onOpenView, onAddTest = null }) {
+// onAddTest: opens the templates, null = the user may not add tests. onAddPages: opens the page list, null = the user may not change it.
+export default function LocalRunModal({ pending, only = '', chooser = null, label, onConfirm, onCancel, onOpenView, onAddTest = null, onAddPages = null }) {
   const { t } = useLang()
   const qa = pending.kind === 'qa'
   const isLoad = pending.kind === 'performance'
@@ -52,6 +53,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
   const [picked, setSpec] = useState(pending.spec)
   const spec = only === 'pages' ? PAGES : picked
   const [pages, setPages] = useState([]) // entered by the user, of every domain
+  const [pagesRead, setPagesRead] = useState(false)
   const [withPages, setWithPages] = useState(true)
 
   useEffect(() => {
@@ -65,7 +67,10 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
     if (!isLoad)
       api
         .pages()
-        .then((r) => setPages(r.pages || []))
+        .then((r) => {
+          setPages(r.pages || [])
+          setPagesRead(true)
+        })
         .catch(() => {})
     if (isLoad) {
       api
@@ -99,6 +104,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
   const loadValues = JSON.stringify([load, cloud, url, plan])
   const count = pages.filter((p) => p.domain === targetHost(url.trim())).length
   const noSpecs = qa && specs !== null && specs.length === 0 && !pages.length
+  const noPages = qa && spec === PAGES && pagesRead && domains !== null && lacksPages(pages, url)
   const steps = !isLoad ? [] : cloud ? ['Test', 'Places', 'Start'] : ['Test', 'Start']
   const at = isLoad ? steps[step] : 'Test'
   const last = step >= steps.length - 1
@@ -197,6 +203,20 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                       </div>
                     ))}
                   <PagesNote kind={pending.kind} entered={withPages ? count : 0} />
+                  <div role="status">
+                    {noPages && (
+                      <p className="small mt-2 mb-0">
+                        {t('pages.missing', { domain: targetHost(url.trim()) })}{' '}
+                        {onAddPages ? (
+                          <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={onAddPages}>
+                            {t('pages.add')}
+                          </button>
+                        ) : (
+                          t('pages.missingAdmin')
+                        )}
+                      </p>
+                    )}
+                  </div>
                   {domains !== null && domains.length === 0 && (
                     <div className="small mt-2">
                       {t('run.noDomain')}{' '}

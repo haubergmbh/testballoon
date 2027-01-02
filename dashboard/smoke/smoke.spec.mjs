@@ -4539,3 +4539,33 @@ test('action menu: stays at its button when content above it loads later', async
   })
   await expect(menu.getByRole('button').first()).toBeInViewport({ ratio: 1 })
 })
+
+test('page list without a page on the chosen domain: the dialog says why it cannot start and opens the list', async ({ page }) => {
+  await pinEnglish(page)
+  await page.route('**/api/config', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), managed: false, auth: 'local', control: false, runner: true, edition: 'os', plugins: [], features: [] },
+    })
+  })
+  const proven = (domain) => ({ domain, verified_at: 1766000000, checked_at: 1766000000 })
+  await page.route('**/api/target/list', (route) =>
+    route.fulfill({ json: { file: 'x.txt', targets: [proven('shop.example.com'), proven('app.example.com')] } }),
+  )
+  await page.goto(BASE + 'qa')
+  await page.getByRole('button', { name: 'Start test' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('radio', { name: /^Page list/ }).check()
+  const go = dialog.locator('button[type=submit]')
+  const why = dialog.getByText('No pages are entered for shop.example.com yet')
+  await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('app.example.com')
+  await expect(why).toHaveCount(0)
+  await expect(go).toBeEnabled()
+  await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('shop.example.com')
+  await expect(why).toBeVisible()
+  await expect(go).toBeDisabled()
+  await dialog.getByRole('button', { name: 'Add pages' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Add pages' })).toBeVisible()
+})
