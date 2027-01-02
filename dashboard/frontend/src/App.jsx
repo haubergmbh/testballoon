@@ -481,6 +481,7 @@ export default function App() {
     onNeedProof,
     onOpenView: openView,
     onAddTest: admin && !readOnly ? addTest : null,
+    onAddPages: admin && !readOnly ? () => openSettings('pages') : null,
     onStarted: runStarted,
     onEnded: runEnded,
     view: site,
@@ -994,6 +995,7 @@ export default function App() {
             <Notices open={settingsCard === 'notices'} readOnly={readOnly} accountEmail={localInfo?.email} />
             {(localRuns || controlOn) && (
               <Pages
+                open={settingsCard === 'pages'}
                 readOnly={readOnly}
                 managed={!localRuns}
                 intro={controlHint('pages')}

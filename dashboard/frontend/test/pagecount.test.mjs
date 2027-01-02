@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { folderOf, foldersOf } from '../src/checks.js'
-import { findsPages, pageMinutes, pickable, runTime, validCount } from '../src/pagecount.js'
+import { findsPages, lacksPages, pageMinutes, pickable, runTime, validCount } from '../src/pagecount.js'
 import { pageWithMost } from '../src/resultsections.js'
 
 test('any number up to the limit of the edition; the time grows with the pages', () => {
@@ -52,4 +52,12 @@ test('pages to pick: only those of the domain, none without a list', () => {
     ['https://a.example/x'],
   )
   assert.deepEqual(pickable(undefined, 'a.example'), [])
+})
+
+test('page list without a page on the chosen domain: the start dialog has to say so', () => {
+  const pages = [{ url: 'https://a.example/x', domain: 'a.example' }]
+  assert.equal(lacksPages(pages, 'https://a.example/'), false)
+  assert.equal(lacksPages(pages, ' https://b.example/start '), true)
+  assert.equal(lacksPages([], 'a.example'), true)
+  assert.equal(lacksPages(pages, ''), false, 'no address yet')
 })

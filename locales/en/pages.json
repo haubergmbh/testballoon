@@ -37,5 +37,7 @@
   "pages.excludeRefused": "Not saved: {list}",
   "pages.findWhere": "Change this in the settings of this section.",
   "pages.suite": "Entered pages are checked as well ({n}).",
-  "pages.test": "Entered pages ({n}): are they reachable?"
+  "pages.test": "Entered pages ({n}): are they reachable?",
+  "pages.missing": "No pages are entered for {domain} yet, so the test cannot start.",
+  "pages.missingAdmin": "An administrator can add them in the settings."
 }

@@ -19,7 +19,16 @@ const hintHidden = () => {
 
 // General settings, section "Pages for the tests": one list for all sections and the account that opens them.
 // managed: the account is that of the browser test settings, intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar). openSource: may show the note on Enterprise.
-export default function Pages({ readOnly = false, managed = false, intro = '', start = null, canStart = false, targetUuid = '', openSource = false }) {
+export default function Pages({
+  open = false,
+  readOnly = false,
+  managed = false,
+  intro = '',
+  start = null,
+  canStart = false,
+  targetUuid = '',
+  openSource = false,
+}) {
   const { t, lang } = useLang()
   const [data, setData] = useState(null)
   const [text, setText] = useState('')
@@ -82,7 +91,7 @@ export default function Pages({ readOnly = false, managed = false, intro = '', s
   const found = (!readOnly && data?.found) || []
 
   return (
-    <SettingsCard id="pages" title={t('pages.title')} words="pages">
+    <SettingsCard id="pages" title={t('pages.title')} words="pages" defaultOpen={open}>
       <p className="sqa-muted">{intro || t('pages.intro')}</p>
       {failed && (
         <div className="alert alert-danger py-2" role="alert">

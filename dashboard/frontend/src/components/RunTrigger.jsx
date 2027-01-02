@@ -54,6 +54,7 @@ export function useRunTrigger({
   onNeedProof,
   onOpenView,
   onAddTest = null,
+  onAddPages = null,
   onStarted,
   onEnded,
   view = '',
@@ -254,6 +255,13 @@ export function useRunTrigger({
             (() => {
               setPending(null)
               onAddTest()
+            })
+          }
+          onAddPages={
+            onAddPages &&
+            (() => {
+              setPending(null)
+              onAddPages()
             })
           }
         />

@@ -37,5 +37,7 @@
   "pages.excludeRefused": "Nicht übernommen: {list}",
   "pages.findWhere": "Das änderst du in den Einstellungen dieses Bereichs.",
   "pages.suite": "Eingetragene Seiten werden mitgeprüft ({n}).",
-  "pages.test": "Eingetragene Seiten ({n}): Sind sie erreichbar?"
+  "pages.test": "Eingetragene Seiten ({n}): Sind sie erreichbar?",
+  "pages.missing": "Für {domain} sind noch keine Seiten eingetragen, deshalb lässt sich der Test nicht starten.",
+  "pages.missingAdmin": "Das kann ein Administrator in den Einstellungen nachholen."
 }
