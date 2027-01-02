@@ -3,6 +3,8 @@
   "live.phase.waiting": "Noch läuft keine Last",
   "live.phase.starting": "Gleich geht’s los",
   "live.startHint": "Die Standorte werden vorbereitet. Das dauert meist etwa 2 Minuten, selten bis zu 10.",
+  "live.startsIn": "Die Last beginnt in {n} Sekunden.",
+  "live.startsNow": "Die Last beginnt gleich.",
   "live.phase.begins": "Los geht’s: Der Lasttest läuft",
   "live.freeUntil": "Bis es losgeht, kostet der Test nichts.",
   "live.stopFree": "Kostenlos abbrechen",

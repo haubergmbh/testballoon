@@ -3,6 +3,8 @@
   "live.phase.waiting": "No load yet",
   "live.phase.starting": "About to start",
   "live.startHint": "The locations are being prepared. This usually takes about 2 minutes, rarely up to 10.",
+  "live.startsIn": "The load starts in {n} seconds.",
+  "live.startsNow": "The load starts any moment.",
   "live.phase.begins": "Here we go: the load test is running",
   "live.freeUntil": "Until it starts, the test costs nothing.",
   "live.stopFree": "Stop for free",

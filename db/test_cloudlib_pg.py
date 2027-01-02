@@ -477,6 +477,28 @@ def test_the_waiting_of_a_stopped_load_test_stays_readable():
     c.close()
 
 
+def test_seconds_until_the_load_begins():
+    engine, answers, _ = start()
+    save(engine)
+    c = connect()
+    ids = runnerq.create(c, "loadtest", "https://app.example.com/", {"zones": ["ash"]}, "7", lambda d: True, cloud=True)
+    runnerq.start_engine(c, ids["uuid"], "jti-begins")
+    runnerq.set_engine_token(c, ids["uuid"], "rt")
+
+    def said(status, **more):
+        answers["/v1/runs/jti-begins"] = (200, {"status": status, **more})
+        engine.poll()
+        return engine.starts_in(ids["uuid"])
+
+    assert said("queued", starts_in=5) is None
+    assert said("running", starts_in=8) == 8 and engine.poll_pause() == cloudlib.WAITING_POLL_S
+    for bad in ("8", True, -1, 0, 9999, None):
+        assert said("running", starts_in=bad) is None, bad
+    assert said("running") is None and engine.poll_pause() == runnerq.HEARTBEAT_S
+    runnerq.finish(c, ids["uuid"], True)
+    c.close()
+
+
 def test_time_for_a_list_of_pages():
     from pagelib import needed
 

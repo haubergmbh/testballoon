@@ -219,6 +219,7 @@ class Engine:
         # Our own ingest inside the Docker network, for the results we fetch.
         self.own_ingest = env.get("INGEST_URL", "http://ingest:8080").rstrip("/")
         self._waits = {}  # job uuid → (zones without a free server, state of each zone, open question), of the last poll
+        self._begins = {}  # job uuid → when its load begins, as soon as all its sources are ready
         self._places = {}  # what of it is stored
         self._zones = {
             "at": 0.0,
@@ -686,6 +687,11 @@ class Engine:
         """The question of a load test whose servers did not all start: go on with this smaller one? None = no question."""
         return self._waits.get(job_uuid, ([], [], None))[2]
 
+    def starts_in(self, job_uuid):
+        """Seconds until the load of a test begins whose sources are all ready; None = not known or begun."""
+        left = self._begins.get(job_uuid, 0) - time.time()
+        return math.ceil(left) if left > 0 else None
+
     def go_on(self, job_uuid, sources):
         """The user takes the offer they saw, so the price is the one they agreed to. Raises LoadError."""
         offer, job = self.offer_of(job_uuid), self._db(runnerq.engine_job, job_uuid)
@@ -701,8 +707,8 @@ class Engine:
         self._ctx["dlog"]("runs", "info", "load test goes on with fewer sources", job=job_uuid, sources=sum(sources.values()))
 
     def poll_pause(self):
-        """Seconds until the next poll: shorter while a load test waits for its sources."""
-        return WAITING_POLL_S if self._waits else runnerq.HEARTBEAT_S
+        """Seconds until the next poll: shorter until the load of a test begins."""
+        return WAITING_POLL_S if self._waits or any(at > time.time() for at in self._begins.values()) else runnerq.HEARTBEAT_S
 
     def poll(self):
         """Mirror the run states of the engine; forward cancel requests. The core calls it every few seconds."""
@@ -718,6 +724,9 @@ class Engine:
                 self._db(loadlib.save_found_place, job["uuid"], out["place"])
             state = out.get("status")
             collected = self._collect(job)
+            self._begins.pop(job["uuid"], None)
+            if state == "running" and type(out.get("starts_in")) is int and 0 < out["starts_in"] <= 60:
+                self._begins[job["uuid"]] = time.time() + out["starts_in"]
             waits = out.get("waiting_for")
             before = self._waits.pop(job["uuid"], ([], [], None))[1]
             if state == "queued":

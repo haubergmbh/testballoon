@@ -967,6 +967,12 @@ def waiting_places(job):
     return engine.places_of(job["uuid"]) if engine else []
 
 
+def starts_in(job):
+    """Seconds until the load begins once all sources are ready (cloudlib.Engine.starts_in), else None."""
+    engine = cloud_engine() if job["status"] in runnerq.OPEN and job["status"] != "queued" else None
+    return engine.starts_in(job["uuid"]) if engine else None
+
+
 def open_offer(job):
     """The open question of a load test whose servers did not all start (cloudlib.Engine.offer_of), else None."""
     engine = cloud_engine() if job["status"] == "queued" and not job["cancel_requested"] else None
@@ -994,6 +1000,7 @@ def load_live(run_uuid, after):
         "waiting_for": waits_for(job),
         "waiting_places": waiting_places(job),
         "offer": open_offer(job),
+        "starts_in": starts_in(job),
         "minutes": job["minutes"],
         "tested": tested(job),
         "cancelling": bool(job["cancel_requested"]) and job["status"] in runnerq.OPEN,

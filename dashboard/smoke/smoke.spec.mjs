@@ -3351,6 +3351,37 @@ test('load test: the start shows clearly, with the cost of stopping', async ({ p
   await expect(costs).toHaveCount(0)
 })
 
+// All sources are ready: the seconds until the load starts are counted down, then the first values are awaited.
+test('load test: the last seconds before the load are counted down', async ({ page }) => {
+  await pinEnglish(page)
+  let more = {}
+  await page.route('**/api/run/list', (route) =>
+    route.fulfill({ json: { runs: [{ task_uuid: 'load-soon', kind: 'performance', created: 1766000000, status: 'running' }] } }),
+  )
+  await page.route('**/api/load/live?*', (route) =>
+    route.fulfill({
+      json: {
+        run_uuid: 'load-soon',
+        status: 'running',
+        error_code: '',
+        target: 'app.example.com',
+        samples: [],
+        params: { threads: 20, rampup: 0, duration: 300, zones: ['alon'], path: '/', plan: '' },
+        ...more,
+      },
+    }),
+  )
+  const box = page.locator('[data-part=live-phase]')
+  await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
+  await expect(box.getByText('The locations are being prepared.')).toBeVisible() // an engine that does not say it
+  more = { starts_in: 5 }
+  await expect(box.getByText(/^The load starts in [45] seconds\.$/)).toBeVisible()
+  if (process.env.SHOTS) await box.screenshot({ path: `${process.env.SHOTS}/soon.png` })
+  more = { starts_in: null }
+  await expect(box.getByText('The load starts any moment.')).toBeVisible({ timeout: 8_000 })
+  await expect(box.getByRole('status')).toHaveText('About to start')
+})
+
 // Not every source started: the user decides, sees what it costs and can start the same test again.
 for (const [name, width] of [
   ['desktop', 1280],
