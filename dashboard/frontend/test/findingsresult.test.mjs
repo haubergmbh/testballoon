@@ -6,6 +6,7 @@ import { A11Y_FINDINGS, SECURITY_FINDINGS } from '../src/knownfindings.js'
 import { DICT } from '../src/i18n.js'
 import { RESULT_SECTIONS, findingTitle } from '../src/resultsections.js'
 import { loadResult, qaResult, siteLight } from '../src/runresult.js'
+import { tileOf } from '../src/areatile.js'
 import { comparableRuns } from '../src/comparable.js'
 
 let id = 0
@@ -154,6 +155,39 @@ test('QA: failed, flaky, passed; a failed run is never good', () => {
   assert.equal(qa({ passed: 3, failed: 1, status: 'failed', kpis: null }), 'down')
   assert.equal(qa({ passed: 3, failed: 0, status: 'failed', kpis: null }), 'down')
   assert.equal(qa({ passed: 0, failed: 0, status: 'failed' }), 'unknown')
+})
+
+test('QA: errors on the pages keep a passed run from looking clean', () => {
+  const done = { passed: 5, failed: 0, status: 'passed', kpis: { flaky: 0 } }
+  const e = (tool, severity, name, more) => ({ id: name, tool, severity, name, url: 'https://x/' + name, detail: 'd\nstack', ...more })
+  const found = [
+    e('console', 'low', 'Console error'),
+    e('network', 'medium', '[iphone] HTTP 404'),
+    e('network', 'high', 'HTTP 500'),
+    e('network', 'high', 'HTTP 503'),
+  ]
+  const t = (key) => (assert.ok(DICT[key], key), key)
+  const view = RESULT_SECTIONS.qa.view(done, found, { t })
+  assert.deepEqual([view.state, view.headline], ['warn', 'qa.h.errors'])
+  assert.deepEqual(
+    view.items.map((i) => [i.title, i.state, i.hideIds.length]),
+    [
+      ['qa.e.server', 'warn', 2],
+      ['qa.e.missing', 'warn', 1],
+      ['qa.e.console', 'info', 1],
+    ],
+  )
+  assert.equal(view.parts.find((p) => p.key === 'errors').value, 2)
+  const quiet = [
+    e('console', 'low', 'Console error'),
+    e('console', 'info', 'Console warning'),
+    e('console', 'medium', 'Uncaught JS error · third-party'),
+    { ...found[2], hidden: true },
+  ]
+  assert.deepEqual([RESULT_SECTIONS.qa.view(done, quiet, { t }).state, RESULT_SECTIONS.qa.view(done, quiet, { t }).items.length], ['ok', 3])
+  assert.equal(tileOf('qa', { ...done, kpis: {} }, RESULT_SECTIONS.qa.view({ ...done, kpis: {} }, found, { t }), (k) => k).value, 5) // no number of flaky tests
+  assert.equal(qaResult({ ...done, failed: 1 }, found).state, 'down')
+  assert.equal(qaResult({ ...done, kpis: { flaky: 1 } }, found).headline, 'qa.h.warn')
 })
 
 test('load views have complete texts; history keeps to the same load', () => {

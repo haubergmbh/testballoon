@@ -24,7 +24,8 @@ const METRIC_AUDITS = new Set(['interactive', 'max-potential-fid'])
 
 export function auditId(finding) {
   const ref = String((finding && finding.reference) || '')
-  return ref.startsWith('audit:') ? ref.slice(6) : ''
+  const id = ref.startsWith('audit:') ? ref.slice(6) : ''
+  return id === 'layout-shifts' ? 'cls-culprits-insight' : id // two audits for one cause
 }
 
 // "Title (save ~1200ms, ~220KB)", then one "At: ..." line per place.

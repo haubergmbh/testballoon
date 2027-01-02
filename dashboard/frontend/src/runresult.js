@@ -44,16 +44,43 @@ export function loadResult(run) {
   }
 }
 
-export function qaResult(run) {
+// What the browser noted on the pages while the tests ran (runner/suites/_fixtures.mjs), one item per kind, the worst first.
+// It never fails a test, so it is yellow at most; what comes from another website or has no effect is a note.
+const PAGE_ERRORS = ['server', 'missing', 'script', 'console', 'warning']
+const errorKind = (f) => {
+  if (f.tool === 'network') return f.severity === 'high' ? 'server' : 'missing'
+  return /Uncaught JS error/.test(f.name) ? 'script' : /Console warning/.test(f.name) ? 'warning' : 'console'
+}
+export const isPageError = (f) => f.tool === 'network' || f.tool === 'console'
+
+export function pageErrors(findings) {
+  const groups = new Map()
+  for (const f of findings || []) {
+    if (!f || f.hidden || !isPageError(f)) continue
+    const key = errorKind(f)
+    const g = groups.get(key) || { key, state: 'info', ids: [], urls: new Set(), details: new Set() }
+    if (['critical', 'high', 'medium'].includes(f.severity) && !/third-party/.test(f.name)) g.state = 'warn'
+    g.ids.push(f.id)
+    if (f.url) g.urls.add(f.url)
+    if (f.detail) g.details.add(String(f.detail).split('\n')[0])
+    groups.set(key, g)
+  }
+  const rank = (g) => (g.state === 'warn' ? 0 : PAGE_ERRORS.length) + PAGE_ERRORS.indexOf(g.key)
+  return [...groups.values()].sort((a, b) => rank(a) - rank(b)).map((g) => ({ ...g, urls: [...g.urls], details: [...g.details] }))
+}
+
+export function qaResult(run, findings) {
   const { passed = 0, failed = 0, status, kpis } = run || {}
   if (!(passed + failed > 0)) return { state: 'unknown', headline: 'res.h.unknown', parts: [] }
   const flaky = kpis && kpis.flaky
+  const errors = pageErrors(findings).filter((e) => e.state === 'warn').length
   const parts = [
     { key: 'failed', value: failed, state: failed ? 'down' : 'ok' },
     ...(flaky == null ? [] : [{ key: 'flaky', value: flaky, state: flaky ? 'warn' : 'ok' }]),
+    ...(errors ? [{ key: 'errors', value: errors, state: 'warn' }] : []),
     { key: 'passed', value: passed, state: '' },
   ]
   if (!failed && status === 'failed') return { state: 'down', headline: 'qa.h.runFailed', parts }
   const state = worst(parts.map((p) => p.state).filter(Boolean))
-  return { state, headline: 'qa.h.' + state, parts }
+  return { state, headline: state === 'warn' && !flaky ? 'qa.h.errors' : 'qa.h.' + state, parts }
 }
