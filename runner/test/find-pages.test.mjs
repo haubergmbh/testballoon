@@ -205,6 +205,17 @@ test('accessibility: checks the pages it found and says how many it left out', {
   assert.deepEqual([one.checks.length, one.kpis], [1, undefined])
 })
 
+test('a website that shows visitors only its sign-in page says so', { skip: noBrowser, timeout: 240_000 }, async (t) => {
+  const { origin } = await site(t)
+  for (const [module, params] of [
+    [a11y, { max_urls: 1 }],
+    [lighthouse, { categories: ['seo'], max_urls: 1 }],
+  ]) {
+    assert.equal((await runModule(module, { target_url: `${origin}/private`, params })).kpis.login_only, true)
+    assert.ok(!(await runModule(module, { target_url: `${origin}/menu`, params })).kpis?.login_only)
+  }
+})
+
 test(
   'SEO & speed: measures the pages it found one after the other, the figures stay those of the start page',
   { skip: noBrowser, timeout: 240_000 },

@@ -89,5 +89,7 @@
   "chk.t.home": "Home page",
   "chk.t.path": "Page {path}",
   "chk.t.plan": "Stored plan",
-  "chk.t.load": "{what} with {threads} virtual users (VU) for {duration} seconds"
+  "chk.t.load": "{what} with {threads} virtual users (VU) for {duration} seconds",
+  "chk.loginOnly": "Only the sign-in page was checked. Nothing else can be reached without signing in.",
+  "chk.loginOnlyTodo": "Add pages to your page list and store a test account, then the test also checks the pages behind the sign-in."
 }
