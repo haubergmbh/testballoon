@@ -2,14 +2,6 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
-## Unreleased
-
-- Comparisons start with "At a glance": both traffic lights, what changed in one sentence, the values as bars, the response times of
-  two load tests in one chart, and every function test by name.
-- Findings in comparisons have the same names as on the result page, and the same finding on several pages is one entry.
-- Comparisons of the basic security check show what was fixed and what is new.
-- Accessibility tests also check what a page loads after its first display.
-
 ## 0.1.82
 
 - Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
@@ -20,7 +12,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The engine now names the locations, so new ones appear without an update of the dashboard.
 - Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
   start names long times in minutes.
-- Load tests with more than 100 users per source use two load test minutes per minute. The start dialog shows it before you start.
+- Load tests with more than 100 users per source on the TestBalloon engine use two load test minutes per minute as soon as the new
+  counting starts. The start dialog shows it before you start. From then on such tests need this version, earlier ones are refused.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.
@@ -34,6 +27,11 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
 - On your own server, tests ask only the name server of the server for addresses, and a typing error in `TEST_NETWORKS` is reported by the
   installation right away.
+- Comparisons start with "At a glance": both traffic lights, what changed in one sentence, the values as bars, the response times of
+  two load tests in one chart, and every function test by name.
+- Findings in comparisons have the same names as on the result page, and the same finding on several pages is one entry.
+- Comparisons of the basic security check show what was fixed and what is new.
+- Accessibility tests also check what a page loads after its first display.
 
 ## 0.1.81
 
