@@ -38,7 +38,7 @@
   "rs.threads": "Nutzer ({min}–{max})",
   "rs.rampup": "Anlauf (s, 0–{max})",
   "rs.duration": "Dauer (Minuten)",
-  "rs.loadStop": "Wird ein Lauf gestoppt, zählt die gelaufene Zeit, mindestens die Mindestdauer.",
+  "rs.loadStop": "Wird ein Lauf gestoppt, zählt er bis zum Ende des laufenden 5-Minuten-Blocks, mindestens die Mindestdauer.",
   "rs.accPreset": "WCAG-Konformität",
   "rs.lh.formFactor": "Form-Faktor",
   "rs.lh.mobile": "Mobil",
