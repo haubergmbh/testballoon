@@ -32,6 +32,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Findings in comparisons have the same names as on the result page, and the same finding on several pages is one entry.
 - Comparisons of the basic security check show what was fixed and what is new.
 - Accessibility tests also check what a page loads after its first display.
+- A website that is down for a moment keeps its place among your proven domains. Before, one failed check took the proof away until
+  somebody checked it again under "Domains". A test still starts only with a fresh proof.
 
 ## 0.1.81
 

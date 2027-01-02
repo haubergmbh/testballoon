@@ -54,6 +54,7 @@ def fake_fetch(url):
     return (200, PROOFS[url]) if url in PROOFS else (404, "")
 
 
+real_fetch = server.proof_fetch
 server.proof_fetch = fake_fetch
 
 
@@ -166,6 +167,24 @@ def test_02_proof_fail_closed_then_ok():
     _, lst = ADMIN.api("/api/target/list")
     assert [t["domain"] for t in lst["targets"]] == ["app.example.com"] and lst["targets"][0]["verified_at"]
     assert lst["targets"][0]["token"] == tok["token"]  # stays readable after the check
+
+
+def test_02a_status_of_the_proof():
+    """An error page is an answer with its status, no answer at all is 0: runnerq.check_proof() treats them differently."""
+    opener = server._PROOF_OPENER
+
+    class Site:
+        def open(self, request, timeout):
+            if isinstance(self.answer, int):
+                raise server.urllib.error.HTTPError(request.full_url, self.answer, "", {}, None)
+            raise self.answer
+
+    server._PROOF_OPENER = site = Site()
+    try:
+        for site.answer, status in ((404, 404), (500, 500), (302, 302), (TimeoutError(), 0), (server.urllib.error.URLError(OSError()), 0)):
+            assert real_fetch("https://app.example.com/tb-uuid.txt") == (status, ""), site.answer
+    finally:
+        server._PROOF_OPENER = opener
 
 
 def test_02b_proven_domain_is_filterable_before_the_first_run():

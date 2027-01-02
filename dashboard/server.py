@@ -77,6 +77,7 @@ import socket
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
@@ -587,7 +588,7 @@ def registration_job():
 
 
 def proof_fetch(url):
-    """GET the domain proof: https only, no redirects, 10 s, at most 1 KiB read. Returns (status, body).
+    """GET the domain proof: https only, no redirects, 10 s, at most 1 KiB read. Returns (status, body), status 0 = no answer.
 
     A dashboard run for others asks public addresses only, whatever the name points to."""
     if not url.startswith("https://"):
@@ -601,7 +602,7 @@ def proof_fetch(url):
     except Exception as exc:  # noqa: BLE001 — HTTP errors, redirects and transport errors all fail the proof
         why = getattr(exc, "reason", None)
         dlog("runs", "warn", "domain proof not read", status=getattr(exc, "code", 0), error=(why if isinstance(why, Exception) else exc).__class__.__name__)
-        return 0, ""
+        return (exc.code if isinstance(exc, urllib.error.HTTPError) else 0), ""
 
 
 # Last sign of life of the local runner (any authenticated call). In memory only.
@@ -730,8 +731,7 @@ def proven_domains():
     except psycopg2.Error:
         return []
     try:
-        now = time.time()
-        return [t["domain"] for t in runnerq.list_targets(conn) if t["verified_at"] and runnerq.domain_verified(conn, t["domain"], proof_fetch, now)]
+        return runnerq.proven_targets(conn, proof_fetch, time.time())
     except Exception:  # noqa: BLE001 — fail closed
         return []
     finally:
