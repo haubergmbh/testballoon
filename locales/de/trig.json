@@ -122,12 +122,12 @@
   "trig.topup": "Minuten kaufen",
   "trig.sumTitle": "Dein Lasttest",
   "trig.sumResult": "Ergebnis",
-  "trig.sumResultIn": "nach {least} bis {longest} Minuten",
+  "trig.sumResultIn": "meist nach etwa {n} Minuten",
   "trig.costMost": "Verbraucht höchstens",
   "trig.costMinutes": "Lasttest-Minuten",
   "trig.flow": "So läuft der Test ab",
   "trig.flowReady": "Vorbereiten",
-  "trig.flowReadyNote": "{least} bis {longest} Minuten, ohne Kosten",
+  "trig.flowReadyNote": "meist etwa {n} Minuten, ohne Kosten",
   "trig.flowLoad": "Last auf deiner Website",
   "trig.confirmHead": "Deine Bestätigung"
 }

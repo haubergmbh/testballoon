@@ -8,13 +8,14 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   "load test engine". Your license key, settings and minutes stay as they are. Your own runner keeps its name.
 - Load tests name the simulated users "virtual users (VU)", to tell them from real visitors. Minutes are counted as before.
 - Load tests with TestBalloon Turbine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
-  EU, and combine them in one test. New: Falkenstein, Frankfurt, Paris, Milan, Stockholm, Northern Virginia, Singapore, São Paulo,
-  Cape Town, Mumbai, Tokyo and Sydney, as far as they are open to your account. Every location shows its provider.
+  EU, and combine them in one test. New: Falkenstein, Frankfurt, Paris, Milan, Zaragoza, Stockholm, London, Northern Virginia,
+  Singapore, São Paulo, Cape Town, Mumbai, Tokyo and Sydney, as far as they are open to your account. Every location shows its provider.
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
 - The start dialog of a load test has a new look: three steps, and next to them always what is about to start, when the result is expected and
   how many minutes it uses at most. The locations are tiles below a larger map. They are named there once you have reached that step, or at once
   when you start a test again.
+- A load test usually starts after about 2 minutes, the start dialog now says so. Before, it named 3 to 10 minutes.
 - Start dialog, schedules and weekly test offer only saved tests that fit the chosen website: its own ones and those without a fixed website.
   The server refuses a test of another website.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the

@@ -122,12 +122,12 @@
   "trig.topup": "Buy minutes",
   "trig.sumTitle": "Your load test",
   "trig.sumResult": "Result",
-  "trig.sumResultIn": "after {least} to {longest} minutes",
+  "trig.sumResultIn": "usually after about {n} minutes",
   "trig.costMost": "Uses at most",
   "trig.costMinutes": "load test minutes",
   "trig.flow": "How the test goes",
   "trig.flowReady": "Getting ready",
-  "trig.flowReadyNote": "{least} to {longest} minutes, at no cost",
+  "trig.flowReadyNote": "usually about {n} minutes, at no cost",
   "trig.flowLoad": "Load on your website",
   "trig.confirmHead": "Your confirmation"
 }

@@ -112,7 +112,7 @@ test('what stopping costs, before the start', () => {
 })
 
 test('lead time and end of the test', () => {
-  assert.deepEqual(runTimes({ duration: 90 }), { test: 2, total: [5, 12] })
+  assert.deepEqual(runTimes({ duration: 90 }), { test: 2, total: 4 })
 })
 
 test('mistakes belong to a step of the dialog', () => {

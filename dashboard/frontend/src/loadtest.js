@@ -106,13 +106,13 @@ export const sourceStates = ({ need, ready, state, sources }) => Array.from({ le
 // Can a zone take the load test: at once, or after a server was started for it?
 export const zoneUsable = (z) => !!(z.ready || z.on_demand)
 
-// [least, most] minutes before the sources can start, named the same for every zone.
-export const LEAD_TIME = [3, 10]
+// Minutes it usually takes before the sources start, named the same for every zone. Rarely it is up to 10.
+export const LEAD_TIME = 2
 
 // Minutes of the test alone and until its end.
 export function runTimes(form) {
   const test = Math.ceil(Number(form.duration) / 60)
-  return { test, total: LEAD_TIME.map((m) => m + test) }
+  return { test, total: LEAD_TIME + test }
 }
 
 // Preselected: Nuremberg with one source; without it one zone, if possible one that starts at once.

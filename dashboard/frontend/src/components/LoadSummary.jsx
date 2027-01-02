@@ -52,7 +52,6 @@ export default function LoadSummary({ target, what, form, choice = {}, errors, c
       time: timeText(t, form.duration),
       ramp: timeText(t, form.rampup),
     })
-  const [least, longest] = runTimes(form).total
   return (
     <>
       <h3 className="h6 mb-0">{t('trig.sumTitle')}</h3>
@@ -62,7 +61,7 @@ export default function LoadSummary({ target, what, form, choice = {}, errors, c
           ['file-earmark-text', 'trig.sumWhat', what],
           ['people', 'trig.sumLoadLabel', load],
           ['geo-alt', 'trig.sumFrom', from],
-          ['clock', 'trig.sumResult', cloud && valid && t('trig.sumResultIn', { least, longest })],
+          ['clock', 'trig.sumResult', cloud && valid && t('trig.sumResultIn', { n: runTimes(form).total })],
         ]
           .filter(([, , v]) => v)
           .map(([icon, k, v]) => (
