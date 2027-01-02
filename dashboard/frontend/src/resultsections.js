@@ -6,7 +6,7 @@ import { AUDITS } from './audits.js'
 import { RISK_LIMIT, STATE, a11yResult, findText, securityResult } from './findingsresult.js'
 import { A11Y_FINDINGS, SECURITY_FINDINGS } from './knownfindings.js'
 import { explain } from './texts.js'
-import { loadResult, qaResult } from './runresult.js'
+import { isPageError, loadResult, pageErrors, qaResult } from './runresult.js'
 import { loadVerdict } from './loadtest.js'
 import { zoneNames } from './zones.js'
 import { isStopped, stoppedText } from './checks.js'
@@ -211,12 +211,13 @@ function loadView(run, findings, { t, number }) {
   }
 }
 
-const QA_STATE = { failed: 'failed', flaky: 'flaky', passed: 'ok' }
+const QA_OPENS = { failed: { checks: 'failed' }, flaky: { checks: 'flaky' }, passed: { checks: 'ok' }, errors: { items: 'warn' } }
+const SHOWN = 5 // addresses and messages per item
 
 function qaView(run, findings, { t }) {
-  const res = qaResult(run)
+  const res = qaResult(run, findings)
   const failed = (findings || [])
-    .filter((f) => f && !f.hidden && ['critical', 'high'].includes(f.severity))
+    .filter((f) => f && !f.hidden && ['critical', 'high'].includes(f.severity) && !isPageError(f))
     .map((f) => ({
       key: f.id,
       findingId: f.id,
@@ -228,18 +229,31 @@ function qaView(run, findings, { t }) {
   const flaky = res.parts.some((p) => p.key === 'flaky' && p.value > 0)
     ? [{ key: 'flaky', state: 'warn', title: t('qa.flakyTitle'), rows: explained(['', t('qa.flakyWhy'), t('qa.flakyTodo')], 'dev', t) }]
     : []
+  const some = (list) => (list.length > SHOWN ? [...list.slice(0, SHOWN), t('res.morePages', { n: list.length - SHOWN })] : list)
+  const errors = pageErrors(findings).map((e) => ({
+    key: 'page-' + e.key,
+    findingId: e.ids[0],
+    state: e.state,
+    title: t(`qa.e.${e.key}`),
+    hideIds: e.ids,
+    rows: [
+      ...explained(['', t(`qa.e.${e.key}Why`), t(`qa.e.${e.key}Todo`)], 'dev', t),
+      [t(['server', 'missing'].includes(e.key) ? 'res.where' : 'res.pages'), some(e.urls)],
+      [t('res.tech'), some(e.details.map(plain))],
+    ],
+  }))
   return {
     state: res.state,
     headline: t(res.headline),
     lab: t('qa.lab'),
     count: res.parts.length ? t('chk.passed', { n: run.passed || 0, total: (run.passed || 0) + (run.failed || 0) }) : '',
-    items: [...failed, ...flaky],
+    items: [...failed, ...flaky, ...errors],
     parts: res.parts.map((p) => ({
       ...p,
       raw: p.value,
       label: t('qa.part.' + p.key),
       hint: t('qa.hint.' + p.key),
-      opens: p.value > 0 && { checks: QA_STATE[p.key] },
+      opens: p.value > 0 && QA_OPENS[p.key],
     })),
     trend: res.parts.length
       ? [{ key: 'passrate', label: t('qa.passrate'), max: 100, state: res.state, raw: Math.floor((100 * run.passed) / (run.passed + run.failed)) }]

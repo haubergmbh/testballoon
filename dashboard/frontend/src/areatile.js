@@ -26,7 +26,7 @@ export function tileOf(key, run, view, t) {
   if (key === 'qa') {
     const total = run.passed + run.failed
     const flaky = view.parts.find((p) => p.key === 'flaky')
-    const share = view.state === 'warn' ? 1 - flaky.raw / total : run.passed / total
+    const share = view.state === 'warn' ? (flaky && flaky.raw ? 1 - flaky.raw / total : 0.5) : run.passed / total
     return { value: run.passed, unit: t('tile.of', { n: total }), label: t('tile.passed'), position: zonePosition(view.state, share) }
   }
   if (view.risk != null) {
