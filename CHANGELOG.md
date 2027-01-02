@@ -2,13 +2,13 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
-## Unreleased
+## 0.1.83
 
 - The first, short AI tip for a finding (Enterprise) appears faster: the model is asked to think only briefly about it. Detailed answers,
   evaluations and task lists still take the time they need.
 - SEO & speed: the headline names the weakest page only when a score is weak. In PDF reports of Enterprise the first page says that its scores are
   those of the start page.
-- Load tests with TestBalloon Turbine: new locations Zurich, Querétaro (Mexico) and Hong Kong, as far as they are open to your account.
+- Load tests with TestBalloon Turbine: new locations Zurich and Querétaro (Mexico), as far as they are open to your account.
 - The start dialog of every test uses the website you chose at the top of the page. The field for the website is gone from the dialog, and
   kinds of tests that do not work for this website are not offered.
 - "Page list" in function tests: a checkbox takes screenshots or leaves them out. Every kind of function test says whether it takes pictures.
@@ -21,7 +21,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Findings about pages that did not open appear in the language you chose.
 - "Screens" says why a test that follows links has no pictures.
 - A stored account belongs to one website and signs in there only. Where its website is not clear after the update, choose it in the
-  settings under "Test accounts". Until then tests run without this account.
+  settings under "Test accounts". Until then tests that open your pages run without this account, and saved tests that name it do
+  not start.
 - The link below every page leads straight to the registration for the beta of Enterprise.
 - A test signs out its test accounts when it ends.
 - The basic security check reads the protective headers also behind a redirect, so a page that must not be embedded is recognised.
