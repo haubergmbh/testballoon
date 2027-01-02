@@ -44,36 +44,43 @@ export function loadResult(run) {
   }
 }
 
-// What the browser noted on the pages while the tests ran (runner/suites/_fixtures.mjs), one item per kind, the worst first.
+// What the browser noted on the pages while the tests ran (runner/suites/_fixtures.mjs), and the pages that did not open while the
+// run followed links (crawl in runner/modules/qa.mjs). One item per kind, the worst first.
 // It never fails a test, so it is yellow at most; what comes from another website or has no effect is a note.
-const PAGE_ERRORS = ['server', 'missing', 'script', 'console', 'warning']
+const PAGE_ERRORS = ['server', 'link', 'missing', 'script', 'console', 'warning']
 const errorKind = (f) => {
+  if (f.tool === 'playwright') return 'link'
   if (f.tool === 'network') return f.severity === 'high' ? 'server' : 'missing'
   return /Uncaught JS error/.test(f.name) ? 'script' : /Console warning/.test(f.name) ? 'warning' : 'console'
 }
-export const isPageError = (f) => f.tool === 'network' || f.tool === 'console'
+// A failed test is 'high'; a page the crawl could not open counts as a failed one only if the server broke.
+export const isPageError = (f) => f.tool === 'network' || f.tool === 'console' || (f.tool === 'playwright' && !['critical', 'high'].includes(f.severity))
 
 export function pageErrors(findings) {
   const groups = new Map()
   for (const f of findings || []) {
     if (!f || f.hidden || !isPageError(f)) continue
     const key = errorKind(f)
-    const g = groups.get(key) || { key, state: 'info', ids: [], urls: new Set(), details: new Set() }
+    const g = groups.get(key) || { key, state: 'info', ids: [], urls: new Set(), from: new Set(), details: new Set() }
     if (['critical', 'high', 'medium'].includes(f.severity) && !/third-party/.test(f.name)) g.state = 'warn'
     g.ids.push(f.id)
     if (f.url) g.urls.add(f.url)
-    if (f.detail) g.details.add(String(f.detail).split('\n')[0])
+    if (key === 'link') {
+      if (f.reference) g.from.add(f.reference)
+      if (f.name) g.details.add(f.name)
+    } else if (f.detail) g.details.add(String(f.detail).split('\n')[0])
     groups.set(key, g)
   }
   const rank = (g) => (g.state === 'warn' ? 0 : PAGE_ERRORS.length) + PAGE_ERRORS.indexOf(g.key)
-  return [...groups.values()].sort((a, b) => rank(a) - rank(b)).map((g) => ({ ...g, urls: [...g.urls], details: [...g.details] }))
+  return [...groups.values()].sort((a, b) => rank(a) - rank(b)).map((g) => ({ ...g, urls: [...g.urls], from: [...g.from], details: [...g.details] }))
 }
 
 export function qaResult(run, findings) {
   const { passed = 0, failed = 0, status, kpis } = run || {}
   if (!(passed + failed > 0)) return { state: 'unknown', headline: 'res.h.unknown', parts: [] }
   const flaky = kpis && kpis.flaky
-  const errors = pageErrors(findings).filter((e) => e.state === 'warn').length
+  const wrong = pageErrors(findings).filter((e) => e.state === 'warn')
+  const errors = wrong.length
   const parts = [
     { key: 'failed', value: failed, state: failed ? 'down' : 'ok' },
     ...(flaky == null ? [] : [{ key: 'flaky', value: flaky, state: flaky ? 'warn' : 'ok' }]),
@@ -82,5 +89,6 @@ export function qaResult(run, findings) {
   ]
   if (!failed && status === 'failed') return { state: 'down', headline: 'qa.h.runFailed', parts }
   const state = worst(parts.map((p) => p.state).filter(Boolean))
-  return { state, headline: state === 'warn' && !flaky ? 'qa.h.errors' : 'qa.h.' + state, parts }
+  if (state === 'warn' && errors) return { state, headline: wrong.every((e) => e.key === 'link') ? 'qa.h.links' : 'qa.h.errors', parts }
+  return { state, headline: 'qa.h.' + state, parts }
 }

@@ -19,7 +19,7 @@
   "qa.flakyWhy": "Usually something loads at varying speed. Visitors may see the same glitch.",
   "qa.flakyTodo": "Check slow parts of the page, or let the test wait for visible content instead of fixed times.",
   "qa.part.errors": "Errors on the pages",
-  "qa.hint.errors": "Kinds of errors the browser reported during the tests.",
+  "qa.hint.errors": "Kinds of errors noticed on the pages during the tests.",
   "qa.h.errors": "The tests pass, but errors occur on the pages",
   "qa.e.server": "The server answers with an error",
   "qa.e.serverWhy": "Part of the page does not load or a feature has no effect.",
@@ -35,5 +35,10 @@
   "qa.e.consoleTodo": "Go through the messages and fix those that come from your website.",
   "qa.e.warning": "The browser reports warnings",
   "qa.e.warningWhy": "Usually without consequences for visitors.",
-  "qa.e.warningTodo": "Check them with the next revision."
+  "qa.e.warningTodo": "Check them with the next revision.",
+  "qa.h.links": "Not every linked page opens",
+  "qa.linkedFrom": "Linked from",
+  "qa.e.link": "Linked pages do not open",
+  "qa.e.linkWhy": "Visitors end up on an error page. Some pages may only be closed to the account used.",
+  "qa.e.linkTodo": "Open the addresses with the same account. Correct or remove the links that lead nowhere."
 }

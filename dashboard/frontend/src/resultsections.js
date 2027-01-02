@@ -238,7 +238,8 @@ function qaView(run, findings, { t }) {
     hideIds: e.ids,
     rows: [
       ...explained(['', t(`qa.e.${e.key}Why`), t(`qa.e.${e.key}Todo`)], 'dev', t),
-      [t(['server', 'missing'].includes(e.key) ? 'res.where' : 'res.pages'), some(e.urls)],
+      [t(['server', 'link', 'missing'].includes(e.key) ? 'res.where' : 'res.pages'), some(e.urls)],
+      [t('qa.linkedFrom'), some(e.from)],
       [t('res.tech'), some(e.details.map(plain))],
     ],
   }))
