@@ -130,5 +130,8 @@
   "audit.viewport-insight.todo": "Add <meta name=\"viewport\" content=\"width=device-width\">.",
   "audit.bf-cache.title": "\"Back\" loads the page again",
   "audit.bf-cache.why": "The browser cannot keep the page in memory.",
-  "audit.bf-cache.todo": "Remove unload events from the scripts."
+  "audit.bf-cache.todo": "Remove unload events from the scripts.",
+  "audit.modern-http-insight.title": "Server uses an older way to transfer files",
+  "audit.modern-http-insight.why": "With HTTP/2 or HTTP/3 the browser loads many files at the same time.",
+  "audit.modern-http-insight.todo": "Switch on HTTP/2 or HTTP/3 on the server or the CDN."
 }

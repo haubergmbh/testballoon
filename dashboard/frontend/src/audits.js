@@ -39,6 +39,7 @@ export const AUDITS = {
   'unsized-images': { who: 'dev' },
   'cls-culprits-insight': { who: 'dev', warn: true },
   'cache-insight': { who: 'host' },
+  'modern-http-insight': { who: 'host' },
   'font-display-insight': { who: 'dev' },
   'lcp-discovery-insight': { who: 'dev' },
   'network-dependency-tree-insight': { who: 'dev' },

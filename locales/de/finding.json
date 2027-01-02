@@ -133,5 +133,20 @@
   "finding.internal-files-are-publicly-accessible.todo": "Sperre den Zugriff auf dem Server. Tausche Zugangsdaten, die in den Dateien standen.",
   "finding.pages-may-be-cached.title": "Seiten werden womöglich zwischengespeichert",
   "finding.pages-may-be-cached.why": "Persönliche Seiten könnten auf geteilten Geräten sichtbar bleiben.",
-  "finding.pages-may-be-cached.todo": "Setze für persönliche Seiten Cache-Control: no-store. Für öffentliche Seiten ist nichts zu tun."
+  "finding.pages-may-be-cached.todo": "Setze für persönliche Seiten Cache-Control: no-store. Für öffentliche Seiten ist nichts zu tun.",
+  "finding.outdated-encryption.title": "Server erlaubt veraltete Verschlüsselung",
+  "finding.outdated-encryption.why": "Alte Verfahren haben bekannte Schwächen. Angreifer im selben Netz könnten sie ausnutzen.",
+  "finding.outdated-encryption.todo": "Schalte TLS 1.0, TLS 1.1 und schwache Verfahren ab. Alle aktuellen Browser kommen mit TLS 1.2 und 1.3 aus.",
+  "finding.certificate-and-encryption-details.title": "Angaben zu Zertifikat und Verschlüsselung",
+  "finding.certificate-and-encryption-details.why": "Nur zur Information: Diese Angaben kann jeder Besucher abrufen. Sie sind keine Schwachstelle.",
+  "finding.certificate-and-encryption-details.todo": "Nichts zu tun.",
+  "finding.technology-can-be-recognised.title": "Eingesetzte Technik ist erkennbar",
+  "finding.technology-can-be-recognised.why": "Das ist bei fast jeder Website so. Angreifer suchen damit gezielt nach veralteten Versionen.",
+  "finding.technology-can-be-recognised.todo": "Halte System, Themes und Erweiterungen aktuell.",
+  "finding.files-for-search-engines.title": "Öffentliche Dateien für Suchmaschinen und Hinweise",
+  "finding.files-for-search-engines.why": "Dateien wie robots.txt und sitemap.xml sollen öffentlich sein. Jeder kann lesen, welche Adressen darin stehen.",
+  "finding.files-for-search-engines.todo": "Prüfe, dass dort keine internen Adressen stehen.",
+  "finding.email-addresses-are-public.title": "E-Mail-Adressen stehen offen auf der Seite",
+  "finding.email-addresses-are-public.why": "Programme sammeln solche Adressen und schicken Spam oder gefälschte Nachrichten.",
+  "finding.email-addresses-are-public.todo": "Zeige nur Adressen, die Besucher brauchen, zum Beispiel im Impressum."
 }

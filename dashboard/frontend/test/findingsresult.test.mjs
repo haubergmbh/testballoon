@@ -194,3 +194,15 @@ test('load test: the light of a place says what is wrong with the site', () => {
     ['live.site.ok', 'live.site.slow.warn', 'live.site.slow.down', 'live.site.errors.warn', 'live.site.errors.down', 'live.site.unknown'],
   )
 })
+
+test('what Nuclei merely recognised is explained, not shown under its English name', () => {
+  const found = ['tls-version', 'ssl-dns-names', 'tech-detect', 'robots-txt'].map((reference) =>
+    f('info', reference + ' - Detect', { tool: 'nuclei', reference }),
+  )
+  const { items, state } = securityResult(run(), found)
+  assert.deepEqual(
+    items.map((i) => i.text?.id),
+    ['certificate-and-encryption-details', 'technology-can-be-recognised', 'files-for-search-engines'],
+  )
+  assert.equal(state, 'ok')
+})

@@ -93,7 +93,8 @@ async function run({ job, outDir, log, stop = NO_STOP, step = () => {} }) {
   const formFactor = job.params.form_factor === 'desktop' ? 'desktop' : 'mobile'
   const picked = (job.params.categories || []).filter((c) => LH_CATEGORIES.includes(c))
   const only = picked.length ? picked : [...LH_CATEGORIES]
-  const urls = [...new Set(job.params.urls || [])].filter((url) => url !== job.target_url)
+  const startPage = new URL(job.target_url).href // https://a.example and https://a.example/ are one page
+  const urls = [...new Set(job.params.urls || [])].filter((url) => new URL(url).href !== startPage)
   const { max_urls: most = 1, max_depth: depth = 0, exclude = [], limit_s: limit } = job.params
   const deadline = limit ? start + limit * 1000 - UPLOAD_MS : Infinity
   // With a search the number of pages is known only after it.
