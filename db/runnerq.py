@@ -25,6 +25,8 @@ CONTACT_LOST_S = 300
 URL_MAX = 2048
 PARAMS_MAX = 2_000_000  # characters of a job's parameters, long page lists included
 VERIFY_CACHE_S = 600
+PROOF_SILENT_S = 7 * 86400  # so long a domain without a usable answer stays proven on the lists; a start needs a fresh proof anyway
+PROOF_RETRY_S = 60
 PROOF_FILE = "tb-uuid.txt"
 # Where the proof may be served: the file, or the plugin of the paired Moodle or WordPress.
 PROOF_PATHS = (PROOF_FILE, "local/testballoon/proof.php", "?testballoon=proof")
@@ -191,27 +193,31 @@ def check_proof(conn, domain, fetch, now, limit=None, keep=True):
 
     limit: with this many other proven domains the domain is refused before anything is asked or stored.
     keep: an unknown domain is remembered also without a proof. False where a mere start asks.
+    Without a usable answer (outage, update) the result is False too, but an earlier proof is not taken back, so the domain
+    comes back by itself. An answer without the proof takes it back at once.
     """
     d = normalize_domain(domain)
     if not d:
         raise JobError("invalid_domain")
     _within_limit(conn, d, limit)
     expected = proof_tokens(conn, d)
-    ok = False
+    ok = silent = False
     for path in PROOF_PATHS:
         try:
             status, body = fetch(f"https://{d}/{path}")
             ok = status == 200 and proof_matches(body, expected)
+            silent = silent or status == 0 or status == 429 or status >= 500
         except Exception:  # noqa: BLE001 — fail closed on any transport error.
-            ok = False
+            silent = True
         if ok:
             break
     with conn.cursor() as cur:
         if ok or keep:
             cur.execute("INSERT INTO dash_target (domain) VALUES (%s) ON CONFLICT DO NOTHING", (d,))
         cur.execute(
-            "UPDATE dash_target SET verified_at = to_timestamp(%s), checked_at = to_timestamp(%s) WHERE domain = %s",
-            (now if ok else None, now, d),
+            "UPDATE dash_target SET verified_at = CASE WHEN %s THEN to_timestamp(%s) WHEN %s AND verified_at > to_timestamp(%s) THEN verified_at END,"
+            " checked_at = to_timestamp(%s) WHERE domain = %s",
+            (ok, now, silent, now - PROOF_SILENT_S, now, d),
         )
     conn.commit()
     return ok
@@ -228,6 +234,19 @@ def domain_verified(conn, domain, fetch, now, limit=None):
     if rec and rec[0] is not None and now - float(rec[0]) < VERIFY_CACHE_S:
         return True
     return check_proof(conn, d, fetch, now, limit, keep=False)
+
+
+def proven_targets(conn, fetch, now):
+    """The domains with a valid proof, looked for again when it is older than VERIFY_CACHE_S. A domain that gave no usable
+    answer is asked once a minute only, so that an outage does not hold up every page."""
+    out = []
+    for t in list_targets(conn):
+        seen, asked = t["verified_at"], t["checked_at"] or 0
+        if not seen or (now - seen >= VERIFY_CACHE_S and asked > seen and now - asked < PROOF_RETRY_S):
+            continue
+        if domain_verified(conn, t["domain"], fetch, now):
+            out.append(t["domain"])
+    return out
 
 
 def remove_target(conn, domain):

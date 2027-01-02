@@ -217,6 +217,49 @@ def test_domain_proof():
         assert runnerq.check_proof(conn, "a.example.com", lambda u, b=body: (200, b), now) is ok, body
 
 
+def test_an_outage_does_not_take_the_proof_back():
+    conn = fresh()
+    d = "a.example.com"
+    tok = runnerq.proof_token(conn, d)
+    now = int(time.time())
+    asked = []
+
+    def site(status, body=""):
+        def fetch(url):
+            asked.append(url)
+            if status is None:
+                raise OSError()
+            return status, body
+
+        return fetch
+
+    def known():
+        return runnerq.list_targets(conn)[0]["verified_at"]
+
+    assert runnerq.check_proof(conn, d, site(200, tok), now)
+    for status in (500, 503, 429, 0, None):
+        later = now + 700
+        # No start without a fresh proof, and it is not on the list of usable domains either.
+        assert not runnerq.domain_verified(conn, d, site(status), later) and known() == now, status
+        asked.clear()
+        assert runnerq.proven_targets(conn, site(200, tok), later + 59) == [] and not asked, status  # not asked again at once
+    # It answers again: back without anybody doing something.
+    assert runnerq.proven_targets(conn, site(200, tok), now + 800) == [d] and known() == now + 800
+    # One path fails and the others know nothing: that is no clear answer either.
+    mixed = lambda u: (500, "") if u.endswith("proof.php") else (404, "")  # noqa: E731
+    assert not runnerq.domain_verified(conn, d, mixed, now + 1500) and known() == now + 800
+    # A clear answer without the proof counts at once, also after an outage.
+    for status, body in ((404, ""), (200, "wrong"), (302, ""), (403, "")):
+        assert runnerq.check_proof(conn, d, site(200, tok), now)
+        assert not runnerq.domain_verified(conn, d, site(500), now + 700)
+        assert not runnerq.domain_verified(conn, d, site(status, body), now + 800) and known() is None, status
+        assert runnerq.proven_targets(conn, site(200, tok), now + 900) == []  # only a check on the domains page brings it back
+    # Silent for too long: gone. A domain without an earlier proof never gets one from an outage.
+    assert runnerq.check_proof(conn, d, site(200, tok), now)
+    assert not runnerq.check_proof(conn, d, site(None), now + runnerq.PROOF_SILENT_S + 1) and known() is None
+    assert not runnerq.check_proof(conn, d, site(None), now) and known() is None
+
+
 def test_account_proof_key():
     conn = fresh()
     own = runnerq.proof_token(conn, "a.example.com")
