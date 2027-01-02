@@ -14,6 +14,8 @@ const ACTION =
 const SIGN_IN =
   /\/(?:(?:wp-)?log-?in|sign-?in|sign-?up|register|registrieren|anmelden|einloggen|(?:forgot|lost|reset)[-_]?password|password[-_]?reset|passwort[-_]?vergessen)(?:\.\w+)?(?:\/|$)/i
 const SECRET_KEY = /^(?:sesskey|token|key|hash|signature)$|nonce$/i
+// Also inside another value, such as the address to return to.
+const SECRET_INSIDE = /(?:sesskey|nonce)=/i
 const COMMAND_KEY = /^(?:action|do|cmd|task|mark|confirm|cancel|approve)$/i
 const HARMLESS_COMMAND = /^(?:view|list|show|grading|grader)$/i
 // The same page in another language, order or month, and files.
@@ -24,9 +26,17 @@ const FILE = /\/(?:plugin|draft|token)file\.php|\.(?:pdf|zip|gz|mbz|docx?|xlsx?|
 const PERSONAL =
   /\/(?:user|grade|report|message|notes|cohort|group)\/|\/enrol\/(?:users|instances)\.php|\/badges\/(?:recipients|award)\.php|\/course\/recent\.php|\/mod\/[a-z0-9_]+\/(?:report|review|grade|grading|show_entries|submissions?|responses?|participants?|userreport|user)\b[^/]*\.php|\/completion\//i
 
+// Some links are masked once too often (`&amp;amp;sesskey=` in the page), so the browser asks for a parameter `amp;sesskey`.
+// The checks read the address as it was meant.
+function parsed(url) {
+  const u = new URL(url)
+  u.search = u.search.replace(/(?:&|%26)(?:amp(?:;|%3b))+/gi, '&')
+  return u
+}
+
 // A run that takes pictures leaves these pages out: names, addresses and grades of real people do not belong on them.
 export function isPersonal(url) {
-  const u = new URL(url)
+  const u = parsed(url)
   return (
     PERSONAL.test(decoded(u.pathname)) ||
     /^grad(?:ing|er)$/i.test(u.searchParams.get('action') || '') ||
@@ -43,9 +53,10 @@ function decoded(text) {
 }
 
 export function isAction(url) {
-  const u = new URL(url)
+  const u = parsed(url)
   return (
     ACTION.test(decoded(u.pathname + u.search)) ||
+    SECRET_INSIDE.test(decoded(u.search)) ||
     [...u.searchParams].some(([k, v]) => SECRET_KEY.test(k) || (COMMAND_KEY.test(k) && !HARMLESS_COMMAND.test(v)))
   )
 }
@@ -53,7 +64,7 @@ export function isAction(url) {
 export const isSignIn = (url) => SIGN_IN.test(decoded(new URL(url).pathname))
 
 export function isVariantOrFile(url) {
-  const u = new URL(url)
+  const u = parsed(url)
   return FILE.test(u.pathname) || [...u.searchParams.keys()].some((k) => VARIANT_KEY.test(k))
 }
 

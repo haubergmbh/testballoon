@@ -35,6 +35,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   the website (needs plugin 0.10.3 for Moodle or 0.4.3 for WordPress), your own ones are offered after "Check sign-in".
 - "Domains" has a new look: one card per website with its proof, its plugin and its pages. A website without a proof shows the steps to get it.
 - "Set up test" in QA offers the page list right away. From there you see and change the list, and with Enterprise you find pages.
+- Following links leaves out links with an action also when the website masks their address twice, as Moodle does for "Add to contacts".
 - "Pages for the tests" follows a changed test account or pairing without a reload.
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
