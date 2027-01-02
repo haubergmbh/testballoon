@@ -66,7 +66,11 @@ export default function DomainsPanel({ readOnly = false, proofFor = '' }) {
   const verify = (d) =>
     act(async () => {
       const r = await api.targetVerify(d)
-      setMsg(r.verified ? { cls: 'success', text: `${r.domain}: ${t('run.verified')}` } : { cls: 'warning', text: t('run.checkFailed', { file: proofFile }) })
+      setMsg(
+        r.verified
+          ? { cls: 'success', text: `${r.domain}: ${t('run.verified')}` }
+          : { cls: 'warning', text: r.silent ? t('run.siteSilent', { domain: r.domain }) : t('run.checkFailed', { file: proofFile }) },
+      )
       if (r.verified) setProof(null)
       loadTargets()
     })
@@ -151,6 +155,7 @@ export default function DomainsPanel({ readOnly = false, proofFor = '' }) {
                     </td>
                     <td>
                       <StatusMark status={d.verified_at ? 'passed' : ''} label={t(d.verified_at ? 'run.verified' : 'run.unverified')} />
+                      {d.silent && <span className="small sqa-muted d-block">{t('run.silent')}</span>}
                     </td>
                     <td className="sqa-row-actions">
                       {!readOnly &&

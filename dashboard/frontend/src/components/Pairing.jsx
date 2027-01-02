@@ -7,6 +7,7 @@ import { fmtDateTime } from '../time.js'
 import { namesOf, pairingState } from '../versionstate.js'
 import { Light } from './ResultBlocks.jsx'
 import { PluginSlot } from './PluginView.jsx'
+import { SiteOption, UnprovenMark } from './Proof.jsx'
 import SettingsCard from './SettingsCard.jsx'
 import { domainFrom } from '../errors.js'
 import Help, { FieldLabel } from './Help.jsx'
@@ -202,7 +203,7 @@ export default function Pairing({ open = false, readOnly = false }) {
           {data.pairings.map((p) => (
             <li key={p.domain} className="list-group-item d-flex flex-wrap gap-2 justify-content-between align-items-center">
               <div className="text-break">
-                {p.domain} <PairingLight pairing={p} />
+                {p.domain} <UnprovenMark site={p.domain} /> <PairingLight pairing={p} />
               </div>
               {!readOnly && (
                 <div className="d-flex flex-wrap gap-2">
@@ -254,9 +255,7 @@ export default function Pairing({ open = false, readOnly = false }) {
             ) : (
               <select id="pair-domain" className="form-select" value={chosen} onChange={(e) => setDomain(e.target.value)}>
                 {free.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
+                  <SiteOption key={d} site={d} />
                 ))}
               </select>
             )}

@@ -39,6 +39,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Accessibility tests also check what a page loads after its first display.
 - A website that is down for a moment keeps its place among your proven domains. Before, one failed check took the proof away until
   somebody checked it again under "Domains". A test still starts only with a fresh proof.
+- A website without a proof is grey and marked "Not verified" wherever you choose or see it. Where a test cannot start, the page says why
+  and leads to "Domains". Earlier results stay readable.
 
 ## 0.1.81
 

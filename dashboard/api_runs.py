@@ -115,7 +115,8 @@ class RunRequests:
                 if ok:
                     self.app._runner_db(lambda c: monitorlib.proved(c, domain, " ".join(runnerq.proof_tokens(c, domain))))
                 self.app.dlog("runs", "info", "domain proof checked", domain=domain, ok=ok)
-                self._send(200, json.dumps({"domain": domain, "verified": ok}))
+                silent = not ok and self.app._runner_db(runnerq.proof_kept, domain)
+                self._send(200, json.dumps({"domain": domain, "verified": ok, **({"silent": True} if silent else {})}))
                 return
             if path == "/api/runner/cancel":
                 res = self.app._runner_db(runnerq.cancel, str(body.get("uuid") or ""))

@@ -13,7 +13,7 @@ Endpoints:
                         evaluated=1 only runs with an AI evaluation).
   GET /api/trend     -> session-auth → same rows ascending (for time charts; same filters).
   GET /api/sites     -> session-auth → the sites (hosts) with their runs: [{site, runs, hidden, last}] (?suite=), latest first;
-                        then the proven domains without a run.
+                        then the domains without a run.
   GET /api/checks    -> session-auth → {checks} of ?run=<run_uuid>: every single check, null for runs without a list.
   GET /api/findings  -> session-auth → findings of ?run=<run_uuid> (severity-ordered; ?include_hidden=).
   GET /api/compare/list?section= | /api/compare/saved?uuid= , POST /api/compare/save -> saved comparisons.
@@ -1310,6 +1310,7 @@ UNATTENDED_REASONS = {
     "not_allowed",
     "daily_limit",
     "ownership_unverified",
+    "proof_silent",
     "no_credit",
     "no_subscription",
     "no_zone",
@@ -1477,7 +1478,7 @@ def weekly_job():
         dlog("runs", "error", "weekly start failed", error=exc.__class__.__name__)
         res = {"runs": [], "reason": "run_failed"}
     _runner_db(weeklylib.note, plan["slot"], (res["runs"] or [""])[0], res["reason"])
-    if res["reason"] == "ownership_unverified":  # one lost request must not cost the week
+    if res["reason"] in ("ownership_unverified", "proof_silent"):  # one lost request must not cost the week
         _runner_db(weeklylib.retry, plan["slot"])
 
 

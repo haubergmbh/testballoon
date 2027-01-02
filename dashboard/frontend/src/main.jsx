@@ -16,7 +16,9 @@ import TargetField from './components/TargetField.jsx'
 import { ActionMenu } from './components/tablekit.jsx'
 import Clock from './components/Clock.jsx'
 import CredentialSets from './components/CredentialSets.jsx'
+import { ProofNote, SiteOption, UnprovenMark } from './components/Proof.jsx'
 import ProofText from './components/ProofText.jsx'
+import { useProof } from './proof.js'
 import RunLight from './components/RunLight.jsx'
 import { Light } from './components/ResultBlocks.jsx'
 import { SECTION_KEYS } from './sectionlights.js'
@@ -59,6 +61,10 @@ async function bootPlugins() {
     managed: config.managed === true,
     controlOn: config.control === true,
     ProofText,
+    ProofNote,
+    SiteOption,
+    UnprovenMark,
+    useProof,
     CredentialSets,
     ActionMenu,
     AddressField,

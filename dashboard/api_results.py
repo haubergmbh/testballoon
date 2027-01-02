@@ -58,7 +58,7 @@ class ResultRequests:
         return [ignorelib.adjust_run(r) for r in rows] if isinstance(rows, list) else rows
 
     def _sites(self, suite=""):
-        """The sites (hosts) to choose from, each with its runs of the section, latest first; then the proven domains without one."""
+        """The sites (hosts) to choose from, each with its runs of the section, latest first; then the domains without one."""
         allowed = self._suites()
         rows = self._select(
             f"SELECT {SITE_SQL} AS site, count(*) FILTER (WHERE NOT hidden) AS runs, count(*) FILTER (WHERE hidden) AS hidden, "
@@ -71,9 +71,9 @@ class ResultRequests:
             return rows
         if not self.app.managed():
             known = {r["site"] for r in rows}
-            proven = self._select("SELECT domain FROM dash_target WHERE verified_at IS NOT NULL ORDER BY domain", [])
+            targets = self._select("SELECT domain FROM dash_target ORDER BY verified_at IS NULL, domain", [])
             rows += [
-                {"site": r["domain"], "runs": 0, "hidden": 0, "last": None} for r in (proven if isinstance(proven, list) else []) if r["domain"] not in known
+                {"site": r["domain"], "runs": 0, "hidden": 0, "last": None} for r in (targets if isinstance(targets, list) else []) if r["domain"] not in known
             ]
         return rows
 

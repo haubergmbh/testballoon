@@ -3,7 +3,9 @@ import { api } from '../api.js'
 import { useLang } from '../i18n.js'
 import { inLanguage } from '../texts.js'
 import { isSelf, pathOf } from '../monitorstate.js'
+import { useProof } from '../proof.js'
 import PagePick from './PagePick.jsx'
+import { SiteOption } from './Proof.jsx'
 import { registry } from '../plugins.js'
 import { requestErrText } from '../runerror.js'
 import Help, { FieldLabel } from './Help.jsx'
@@ -11,9 +13,10 @@ import Help, { FieldLabel } from './Help.jsx'
 // Add or change one check. The domain of an existing check stays: its history belongs to it. Plugins add kinds of checks.
 export default function MonitorForm({ check, domains, intervals, onSaved, onCancel }) {
   const { t, lang } = useLang()
+  const { missing } = useProof()
   const self = !!check && isSelf(check)
   const [f, setF] = useState({
-    domain: check?.domain || domains[0] || '',
+    domain: check?.domain || domains.find((d) => !missing(d)) || '',
     path: check?.path || '/',
     name: check?.name || '',
     contains: check?.contains || '',
@@ -87,7 +90,7 @@ export default function MonitorForm({ check, domains, intervals, onSaved, onCanc
                   </FieldLabel>
                   <select id="mon-domain" className="form-select" value={f.domain} onChange={set('domain')} disabled={!!check}>
                     {(check ? [check.domain] : domains).map((d) => (
-                      <option key={d}>{d}</option>
+                      <SiteOption key={d} site={d} locked />
                     ))}
                   </select>
                 </div>

@@ -187,12 +187,33 @@ def test_02a_status_of_the_proof():
         server._PROOF_OPENER = opener
 
 
-def test_02b_proven_domain_is_filterable_before_the_first_run():
-    ADMIN.api("/api/target/verify", {"domain": "unproven.example"})
+def test_02b_domains_are_filterable_before_the_first_run():
+    with db() as c, c.cursor() as cur:
+        cur.execute("INSERT INTO dash_target (domain) VALUES ('unproven.example')")
     r, data = ADMIN.req("GET", "/api/sites")
-    assert r.status == 200 and json.loads(data) == [{"site": "app.example.com", "runs": 0, "hidden": 0, "last": None}], data
+    assert r.status == 200 and json.loads(data) == [{"site": s, "runs": 0, "hidden": 0, "last": None} for s in ("app.example.com", "unproven.example")], data
     with db() as c, c.cursor() as cur:
         cur.execute("DELETE FROM dash_target WHERE domain = 'unproven.example'")
+
+
+def test_02b1_outage_has_its_own_reason():
+    """A start during an outage is refused, but not with "not proven": the proof is still there."""
+    start = {"kind": "a11y", "target_url": "https://app.example.com/"}
+    with db() as c, c.cursor() as cur:
+        cur.execute("UPDATE dash_target SET verified_at = now() - interval '1 hour', checked_at = now() - interval '1 hour'")
+    server.proof_fetch = lambda url: (500, "")
+    try:
+        assert ADMIN.api("/api/runner/start", start) == (400, {"error": "proof_silent"})
+        assert ADMIN.api("/api/target/verify", {"domain": "app.example.com"})[1] == {"domain": "app.example.com", "verified": False, "silent": True}
+        row = ADMIN.api("/api/target/list")[1]["targets"][0]
+        assert row["verified_at"] and row["silent"] is True
+        server.proof_fetch = lambda url: (404, "")
+        assert ADMIN.api("/api/runner/start", start) == (400, {"error": "ownership_unverified"})
+        assert ADMIN.api("/api/target/verify", {"domain": "app.example.com"})[1] == {"domain": "app.example.com", "verified": False}
+    finally:
+        server.proof_fetch = fake_fetch
+    assert verify("app.example.com")[1]["verified"] is True
+    assert "silent" not in ADMIN.api("/api/target/list")[1]["targets"][0]
 
 
 def test_02b2_open_source_has_one_domain():

@@ -32,6 +32,8 @@ import MoodlePanel from './components/MoodlePanel.jsx'
 import Pages from './components/Pages.jsx'
 import Pairing from './components/Pairing.jsx'
 import NoDomain from './components/NoDomain.jsx'
+import { ProofNote } from './components/Proof.jsx'
+import { ProofContext, missingProof } from './proof.js'
 import Notices from './components/Notices.jsx'
 import StatusPanel from './components/StatusPanel.jsx'
 import SavedTests from './components/SavedTests.jsx'
@@ -384,13 +386,19 @@ export default function App() {
 
   // The proven domains for the quick start and the start buttons, read again on every change of view and on return to the tab. undefined = loading, null = not known.
   const [proven, setProven] = useState(undefined)
+  const [unproven, setUnproven] = useState([]) // the other domains of the list
   const returns = useReturns()
   useEffect(() => {
     if (!localRuns) return undefined
     let alive = true
     api
       .targetList()
-      .then((r) => alive && setProven((r.targets || []).filter((d) => d.verified_at).map((d) => d.domain)))
+      .then((r) => {
+        if (!alive) return
+        const targets = r.targets || []
+        setProven(targets.filter((d) => d.verified_at).map((d) => d.domain))
+        setUnproven(targets.filter((d) => !d.verified_at).map((d) => d.domain))
+      })
       .catch(() => alive && setProven((old) => old || null))
     return () => {
       alive = false
@@ -746,13 +754,16 @@ export default function App() {
   // What the widgets of a result page get: all data and handlers in one object.
   const openDomains = admin && accountItems.some((i) => i.key === 'domains') ? () => navigate('domains') : null
   // Without a proven domain no test can start: the buttons stay grey, a click says why and leads there.
-  const needsDomain = provenDomains?.length === 0
+  // The same when the website in view lost its proof, so that no test starts for another one by mistake.
+  const missing = missingProof({ local: localRuns, proven, ownership, main: effectiveTargetDomain })
+  const siteUnproven = missing(site)
+  const needsDomain = siteUnproven || provenDomains?.length === 0
+  const whyNoStart = siteUnproven ? t('trig.proofMissing', { domain: site }) : t('trig.needDomain')
+  // On the overview the quick start leads to the first proof; a website with results names itself instead.
+  const lostProof =
+    suite === '' && canAct && siteUnproven && (proven?.length || unproven.length || !localRuns) && sites.some((s) => s.site === site && s.runs > 0)
   const askDomain = needsDomain
-    ? () =>
-        showHint(
-          openDomains ? t('trig.needDomain') : t('trig.needDomain') + ' ' + t('qs.askAdmin'),
-          openDomains && { label: t('qs.openDomains'), onClick: openDomains },
-        )
+    ? () => showHint(openDomains ? whyNoStart : whyNoStart + ' ' + t('qs.askAdmin'), openDomains && { label: t('qs.openDomains'), onClick: openDomains })
     : null
   const showsNoDomain = needsDomain && canAct && Boolean(START_KINDS[tool])
   const startBlocked = !canStartRun(START_KINDS[tool], { canTrigger, targetUnverified, localRuns })
@@ -851,6 +862,7 @@ export default function App() {
   const pageTarget = {
     domain: effectiveTargetDomain,
     domains: localRuns ? targetDomains || [] : sqaTargets.length > 1 ? sqaTargets.map((x) => x.domain) : null,
+    unproven: localRuns ? unproven : [], // named in a choice, but locked
     pending: features === null || (localRuns && !targetDomains),
     unverified: !localRuns && targetUnverified,
     open: admin ? () => navigate('domains') : null,
@@ -883,7 +895,7 @@ export default function App() {
   if (expired) return null
 
   return (
-    <>
+    <ProofContext.Provider value={{ missing, open: openDomains }}>
       <a
         className="sqa-skip"
         href="#content"
@@ -915,7 +927,7 @@ export default function App() {
               type="button"
               className="btn btn-primary sqa-start"
               aria-label={t('trig.start')}
-              title={t(askDomain ? 'trig.needDomain' : 'trig.start')}
+              title={askDomain ? whyNoStart : t('trig.start')}
               aria-disabled={needsDomain || undefined}
               disabled={startBlocked && !needsDomain}
               onClick={askDomain || (() => startRun(START_KINDS[tool], { section: tool, target: loadTarget }))}
@@ -925,12 +937,13 @@ export default function App() {
             </button>
           )}
         </AreaHead>
-        {showsNoDomain && <NoDomain text={t('trig.needDomain')} onOpen={openDomains} />}
+        {showsNoDomain && <NoDomain text={whyNoStart} onOpen={openDomains} />}
         {suite === '' && sites.length > 1 && (
           <div className="d-flex justify-content-end mb-3">
             <SiteMenu sites={sites} value={site} onChange={changeSite} />
           </div>
         )}
+        {lostProof && <ProofNote site={site} />}
         {error && (
           <div className="alert alert-warning" role="alert">
             {requestErrText(t, error)}
@@ -1109,7 +1122,7 @@ export default function App() {
             targetUnverified={targetUnverified}
             onOpen={navigate}
             lost={route.lost}
-            domains={provenDomains}
+            domains={lostProof ? null : provenDomains}
             onOpenDomains={viewOnly ? null : openDomains}
             onOpenPairing={() => openSettings('pairing')}
             onEngineSetup={admin ? () => openSettings('engine') : null}
@@ -1190,6 +1203,6 @@ export default function App() {
       {dialog && <PluginDialog name={dialog} onClose={closeDialog} />}
       {/* Beside the app root, so the print styles of an overlay can leave out everything else. */}
       {createPortal(<PluginSlot name="ai-overlay" ready={aiReady} onSetup={() => openSettings('ai')} promptOf={promptOf} />, document.body)}
-    </>
+    </ProofContext.Provider>
   )
 }

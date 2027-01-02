@@ -1639,6 +1639,9 @@ test('own runner: a saved test runs from the QA section', async ({ page }) => {
   await page.route('**/api/run/status', (route) => route.fulfill({ json: { task_status: 'failed', terminal: true, ok: false, error_code: 'timeout' } }))
   await pinEnglish(page)
   await websites(page, 'shop.example.com')
+  await page.route('**/api/target/list', (route) =>
+    route.fulfill({ json: { file: 'tb-uuid.txt', targets: [{ domain: 'shop.example.com', verified_at: 1766000000 }] } }),
+  )
   await page.goto(BASE + 'qa/tests', { waitUntil: 'load' })
   await page.getByRole('button', { name: 'Run — Login' }).click()
   await expect(page.getByRole('dialog').getByLabel('Saved test')).toHaveValue('s1')
@@ -4689,4 +4692,55 @@ test('page list without a page on the chosen domain: only the start page is chec
   await dialog.getByRole('button', { name: 'Add pages' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: 'Add pages' })).toBeVisible()
+})
+
+test('a website that lost its proof is grey everywhere, says why and keeps its results', async ({ page }) => {
+  await ownRunner(page)
+  await pinEnglish(page)
+  const [lost, proven] = ['app.example.com', 'shop.example.com']
+  const targets = [
+    { domain: lost, verified_at: null, checked_at: 1766000000, token: 'abc' },
+    { domain: proven, verified_at: 1766000000, checked_at: 1766000100, silent: true, token: 'def' },
+  ]
+  await page.route('**/api/target/list', (route) => route.fulfill({ json: { file: 'tb-uuid.txt', limit: null, targets } }))
+  await page.route('**/api/sites?*', (route) =>
+    route.fulfill({
+      json: [
+        { site: lost, runs: 3, hidden: 0, last: '2026-12-30T10:00:00Z' },
+        { site: proven, runs: 1, hidden: 0, last: '2026-12-29T10:00:00Z' },
+      ],
+    }),
+  )
+  await page.route('**/api/pages', (route) =>
+    route.fulfill({ json: { pages: [], off: [], found: [], titles: {}, domains: [lost, proven], exclude: {}, finds: false } }),
+  )
+  await page.goto(BASE + 'qa', { waitUntil: 'load' })
+  const note = page.locator('.sqa-nodomain')
+  const menu = page.locator('.sqa-site-button')
+  const start = page.locator('.sqa-area-head').getByRole('button', { name: 'Set up test' })
+  // The website in view has lost its proof: marked, with the reason, and no test starts for another one by mistake.
+  await expect(menu).toContainText('Not verified')
+  await expect(note).toContainText('app.example.com is not verified')
+  await expect(start).toHaveAttribute('aria-disabled', 'true')
+  await start.press('Enter')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.sqa-runs-table, .sqa-table').first()).toBeVisible()
+  // The other one starts as usual; its dialog lists the lost one, but it cannot be chosen.
+  await menu.click()
+  await expect(page.getByRole('option', { name: /app\.example\.com.*Not verified/ })).toBeVisible()
+  await page.getByRole('option', { name: /shop\.example\.com/ }).click()
+  await expect(note).toHaveCount(0)
+  await start.click()
+  const domain = page.getByRole('dialog').getByRole('combobox', { name: 'Domain' })
+  await expect(domain).toHaveValue(proven)
+  await expect(domain.locator('option', { hasText: 'app.example.com (Not verified)' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  // The page list names it as well and can still be edited.
+  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  await page.getByRole('button', { name: /Pages for the tests/ }).click()
+  await page.locator('#pages-site').selectOption(lost)
+  await expect(note).toContainText('app.example.com is not verified')
+  await note.getByRole('button', { name: 'Open domains' }).click()
+  await expect(page).toHaveURL(/\/domains$/)
+  await expect(page.locator('tr', { hasText: proven })).toContainText('does not answer at the moment')
 })

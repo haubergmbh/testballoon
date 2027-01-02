@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { api } from '../api.js'
 import { useLang } from '../i18n.js'
 import { FieldLabel } from './Help.jsx'
+import { SiteOption } from './Proof.jsx'
 
 // Paths no run follows when it looks for pages, such as /old/*: one list per domain for all sections.
 // domain: the one of this form, else the user chooses among several. onSaved: called with the stored list.
@@ -53,7 +54,7 @@ export default function PageExcludes({ domain = '', readOnly = false, onSaved = 
       {domains.length > 1 && !domains.includes(domain) && (
         <select className="form-select form-select-sm mb-1" aria-label={t('pages.excludeSite')} value={at} onChange={(e) => setSite(e.target.value)}>
           {domains.map((d) => (
-            <option key={d}>{d}</option>
+            <SiteOption key={d} site={d} />
           ))}
         </select>
       )}

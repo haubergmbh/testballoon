@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n.js'
+import { useProof } from '../proof.js'
 import { fmtDay } from '../time.js'
 
 function info(row, t) {
@@ -7,9 +8,11 @@ function info(row, t) {
   return t(row.runs === 1 ? 'site.run' : 'site.runs', { n: row.runs, time: fmtDay(row.last, t) })
 }
 
-// Which website the page shows, in the head of a section: one or all. sites: siteList(), value '' = all.
+// Which website the page shows, in the head of a section: one or all. sites: siteList(), value '' = all. One without a proof is
+// grey but can be chosen, its earlier results stay readable.
 export default function SiteMenu({ sites, value, onChange }) {
   const { t } = useLang()
+  const { missing } = useProof()
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   const button = useRef(null)
@@ -53,18 +56,26 @@ export default function SiteMenu({ sites, value, onChange }) {
     items[Math.max(0, Math.min(to, items.length - 1))].focus()
   }
   const option = (site, name, text) => (
-    <button key={site || 'all'} type="button" role="option" aria-selected={value === site} className="sqa-site-item" onClick={() => pick(site)}>
+    <button
+      key={site || 'all'}
+      type="button"
+      role="option"
+      aria-selected={value === site}
+      className={'sqa-site-item' + (missing(site) ? ' sqa-unproven' : '')}
+      onClick={() => pick(site)}
+    >
       <i className={'bi ' + (value === site ? 'bi-check-circle-fill' : 'bi-circle')} aria-hidden="true"></i>
       <span>
         <strong>{name}</strong>
         {text && <small>{text}</small>}
+        {missing(site) && <small className="sqa-unproven-text">{t('run.unverified')}</small>}
       </span>
     </button>
   )
   const single = sites.length === 1 && value === sites[0].site
   const text = (
-    <span>
-      <small>{t('site.label')}</small>
+    <span className={missing(value) ? 'sqa-unproven' : undefined}>
+      <small>{missing(value) ? `${t('site.label')} · ${t('run.unverified')}` : t('site.label')}</small>
       <strong>{value || t('site.all')}</strong>
     </span>
   )

@@ -29,6 +29,7 @@ import LoadSummary from './LoadSummary.jsx'
 import { StepsFoot, StepsHead } from './Steps.jsx'
 import ZoneChoice from './ZoneChoice.jsx'
 import { lacksPages } from '../pagecount.js'
+import { useProof } from '../proof.js'
 import { LOCAL_ZONE } from '../zones.js'
 
 const PAGES = 'pages' // the choice "entered pages" beside the saved tests
@@ -39,6 +40,7 @@ const PAGES = 'pages' // the choice "entered pages" beside the saved tests
 // onAddTest: opens the templates, null = the user may not add tests. onAddPages: opens the page list, null = the user may not change it.
 export default function LocalRunModal({ pending, only = '', chooser = null, label, onConfirm, onCancel, onOpenView, onAddTest = null, onAddPages = null }) {
   const { t } = useLang()
+  const proof = useProof()
   const qa = pending.kind === 'qa'
   const isLoad = pending.kind === 'performance'
   const [wanted, setLoad] = useState({ ...PREVIEW_DEFAULTS, ...(pending.again ? againForm(pending.again, []) : {}), zones: [], sources: {} })
@@ -220,7 +222,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                       </p>
                     )}
                   </div>
-                  {domains !== null && domains.length === 0 && (
+                  {domains !== null && domains.length === 0 && !proof.missing(targetHost(url.trim())) && (
                     <div className="small mt-2">
                       {t('run.noDomain')}{' '}
                       <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={() => onOpenView('domains')}>
