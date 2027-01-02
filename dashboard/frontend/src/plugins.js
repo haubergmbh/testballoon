@@ -10,6 +10,7 @@ export const SLOTS = [
   'settings',
   'run-detail',
   'run-head',
+  'result-cover',
   'run-row',
   'runs-bar',
   'tool-settings',

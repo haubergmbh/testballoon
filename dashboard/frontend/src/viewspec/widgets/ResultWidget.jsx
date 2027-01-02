@@ -8,6 +8,7 @@ import { severitySegments } from '../bind.js'
 import Chart from './primitives/Chart.jsx'
 import { RESULT_SECTIONS } from '../../resultsections.js'
 import { runAddress } from '../../site.js'
+import { areaOf } from '../../areas.js'
 import AiEvaluate from '../../components/AiEvaluate.jsx'
 import { PluginSlot } from '../../components/PluginView.jsx'
 import CheckList from '../../components/CheckList.jsx'
@@ -195,7 +196,8 @@ export default function ResultWidget({ opts, ctx }) {
     [t('site.label'), runAddress(run).replace(/^https?:\/\/|\/$/g, '')],
     [t('sort.time'), fmtDateTime(run.created_at)],
     [t('sort.duration'), fmtDur(run.duration_ms)],
-  ]
+  ].filter(([, v]) => v)
+  const rowOf = (item, key) => item.rows.find(([label]) => label === t(key))?.[1]
   const overview = (aiState) => (
     <>
       <section className="sqa-card sqa-result-top mb-3">
@@ -205,14 +207,12 @@ export default function ResultWidget({ opts, ctx }) {
         <header data-part="tested">
           <h2 className={'h5 mb-0 ' + noTile}>{run.test_name ? `${testLabel(run, t)}: ${run.test_name}` : testLabel(run, t)}</h2>
           <dl>
-            {facts
-              .filter(([, v]) => v)
-              .map(([label, v]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
+            {facts.map(([label, v]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
           </dl>
           {reasons.length > 0 && (
             <div>
@@ -245,7 +245,7 @@ export default function ResultWidget({ opts, ctx }) {
         </div>
       </section>
       {res.parts.length > 0 && (
-        <Block title={t(res.startOnly ? 'res.partsStart' : 'res.parts')} hint={res.parts.some((p) => p.limit) && t('res.scaleHint')}>
+        <Block part="parts" title={t(res.startOnly ? 'res.partsStart' : 'res.parts')} hint={res.parts.some((p) => p.limit) && t('res.scaleHint')}>
           <PartCards parts={parts} />
         </Block>
       )}
@@ -254,6 +254,21 @@ export default function ResultWidget({ opts, ctx }) {
 
   return (
     <div className="sqa-result">
+      <PluginSlot
+        name="result-cover"
+        area={areaOf(run.suite)}
+        run={run}
+        runs={(ctx.runs || []).length}
+        single={tile}
+        question={question}
+        state={res.state}
+        headline={res.headline}
+        reasons={reasons}
+        parts={res.parts}
+        first={top.map((item) => ({ state: item.state, title: item.title, todo: rowOf(item, 'res.todo'), who: rowOf(item, 'res.who') }))}
+        facts={facts}
+        note={res.lab}
+      />
       <p className={'sqa-muted mb-2 ' + noTile}>{question}</p>
       {run.run_uuid ? (
         <AiEvaluate

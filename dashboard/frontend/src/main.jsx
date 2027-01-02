@@ -20,10 +20,11 @@ import { ProofNote, SiteOption, UnprovenMark } from './components/Proof.jsx'
 import ProofText from './components/ProofText.jsx'
 import { useProof } from './proof.js'
 import RunLight from './components/RunLight.jsx'
-import { Light } from './components/ResultBlocks.jsx'
+import { Light, Scale } from './components/ResultBlocks.jsx'
 import { SECTION_KEYS } from './sectionlights.js'
 import { sectionLabel } from './labels.js'
 import { runAddress } from './site.js'
+import { areaOf } from './areas.js'
 import { sectionOf } from './routes.js'
 import { aiErrText } from './runerror.js'
 import { testLabel } from './runtests.js'
@@ -51,10 +52,12 @@ async function bootPlugins() {
     timezones,
     Light,
     RunLight,
+    Scale,
     sections: Object.keys(SECTION_KEYS),
     sectionOf,
     sectionLabel,
     runAddress,
+    areaOf,
     testLabel,
     ai: { Text: AiText, Verdict: AiVerdict, Setup: AiSetup, Progress: AiProgress, running: aiRunning, errText: aiErrText },
     features: config.features || [],
