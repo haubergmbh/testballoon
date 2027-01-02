@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useLang } from '../i18n.js'
 import { cloudSources, isSmall, leadTime, mostSources, roomIn, sourceCount, sourcesIn, sourcesNeeded, USERS_PER_SOURCE, zoneUsable } from '../loadtest.js'
-import { CLOUDS, cloudOf, zoneColors, zoneName } from '../zones.js'
+import { cloudName, LEVELS, levelOf, zoneColors, zoneName, zonePlace } from '../zones.js'
 import { FieldLabel } from './Help.jsx'
 import { LoadCost } from './LoadConfirm.jsx'
 import LoadTimes from './LoadTimes.jsx'
 import ZoneMap from './ZoneMap.jsx'
 
-// Step "locations" of a load test: a click on the map or in the list of a provider chooses a zone with one source. The chosen
+// Step "locations" of a load test: a click on the map or in the list of a level chooses a zone with one source. The chosen
 // zones stand below the map, with the number of their sources.
 // choice: what the engine offers (api.loadZones). onChange(key, value) changes zones, sources or free. planKind: of the saved test.
 export default function ZoneChoice({ choice, form, errors, onChange, planKind, credit }) {
@@ -15,7 +15,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
   const { zones, free, max_sources: total } = choice
   const most = Math.max(1, ...zones.map((z) => mostSources(choice, z.zone)))
   const count = sourceCount(form)
-  const [open, setOpen] = useState(['hetzner'])
+  const [closed, setClosed] = useState([])
   const toggle = (zone) => {
     onChange('sources', { ...form.sources, [zone]: 1 }) // a zone always begins with one source
     onChange(
@@ -26,9 +26,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
   const maxZones = choice.max_zones || 3
   const colors = zoneColors(form.zones)
   const canPick = (zone) => zoneUsable(zones.find((z) => z.zone === zone)) && form.zones.length < maxZones && roomIn(form, choice, zone) > 0
-  const clouds = Object.keys(CLOUDS)
-    .map((cloud) => ({ cloud, own: zones.filter((z) => cloudOf(z.zone) === cloud) }))
-    .filter((c) => c.own.length)
+  const levels = LEVELS.map((level) => ({ level, own: zones.filter((z) => levelOf(z.zone) === level) })).filter((l) => l.own.length)
   const full = Object.keys(choice.providers || {}).filter((c) => count && cloudSources(form, c) >= choice.providers[c])
   const problem = [
     ['zones', 'trig.loadPickZone'],
@@ -66,7 +64,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
               <li className="sqa-zonelist-row on" key={zone}>
                 <div className="sqa-zonelist-name">
                   <span className="sqa-zone-key" style={{ background: colors[zone] }} aria-hidden="true" />
-                  {t('zone.place.' + zone)}
+                  {zonePlace(t, zone)}
                   <span className="d-block small sqa-muted"> {longest ? t('trig.loadZoneLater', { least, longest }) : t('trig.loadZoneNow')}</span>
                 </div>
                 {max > 1 && (
@@ -86,24 +84,24 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
       )}
       {full.map((cloud) => (
         <p key={cloud} className="small sqa-muted mb-2">
-          {t('trig.cloudFull', { cloud: t('trig.cloud.' + cloud), most: choice.providers[cloud] })}
+          {t('trig.cloudFull', { cloud: cloudName(t, cloud), most: choice.providers[cloud] })}
         </p>
       ))}
       <div className="sqa-zonelist mb-2">
-        {clouds.map(({ cloud, own }) => (
-          <div key={cloud} className="sqa-zonelist sqa-zonelist--cloud" role="group" aria-labelledby={'load-cloud-' + cloud}>
-            {clouds.length > 1 && (
+        {levels.map(({ level, own }) => (
+          <div key={level} className="sqa-zonelist sqa-zonelist--cloud" role="group" aria-labelledby={'load-level-' + level}>
+            {levels.length > 1 && (
               <button
                 type="button"
                 className="sqa-zonelist-head small"
-                aria-expanded={open.includes(cloud)}
-                onClick={() => setOpen((o) => (o.includes(cloud) ? o.filter((c) => c !== cloud) : [...o, cloud]))}
+                aria-expanded={!closed.includes(level)}
+                onClick={() => setClosed((c) => (c.includes(level) ? c.filter((l) => l !== level) : [...c, level]))}
               >
-                <i className={'bi bi-chevron-' + (open.includes(cloud) ? 'down' : 'right')} aria-hidden="true" />
-                <strong id={'load-cloud-' + cloud}>{t('trig.cloud.' + cloud)}</strong>
+                <i className={'bi bi-chevron-' + (closed.includes(level) ? 'right' : 'down')} aria-hidden="true" />
+                <strong id={'load-level-' + level}>{t('trig.level.' + level)}</strong>
               </button>
             )}
-            {(clouds.length === 1 || open.includes(cloud)) &&
+            {(levels.length === 1 || !closed.includes(level)) &&
               own.map((z) => {
                 const on = form.zones.includes(z.zone)
                 return (

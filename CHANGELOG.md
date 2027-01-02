@@ -2,6 +2,12 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
+## 0.1.82
+
+- Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
+  EU, and combine them in one test. New: Falkenstein, Paris, Amsterdam, Warsaw, Northern Virginia, Singapore, São Paulo, Cape Town,
+  Mumbai, Tokyo and Sydney, as far as your engine offers them.
+
 ## 0.1.81
 
 - PDF reports of security scans: the column with the finding is wide enough again, all columns fit the page.

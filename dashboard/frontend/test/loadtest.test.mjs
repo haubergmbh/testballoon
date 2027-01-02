@@ -60,6 +60,10 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   assert.deepEqual(loadErrors({ ...form, sources: { nbg1: 3, bfra: 3 } }, choice), ['manyUsers'])
   assert.deepEqual(loadErrors({ ...form, zones: ['nbg1', 'ash', 'bfra'], sources: { nbg1: 3 } }, choice), ['cloud']) // four at Hetzner
   assert.deepEqual(loadErrors({ ...form, threads: 10, zones: ['nbg1', 'ash', 'bfra', 'btyo'], sources: {} }, choice), ['manyZones'])
+  // AWS has a limit of its own, also in a city where Bunny is.
+  const three = { ...choice, zones: [...zones, { zone: 'atyo', ready: true, max_sources: 3, sources_now: 0 }], providers: { ...choice.providers, aws: 2 } }
+  assert.deepEqual(loadErrors({ ...form, threads: 10, zones: ['btyo', 'atyo'], sources: { btyo: 3, atyo: 2 } }, three), [])
+  assert.deepEqual(loadErrors({ ...form, threads: 10, zones: ['btyo', 'atyo'], sources: { atyo: 3 } }, three), ['cloud'])
   assert.deepEqual([roomIn({ ...form, sources: { nbg1: 3 } }, choice, 'ash'), roomIn({ ...form, sources: { nbg1: 3 } }, choice, 'btyo')], [0, 4])
   assert.deepEqual(
     [leadTime(choice, 'nbg1'), leadTime(choice, 'bfra')],

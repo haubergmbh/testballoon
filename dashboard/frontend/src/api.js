@@ -1,6 +1,7 @@
 // Client of the API in server.py. The session cookie signs in; writes also send a header that a form on another site cannot
 // set (CSRF).
 import { errorCode } from './errors.js'
+import { learnZones } from './zones.js'
 
 const base = import.meta.env.BASE_URL
 
@@ -190,11 +191,19 @@ export const api = {
           },
     ),
   // Zones for a load test; [] = the start with one zone.
-  loadZones: () => get('api/load/zones').then((r) => ({ ...r, zones: r.zones || [] })), // db/cloudlib.py: start_choice()
+  loadZones: () =>
+    get('api/load/zones').then((r) => {
+      learnZones(r.zones)
+      return { ...r, zones: r.zones || [] }
+    }), // db/cloudlib.py: start_choice()
   loadPlace: (run, place, of = 'site') => post('api/load/place', { run, place, of }),
   loadContinue: (run, sources) => post('api/load/continue', { run, sources }),
   runSteps: (run, after) => get('api/run/steps' + qs({ run, after })),
-  loadLive: (run, after) => get('api/load/live' + qs({ run, after })),
+  loadLive: (run, after) =>
+    get('api/load/live' + qs({ run, after })).then((r) => {
+      learnZones(Object.entries(r.params?.places || {}).map(([zone, place]) => ({ zone, ...place })))
+      return r
+    }),
   // Starts every check of a website at once: { status, app_type, tasks: [{kind, task_uuid}], skipped: [{kind, reason}] }.
   runSetStart: (targetUuid, targetUrl) =>
     post('api/run-set/start', targetUrl ? { target_url: targetUrl } : { ...(targetUuid ? { target_uuid: targetUuid } : {}) }),

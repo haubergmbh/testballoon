@@ -58,6 +58,11 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+LEVELS = ("de", "eu", "world")  # Germany, the EU outside Germany, everywhere else
+PLACE_KEYS = ("provider", "level", "lat", "lon", "names")
+_CLOUD_RE = re.compile(r"[a-z][a-z0-9]{1,19}")
+_LANG_RE = re.compile(r"[a-z]{2,3}")
+
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
@@ -75,6 +80,19 @@ def _keep_sources(places, before):
     return [kept(p) for p in places]
 
 
+def _place(row):
+    """Cloud and place of a zone, as far as the engine says it in a known form: {"provider", "level", "lat", "lon", "names"}."""
+    out = {"provider": row["provider"]} if isinstance(row.get("provider"), str) and _CLOUD_RE.fullmatch(row["provider"]) else {}
+    if row.get("level") in LEVELS:
+        out["level"] = row["level"]
+    lat, lon = row.get("lat"), row.get("lon")
+    if type(lat) in (int, float) and type(lon) in (int, float) and abs(lat) <= 90 and abs(lon) <= 180:
+        out.update(lat=lat, lon=lon)
+    names = row.get("names") if isinstance(row.get("names"), dict) else {}
+    names = {k: v[:60] for k, v in names.items() if _LANG_RE.fullmatch(k) and isinstance(v, str) and v.strip()}
+    return {**out, "names": names} if names else out
+
+
 def _places(said):
     """State of each zone of a waiting load test, as far as the engine says it in a known form."""
     rows = said if isinstance(said, dict) else {}
@@ -86,8 +104,8 @@ def _places(said):
 
     return [
         {"zone": z, **{k: rows[z][k] for k in ("need", "ready", "state")}, **sources(rows[z])}
-        for z in loadlib.ZONES
-        if isinstance(rows.get(z), dict) and rows[z].get("state") in PLACE_STATES and all(type(rows[z].get(k)) is int for k in ("need", "ready"))
+        for z in loadlib.in_order(filter(loadlib.is_zone, rows))
+        if isinstance(rows[z], dict) and rows[z].get("state") in PLACE_STATES and all(type(rows[z].get(k)) is int for k in ("need", "ready"))
     ]
 
 
@@ -95,7 +113,7 @@ def _offer(said):
     """The smaller load test the engine asks about: {"sources": {zone: n}, "threads", "minutes", "seconds_left"}, None = no question."""
     said = said if isinstance(said, dict) else {}
     given = said.get("sources") if isinstance(said.get("sources"), dict) else {}
-    sources = {z: given[z] for z in loadlib.ZONES if type(given.get(z)) is int and given[z] > 0}
+    sources = {z: given[z] for z in loadlib.in_order(filter(loadlib.is_zone, given)) if type(given[z]) is int and given[z] > 0}
     if not sources or len(sources) != len(given) or any(type(said.get(k)) is not int or said[k] < 0 for k in ("threads", "minutes", "seconds_left")):
         return None
     return {"sources": sources, **{k: said[k] for k in ("threads", "minutes", "seconds_left")}}
@@ -279,7 +297,7 @@ class Engine:
         if out.get("proof_key"):
             self._db(runnerq.set_account_proof_key, out["proof_key"])
         allowed = out.get("zones")
-        self._account["zones"] = [z for z in allowed if z in loadlib.ZONES] if isinstance(allowed, list) else None
+        self._account["zones"] = [z for z in allowed if loadlib.is_zone(z)] if isinstance(allowed, list) else None
         left = out.get("minutes")
         self._account["minutes"] = left if type(left) is int and left >= 0 else None
         self._account["limit"] = out.get("load_limit")
@@ -366,7 +384,7 @@ class Engine:
             self._zones.update(
                 at=now,
                 kinds=tuple(kinds) if status == 200 and isinstance(kinds, list) else (),
-                max_sources=most("max_sources", len(loadlib.HETZNER_ZONES)),
+                max_sources=most("max_sources", loadlib.ZONES_MAX),
                 max_sources_zone=per_zone,
                 max_zones=min(loadlib.ZONES_MAX, most("max_zones", loadlib.ZONES_MAX)),
                 max_users=self._most_users(out),
@@ -379,9 +397,10 @@ class Engine:
                         "plans": bool(z.get("plans")),
                         "max_sources": min(per_zone, most("max_sources", per_zone, z)),
                         **({"sources_now": z["sources_now"]} if type(z.get("sources_now")) is int else {}),
+                        **_place(z),
                     }
                     for z in rows
-                    if isinstance(z, dict) and z.get("load") and z.get("zone") in (loadlib.ZONES if allowed is None else allowed)
+                    if isinstance(z, dict) and z.get("load") and loadlib.is_zone(z.get("zone")) and (allowed is None or z["zone"] in allowed)
                 ],
             )
         return self._zones["zones"]
@@ -398,7 +417,7 @@ class Engine:
     def _providers(said):
         """{cloud: sources a load test can have there}, as far as the engine limits the clouds one by one."""
         rows = said.get("providers")
-        return {p: rows[p] for p in ("hetzner", "bunny") if type(rows.get(p)) is int} if isinstance(rows, dict) else {}
+        return {p: n for p, n in rows.items() if type(n) is int and _CLOUD_RE.fullmatch(p)} if isinstance(rows, dict) else {}
 
     def takes(self, kind):
         """Whether the engine runs this kind; an older one does not say and takes only the kinds of the core."""
@@ -458,7 +477,7 @@ class Engine:
             raise loadlib.LoadError("zone_unavailable")
         used = len(loadlib.sources(params))
         most = {z["zone"]: z["max_sources"] for z in zones}
-        there = loadlib.sources_by_cloud(params)
+        there = loadlib.sources_by_cloud(params, {z["zone"]: z.get("provider") for z in zones})
         if (
             used > self._zones["max_sources"]
             or any(n > most[z] for z, n in (params.get("sources") or {}).items())
@@ -472,6 +491,9 @@ class Engine:
             raise loadlib.LoadError("load_limit")
         params["ask"] = True  # someone is there to answer when a part of the servers does not start
         params.update(extra or {})
+        new = {z["zone"]: {k: z[k] for k in PLACE_KEYS if k in z} for z in zones if z["zone"] in params["zones"] and z["zone"] not in loadlib.ZONES}
+        if new:
+            params["places"] = new  # the live view needs name and place of a zone this version does not know
         if params["plan"]:
             rec = self._db(speclib.get_spec, params["plan"])
             if not rec or rec["kind"] not in speclib.LOAD_KINDS:
@@ -671,7 +693,11 @@ class Engine:
             before = self._waits.pop(job["uuid"], ([], [], None))[1]
             if state == "queued":
                 places = _keep_sources(_places(out.get("places")), before)
-                self._waits[job["uuid"]] = ([z for z in loadlib.ZONES if z in waits] if isinstance(waits, list) else [], places, _offer(out.get("offer")))
+                self._waits[job["uuid"]] = (
+                    loadlib.in_order(filter(loadlib.is_zone, waits)) if isinstance(waits, list) else [],
+                    places,
+                    _offer(out.get("offer")),
+                )
                 if places != before:
                     self._db(steplib.save_waits, job["uuid"], places)
                 self._db(runnerq.engine_waiting, job["uuid"])

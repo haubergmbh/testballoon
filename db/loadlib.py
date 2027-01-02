@@ -4,14 +4,20 @@ Each source sends its own numbers with the write token of the run. They are only
 which sources report does not matter and a repeated report changes nothing.
 """
 
+import collections
 import json
 import math
 import re
 from urllib.parse import urlsplit
 
-HETZNER_ZONES = ("nbg1", "ash", "sin")
+# Zones with a name and a place of our own. The engine says which ones it offers; of any other zone it names cloud and place itself.
+HETZNER_ZONES = ("nbg1", "fsn1", "ash", "sin")  # ash and sin only in earlier runs
+SCALEWAY_ZONES = ("spar", "sams", "swaw")
 BUNNY_ZONES = ("bfra", "bmad", "bsto", "blax", "bsao", "bjnb", "btyo", "bsyd")  # our names of the Bunny locations
-ZONES = HETZNER_ZONES + BUNNY_ZONES
+AWS_ZONES = ("aiad", "asin", "asao", "acpt", "abom", "atyo", "asyd")
+CLOUDS = {"hetzner": HETZNER_ZONES, "scaleway": SCALEWAY_ZONES, "bunny": BUNNY_ZONES, "aws": AWS_ZONES}
+ZONES = HETZNER_ZONES + SCALEWAY_ZONES + BUNNY_ZONES + AWS_ZONES
+_ZONE_RE = re.compile(r"[a-z0-9]{2,12}")
 ZONES_MAX = 3  # of one load test
 SOURCES_MAX = 3  # per zone; how many the engine really offers it says itself
 USERS_PER_SOURCE = 500
@@ -90,6 +96,21 @@ class LoadError(Exception):
 # --- start ---------------------------------------------------------------------------------------------------
 
 
+def is_zone(value):
+    """Whether this can be a zone of the engine; the dashboard's own runner is none."""
+    return isinstance(value, str) and value != LOCAL_ZONE and bool(_ZONE_RE.fullmatch(value))
+
+
+def in_order(zones):
+    """The same zones always in the same order: the known ones first."""
+    return sorted(zones, key=lambda z: (ZONES.index(z) if z in ZONES else len(ZONES), z))
+
+
+def cloud_of(zone):
+    """The cloud of a known zone, else None."""
+    return next((cloud for cloud, own in CLOUDS.items() if zone in own), None)
+
+
 def start_params(raw):
     """Checked start values: {threads, rampup, duration, zones, path, plan} and sources, when a zone has more than one."""
     if not isinstance(raw, dict):
@@ -101,21 +122,21 @@ def start_params(raw):
             raise LoadError("bad_load")
         out[key] = value
     zones = raw.get("zones")
-    if not isinstance(zones, list) or not zones or any(z not in ZONES for z in zones) or len(set(zones)) != len(zones):
+    if not isinstance(zones, list) or not zones or any(not is_zone(z) for z in zones) or len(set(zones)) != len(zones):
         raise LoadError("bad_zone")
     if len(zones) > ZONES_MAX:
         raise LoadError("many_zones")
     chosen = raw.get("sources") or {}
     if not isinstance(chosen, dict) or any(z not in zones or type(n) is not int or not 1 <= n <= SOURCES_MAX for z, n in chosen.items()):
         raise LoadError("bad_sources")
-    several = {z: chosen[z] for z in ZONES if chosen.get(z, 1) > 1}
+    several = {z: chosen[z] for z in in_order(chosen) if chosen[z] > 1}
     path = str(raw.get("path") or "/").strip()
     if not path.startswith("/") or path.startswith("//") or len(path) > 1000 or re.search(r"[\s\x00-\x1f\\#]", path):
         raise LoadError("bad_load")
     plan = str(raw.get("plan") or "")
     if plan and not re.fullmatch(r"[A-Za-z0-9-]{8,64}", plan):
         raise LoadError("bad_load")
-    out.update(zones=sorted(zones, key=ZONES.index), path="" if plan else path, plan=plan, **({"sources": several} if several else {}))
+    out.update(zones=in_order(zones), path="" if plan else path, plan=plan, **({"sources": several} if several else {}))
     if out["threads"] < len(sources(out)):
         raise LoadError("few_users")
     if out["threads"] > USERS_PER_SOURCE * len(sources(out)):
@@ -129,12 +150,9 @@ def sources(params):
     return [z if i == 1 else f"{z}-{i}" for z in params["zones"] for i in range(1, count.get(z, 1) + 1)]
 
 
-def sources_by_cloud(params):
-    """{"hetzner": n, "bunny": n}: each cloud has a limit of its own."""
-    count = {"hetzner": 0, "bunny": 0}
-    for s in sources(params):
-        count["bunny" if _zone_of(s) in BUNNY_ZONES else "hetzner"] += 1
-    return count
+def sources_by_cloud(params, clouds=None):
+    """{"hetzner": n, "aws": n}: each cloud has a limit of its own. clouds: {zone: cloud} as the engine says it."""
+    return dict(collections.Counter((clouds or {}).get(z) or cloud_of(z) for z in map(_zone_of, sources(params))))
 
 
 def _zone_of(source):

@@ -262,6 +262,29 @@ def test_limit_of_the_account():
     assert begin() == "load_limit"  # TestBalloon refuses it with the same reason
 
 
+def test_zone_of_a_new_provider():
+    """The engine names a zone this version does not know: it is offered with its place and can be started."""
+    engine, answers, calls = start((200, {"status": "ok"}))
+    place = {"provider": "newcloud", "level": "eu", "lat": 59.9, "lon": 10.7, "names": {"en": "Oslo"}}
+    rows = [{"zone": "xosl", "on_demand": True, "load": True, **place}, {"zone": "nbg1", "ready": True, "load": True, "lat": 999, "lon": 1, "names": "x"}]
+    answers["/v1/zones"] = (200, {"zones": [*rows, {"zone": "Bad!", "ready": True, "load": True}], "max_sources_zone": 3, "providers": {"newcloud": 1}})
+    save(engine)
+    offered = {z["zone"]: z for z in engine.zones()}
+    assert set(offered) == {"xosl", "nbg1"} and {k: offered["xosl"][k] for k in place} == place
+    assert not set(place) & set(offered["nbg1"]) and engine.start_choice()["providers"] == {"newcloud": 1}
+    load = {"threads": 10, "rampup": 0, "duration": 60, "zones": ["xosl"], "path": "/"}
+    try:
+        engine.start_load("7", {**load, "sources": {"xosl": 2}}, "app.example.com")
+        raise AssertionError("more sources than the cloud takes")
+    except loadlib.LoadError as exc:
+        assert str(exc) == "many_sources"
+    seen = []
+    engine._db = lambda fn, *a: seen.append(a) or {"uuid": "u", "run_uuid": "r"}
+    engine.dispatch = lambda *a: "running"
+    engine.start_load("7", {**load, "zones": ["xosl", "nbg1"]}, "app.example.com")
+    assert seen[0][2]["zones"] == ["nbg1", "xosl"] and seen[0][2]["places"] == {"xosl": place}
+
+
 def test_sources_per_zone():
     """Several sources only for paying accounts and only as many as the engine offers; without minutes only when managed."""
     engine, answers, _ = start((200, {"status": "ok", "zones": ["nbg1"]}))
@@ -294,10 +317,10 @@ def test_sources_per_zone():
     assert begin(plan=plan) == "no_credit" and asked.pop() == {"minutes": 3, "zones": 2, "name": "Checkout"}
     assert begin(sources={"nbg1": 4}) == "bad_sources" and begin(sources={"nbg1": 3, "ash": 2}) == "many_sources"
     assert begin(threads=600, sources={"nbg1": 2}) == "many_users"  # this engine does not say it takes more
-    answers["/v1/zones"][1].update(users_per_source=500, providers={"hetzner": 2, "bunny": 9, "x": 1})
+    answers["/v1/zones"][1].update(users_per_source=500, providers={"hetzner": 2, "bunny": 9, "aws": 3, "x": 1})
     answers["/v1/account"] = (200, {"status": "ok", "load_limit": {"users": 4500, "minutes": 60}})
     engine._reset()
-    assert engine.start_choice()["max_users"] == 4500 and engine.start_choice()["providers"] == {"hetzner": 2, "bunny": 9}
+    assert engine.start_choice()["max_users"] == 4500 and engine.start_choice()["providers"] == {"hetzner": 2, "bunny": 9, "aws": 3}
     assert begin(sources={"nbg1": 3}) == "many_sources"  # more than there may be at Hetzner
     del answers["/v1/zones"][1]["providers"]
     rows[1]["max_sources"] = 1  # one server there and no new ones
@@ -315,7 +338,7 @@ def test_sources_per_zone():
 def test_places_of_a_waiting_run():
     """Only what the engine says in a known form reaches the page."""
     good = {"need": 2, "ready": 1, "state": "start"}
-    said = {"ash": good, "nbg1": {**good, "state": "<b>"}, "sin": {**good, "ready": "1"}, "elsewhere": good}
+    said = {"ash": good, "nbg1": {**good, "state": "<b>"}, "sin": {**good, "ready": "1"}, "Elsewhere": good}
     assert cloudlib._places({**said, "ash": {**good, "host": "10.0.0.1"}}) == [{"zone": "ash", **good}]
     assert cloudlib._places({"ash": {**good, "sources": ["ready", "<b>", {}, "created"]}}) == [{"zone": "ash", **good, "sources": ["ready", "created"]}]
     assert cloudlib._places({"ash": {**good, "sources": "ready"}}) == [{"zone": "ash", **good}]
@@ -336,7 +359,7 @@ def test_known_sources_stay_while_the_engine_names_none():
 def test_offer_in_a_known_form():
     good = {"sources": {"ash": 1, "nbg1": 2}, "threads": 60, "minutes": 3, "seconds_left": 200}
     assert cloudlib._offer({**good, "host": "10.0.0.1"}) == good and list(cloudlib._offer(good)["sources"]) == ["nbg1", "ash"]
-    for bad in (None, [], {}, {**good, "sources": {}}, {**good, "sources": {"elsewhere": 1}}, {**good, "sources": {"ash": True}}, {**good, "minutes": "3"}):
+    for bad in (None, [], {}, {**good, "sources": {}}, {**good, "sources": {"Elsewhere": 1}}, {**good, "sources": {"ash": True}}, {**good, "minutes": "3"}):
         assert cloudlib._offer(bad) is None, bad
 
 

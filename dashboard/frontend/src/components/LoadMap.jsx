@@ -1,9 +1,9 @@
 import { useLang } from '../i18n.js'
 import { DB_IP_URL } from '../links.js'
 import { usersText } from '../loadtest.js'
-import { zoneColors, zoneName } from '../zones.js'
+import { pointOf, zoneColors, zoneName } from '../zones.js'
 import { useMedia } from '../usemedia.js'
-import { LAND, MAP_VIEW, project, unproject, ZONE_POINTS } from '../worldmap.js'
+import { LAND, MAP_VIEW, project, unproject } from '../worldmap.js'
 
 const MAX_DOTS = 14
 const FLIGHT_S = 2.4
@@ -37,15 +37,13 @@ export default function LoadMap({ alt, zones, place, moving, onPick, children })
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const k = useMedia('(max-width: 575.98px)') ? 1.8 : 1 // the map shrinks on a phone, its marks must not
   const animate = moving && !reduced
-  const target = place.lat != null ? project(place.lon, place.lat) : place.kind === 'near' ? ZONE_POINTS[place.zone] : null
+  const target = place.lat != null ? project(place.lon, place.lat) : place.kind === 'near' ? pointOf(place.zone) : null
   const pick = (e) => {
     const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())
     const point = unproject(at.x, at.y)
     if (point) onPick(point)
   }
-  const drawn = zones
-    .map((z) => ({ ...z, at: z.at ? project(z.at.lon, z.at.lat) : Object.hasOwn(ZONE_POINTS, z.zone) ? ZONE_POINTS[z.zone] : null }))
-    .filter((z) => z.at)
+  const drawn = zones.map((z) => ({ ...z, at: z.at ? project(z.at.lon, z.at.lat) : pointOf(z.zone) })).filter((z) => z.at)
   return (
     <figure className="mb-0">
       <svg
