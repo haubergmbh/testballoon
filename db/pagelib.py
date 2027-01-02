@@ -32,7 +32,7 @@ def _store(cur, url, user, found):
     """Put a page on the list, or switch it on again. True when that changed anything."""
     cur.execute(
         "INSERT INTO site_page (domain, url, created_by, found) VALUES (%s, %s, %s, %s)"
-        " ON CONFLICT (url) DO UPDATE SET active = true WHERE NOT site_page.active",
+        " ON CONFLICT (url) DO UPDATE SET active = true, removed = false WHERE NOT site_page.active",
         (urlsplit(url).hostname, url, str(user)[:64], found),
     )
     return cur.rowcount > 0
@@ -68,10 +68,19 @@ def set_active(conn, urls, active, domains, user):
     return n
 
 
-def remove(conn, urls):
+def remove(conn, urls, domains, user):
+    """Take pages off the list, also those only a test found. They stay away until the user enters them again. Returns how many went."""
+    good = {u for u in (clean(url, domains) for url in urls[:MAX_PAGES]) if u and not u.endswith(f"//{urlsplit(u).hostname}/")}
     with conn.cursor() as cur:
-        cur.execute("DELETE FROM site_page WHERE url = ANY(%s)", ([u for u in urls if isinstance(u, str)],))
-        n = cur.rowcount
+        cur.execute("DELETE FROM site_page WHERE url = ANY(%s) AND NOT url = ANY(%s)", ([u for u in urls if isinstance(u, str)], sorted(good)))
+        n = cur.rowcount  # of a website that is gone
+        for url in sorted(good):
+            cur.execute(
+                "INSERT INTO site_page (domain, url, created_by, found, active, removed) VALUES (%s, %s, %s, true, false, true)"
+                " ON CONFLICT (url) DO UPDATE SET active = false, removed = true WHERE NOT site_page.removed",
+                (urlsplit(url).hostname, url, str(user)[:64]),
+            )
+            n += cur.rowcount
     conn.commit()
     return n
 
@@ -79,7 +88,7 @@ def remove(conn, urls):
 def listing(conn, active=True):
     """The pages the tests check, or those that are switched off. found: a test found the page, nobody typed it in."""
     with conn.cursor() as cur:
-        cur.execute("SELECT url, domain, found FROM site_page WHERE active = %s ORDER BY domain, url", (active,))
+        cur.execute("SELECT url, domain, found FROM site_page WHERE active = %s AND NOT removed ORDER BY domain, url", (active,))
         return [{"url": r[0], "domain": r[1], **({"found": True} if r[2] else {})} for r in cur.fetchall()]
 
 

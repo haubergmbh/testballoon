@@ -10,7 +10,7 @@ export const pathOf = (url) => {
   }
 }
 
-// [{url, path, title, on, from: 'start'|'hand'|'found', login, stored, part}], the start page first, then by address.
+// [{url, path, title, on, from: 'start'|'hand'|'found', login, part}], the start page first, then by address.
 // part: the folder it belongs to; /courses itself belongs to /courses when there are pages below it.
 export function pageRows(data, domain) {
   if (!data || !domain) return []
@@ -18,10 +18,10 @@ export function pageRows(data, domain) {
   const titles = data.titles || {}
   const row = (p, more) => ({ url: p.url, path: pathOf(p.url), title: titles[p.url] || '', login: p.login === true, ...more })
   const of = (list, more) => (list || []).filter((p) => p.domain === domain && p.url !== start).map((p) => row(p, more(p)))
-  const stored = (on) => (p) => ({ on, from: p.found ? 'found' : 'hand', stored: true })
-  const rest = [...of(data.pages, stored(true)), ...of(data.off, stored(false)), ...of(data.found, () => ({ on: false, from: 'found', stored: false }))]
+  const stored = (on) => (p) => ({ on, from: p.found ? 'found' : 'hand' })
+  const rest = [...of(data.pages, stored(true)), ...of(data.off, stored(false)), ...of(data.found, () => ({ on: false, from: 'found' }))]
   rest.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }))
-  const rows = [row({ url: start }, { on: true, from: 'start', stored: false }), ...rest]
+  const rows = [row({ url: start }, { on: true, from: 'start' }), ...rest]
   const folders = new Set(rows.map((r) => folderOf(r.url)))
   for (const r of rows) {
     const own = r.path.split('?')[0].replace(/\/$/, '')
@@ -40,6 +40,9 @@ export function filterPages(rows, { query = '', state = '', folder = '' } = {}) 
     return words.every((w) => text.includes(w))
   })
 }
+
+// The pages an action on several pages works on: marked and in view, never the start page.
+export const markedOf = (shown, marks) => shown.filter((r) => r.from !== 'start' && marks.has(r.url))
 
 // What a switch changed, before the server has answered.
 export function switched(data, urls, on) {

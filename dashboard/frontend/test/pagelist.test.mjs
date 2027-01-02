@@ -1,7 +1,7 @@
 // The pages for the tests as one list per website.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { filterPages, pageRows, switched } from '../src/pagelist.js'
+import { filterPages, markedOf, pageRows, switched } from '../src/pagelist.js'
 
 const page = (path, more) => ({ url: 'https://a.example' + path, domain: 'a.example', ...more })
 const data = {
@@ -14,13 +14,13 @@ const data = {
 test('one website: start page first, once, then by address', () => {
   const rows = pageRows(data, 'a.example')
   assert.deepEqual(
-    rows.map((r) => [r.path, r.on, r.from, r.stored]),
+    rows.map((r) => [r.path, r.on, r.from]),
     [
-      ['/', true, 'start', false],
-      ['/course?id=2', false, 'found', false],
-      ['/off', false, 'hand', true],
-      ['/p9', true, 'found', true],
-      ['/p10', true, 'hand', true],
+      ['/', true, 'start'],
+      ['/course?id=2', false, 'found'],
+      ['/off', false, 'hand'],
+      ['/p9', true, 'found'],
+      ['/p10', true, 'hand'],
     ],
   )
   assert.deepEqual([rows[1].title, rows[1].login], ['Chemistry', true])
@@ -46,4 +46,14 @@ test('a switch shows at once what the server will answer', () => {
     ['/off', true, 'hand'],
   ])
   assert.deepEqual(rows(switched(on, ['https://a.example/off'], false))[2], ['/off', false, 'hand'])
+})
+
+test('an action on several pages takes the marked ones in view, never the start page', () => {
+  const rows = pageRows(data, 'a.example')
+  const marks = new Set(rows.map((r) => r.url))
+  assert.deepEqual(
+    markedOf(filterPages(rows, { state: 'on' }), marks).map((r) => r.path),
+    ['/p9', '/p10'],
+  )
+  assert.deepEqual(markedOf(rows, new Set()), [])
 })
