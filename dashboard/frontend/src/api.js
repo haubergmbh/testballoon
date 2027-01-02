@@ -222,7 +222,8 @@ export const api = {
   // Own runner: jobs + domain proofs.
   runnerJobs: () => post('api/runner/jobs'),
   runnerCancel: (uuid) => post('api/runner/cancel', { uuid }),
-  targetList: () => post('api/target/list'),
+  // fresh: proofs older than the cache window are looked for again first.
+  targetList: (fresh = false) => post('api/target/list', fresh ? { fresh: true } : {}),
   targetToken: (domain) => post('api/target/token', { domain }),
   targetVerify: (domain) => post('api/target/verify', { domain }),
   targetRemove: (domain) => post('api/target/remove', { domain }),
