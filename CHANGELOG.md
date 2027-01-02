@@ -25,6 +25,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   "Test accounts".
 - Enterprise, "Find pages": searches public pages without an account and without a paired website, or signed in with a test account of the
   plugin or your own. Needs the runner of this version to follow links over the whole website.
+- Enterprise, accounts for "Find pages" and for the pictures of all pages: only accounts that work are offered. Test accounts have to exist on
+  the website (needs plugin 0.10.3 for Moodle or 0.4.3 for WordPress), your own ones are offered after "Check sign-in".
 - "Pages for the tests" follows a changed test account or pairing without a reload.
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.

@@ -21,6 +21,7 @@ POST_PATHS = ("/api/pairing/create", "/api/pairing/remove", "/api/pairing/settin
 PUBLIC = "/api/public/companion/"  # fixed: installed plugins call it
 APPS = ("moodle", "wordpress")
 SETTINGS = {"versions": (False, True), "run_on_update": (False, True)}  # name -> allowed values, the first is the default
+TEST_ROLES = ("student", "trainer")  # accounts the plugin creates
 EVENT_KEEP_DAYS = 30
 MAX_URLS = 500
 # What started a run, and whether that needs the feature "trigger" of a plugin.
@@ -223,12 +224,14 @@ class Pairings:
         # of the plugin. A new one starts with everything off: old switches of the website must not start runs here.
         current = data.get("current") if rev == 0 and isinstance(data.get("current"), dict) else {}
         first = {name: current[name] for name, values in self.choices().items() if allowed(current.get(name), values)}
+        accounts = data.get("accounts")
+        accounts = [r for r in TEST_ROLES if r in accounts] if isinstance(accounts, list) else None
         row = self.db(
             "UPDATE site_pairing SET settings = CASE WHEN settings_rev = 0 AND confirmed_at < now() - make_interval(secs => %s) "
             "THEN %s::jsonb ELSE settings END, "
-            "settings_rev = greatest(settings_rev, 1), applied_rev = %s, plugin_version = %s, synced_at = now() WHERE pid = %s "
+            "settings_rev = greatest(settings_rev, 1), applied_rev = %s, plugin_version = %s, accounts = %s, synced_at = now() WHERE pid = %s "
             "RETURNING settings, settings_rev",
-            (NEW_S, json.dumps(first), rev, plugin, pairing["pid"]),
+            (NEW_S, json.dumps(first), rev, plugin, None if accounts is None else json.dumps(accounts), pairing["pid"]),
         )
         if not row:  # removed meanwhile
             h._send(403, json.dumps({"error": "rejected"}), "application/json", {"Cache-Control": "no-store"})
