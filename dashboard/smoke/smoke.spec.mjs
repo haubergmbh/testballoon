@@ -4252,6 +4252,12 @@ test('pages for the tests: one list per website with switches, search and filter
   }
   const sent = []
   await page.route('**/api/pages', (route) => route.fulfill({ json: list }))
+  await page.route('**/api/pages/remove', (route) => {
+    const { urls } = route.request().postDataJSON()
+    sent.push(urls)
+    for (const key of ['pages', 'off', 'found']) list[key] = list[key].filter((p) => !urls.includes(p.url))
+    return route.fulfill({ json: { status: 'ok', removed: urls.length } })
+  })
   await page.route('**/api/pages/active', (route) => {
     const { urls, active } = route.request().postDataJSON()
     sent.push([urls.length, active])
@@ -4285,9 +4291,11 @@ test('pages for the tests: one list per website with switches, search and filter
   await box.getByLabel('Part of the website').selectOption('/blog')
   await expect(box).toContainText('Matches: 30')
   if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages-filter.png' })
-  await box.getByRole('button', { name: 'Switch on matches (30)' }).click()
+  await box.getByLabel('Select all (30)').check()
+  await box.getByRole('button', { name: 'Switch on' }).click()
   await expect(box).toContainText('34 of 35 pages are checked')
   expect(sent.at(-1)).toEqual([30, true])
+  await expect(box.getByLabel('Select all (30)')).not.toBeChecked()
   await box.getByRole('button', { name: 'Reset filters' }).click()
   await box.getByRole('button', { name: 'Not checked 1' }).click()
   await expect(rows).toHaveCount(1)
@@ -4298,6 +4306,22 @@ test('pages for the tests: one list per website with switches, search and filter
   await box.getByRole('button', { name: 'Reset filters' }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages-phone.png' })
+
+  // Marked pages are removed together, after one question; only those in view count.
+  await search.fill('shop')
+  await box.getByLabel('Select: /shop/1').check()
+  await search.fill('')
+  await box.getByLabel('Part of the website').selectOption('/blog')
+  await expect(box.getByLabel('Select all (30)')).not.toBeChecked()
+  await box.getByLabel('Select: /blog/1', { exact: true }).check()
+  await box.getByLabel('Select: /blog/2', { exact: true }).check()
+  await expect(box).toContainText('2 of 30 selected')
+  await box.getByRole('button', { name: 'Remove', exact: true }).click()
+  if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages-marked-phone.png' })
+  await box.getByRole('button', { name: 'Really remove? (2)' }).click()
+  await expect(box).toContainText('Removed: 2.')
+  expect(sent.at(-1)).toEqual(['https://app.example.com/blog/1', 'https://app.example.com/blog/2'])
+  await expect(box).toContainText('32 of 33 pages are checked')
 
   // The other website has its own list and exclusions.
   await expect(box.getByText('Excluded paths (1)')).toBeVisible()

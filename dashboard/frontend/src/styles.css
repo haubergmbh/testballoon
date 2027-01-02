@@ -341,7 +341,8 @@ body {
   border-color: var(--tb-field);
 }
 /* Bootstrap turns the input itself blue. */
-.form-check-input:checked {
+.form-check-input:checked,
+.form-check-input[type='checkbox']:indeterminate {
   background-color: var(--tb-primary);
   border-color: var(--tb-primary);
 }

@@ -5,7 +5,7 @@ import { api } from '../api.js'
 import { foldersOf } from '../checks.js'
 import { useLang } from '../i18n.js'
 import { landingUrl } from '../links.js'
-import { filterPages, pageRows, switched } from '../pagelist.js'
+import { filterPages, markedOf, pageRows, switched } from '../pagelist.js'
 import PageExcludes from './PageExcludes.jsx'
 import { PluginSlot } from './PluginView.jsx'
 import SettingsCard from './SettingsCard.jsx'
@@ -43,10 +43,12 @@ export default function Pages({
   const [site, setSite] = useState('')
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState(null) // { added, refused, domain } of the last save
+  const [done, setDone] = useState(null) // { added, refused, domain } or { removed } of the last save
   const [failed, setFailed] = useState(false)
   const [state, setState] = useState('')
   const [chosenFolder, setFolder] = useState('')
+  const [marks, setMarks] = useState(() => new Set()) // the pages for one action together
+  const [sure, setSure] = useState(false) // asks once before several pages are removed
   const [noHint, setNoHint] = useState(hintHidden)
   const load = useCallback(
     () =>
@@ -115,10 +117,13 @@ export default function Pages({
       if (r.status !== 'ok') throw new Error('refused')
     })
   }
-  const remove = (url) =>
+  const remove = (urls) =>
     act(async () => {
       setDone(null)
-      await api.pagesRemove([url])
+      mark(urls, false)
+      const r = await api.pagesRemove(urls)
+      if (r.status !== 'ok') throw new Error('refused')
+      setDone({ removed: r.removed })
     })
   const clear = () => {
     setQuery('')
@@ -133,17 +138,17 @@ export default function Pages({
       /* private mode */
     }
   }
-  const bulk = (on) => shown.filter((r) => r.from !== 'start' && r.on !== on).map((r) => r.url)
-  const bulkButton = (on) => {
-    const urls = bulk(on)
-    return (
-      urls.length > 0 && (
-        <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy} onClick={() => turn(urls, on)}>
-          {t(on ? 'pages.allOn' : 'pages.allOff', { n: urls.length })}
-        </button>
-      )
-    )
+  const free = shown.filter((r) => r.from !== 'start')
+  const marked = markedOf(shown, marks).map((r) => r.url)
+  const mark = (urls, on) => {
+    setSure(false)
+    setMarks((old) => {
+      const next = new Set(old)
+      for (const url of urls) on ? next.add(url) : next.delete(url)
+      return next
+    })
   }
+  const bulkTurn = (on) => turn(marked, on).then(() => mark(marked, false))
   const excluded = data?.exclude?.[domain] || []
 
   return (
@@ -201,7 +206,7 @@ export default function Pages({
       )}
       {done && (
         <div className={'alert py-2 alert-' + (done.refused?.length ? 'warning' : 'success')} role="status">
-          {t('pages.added', { n: done.added })}
+          {done.removed === undefined ? t('pages.added', { n: done.added }) : t('pages.removed', { n: done.removed })}
           {done.refused?.length > 0 && (
             <>
               {' '}
@@ -270,8 +275,6 @@ export default function Pages({
               <span className="small sqa-muted me-auto" role="status">
                 {shown.length ? t('pages.hits', { n: shown.length }) : t('pages.noHits')}
               </span>
-              {!readOnly && bulkButton(true)}
-              {!readOnly && bulkButton(false)}
               <button type="button" className="btn btn-sm btn-link" onClick={clear}>
                 {t('pages.clear')}
               </button>
@@ -279,9 +282,61 @@ export default function Pages({
           )}
           {shown.length > 0 && (
             <div className="border rounded">
+              {!readOnly && free.length > 1 && (
+                <div className="d-flex flex-wrap gap-2 align-items-center p-2 px-3 border-bottom" role="group" aria-label={t('pages.several')}>
+                  <div className="form-check mb-0 me-auto">
+                    <input
+                      id="pages-all"
+                      type="checkbox"
+                      className="form-check-input"
+                      ref={(el) => {
+                        if (el) el.indeterminate = marked.length > 0 && marked.length < free.length
+                      }}
+                      checked={marked.length === free.length}
+                      disabled={busy}
+                      onChange={(e) =>
+                        mark(
+                          free.map((r) => r.url),
+                          e.target.checked,
+                        )
+                      }
+                    />
+                    <label className="form-check-label" htmlFor="pages-all">
+                      {marked.length ? t('pages.marked', { n: marked.length, all: free.length }) : t('pages.markAll', { n: free.length })}
+                    </label>
+                  </div>
+                  {marked.length > 0 && (
+                    <>
+                      <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy} onClick={() => bulkTurn(true)}>
+                        {t('pages.turnOn')}
+                      </button>
+                      <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy} onClick={() => bulkTurn(false)}>
+                        {t('pages.turnOff')}
+                      </button>
+                      <button
+                        type="button"
+                        className={'btn btn-sm ' + (sure ? 'btn-danger' : 'btn-outline-danger')}
+                        disabled={busy}
+                        onClick={() => (sure ? remove(marked) : setSure(true))}
+                      >
+                        {sure ? t('pages.removeSure', { n: marked.length }) : t('pages.remove')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               <ul className="list-group list-group-flush">
                 {table.view.map((r) => (
-                  <PageRow key={r.url} row={r} readOnly={readOnly} busy={busy} onTurn={(on) => turn([r.url], on)} onRemove={() => remove(r.url)} />
+                  <PageRow
+                    key={r.url}
+                    row={r}
+                    readOnly={readOnly}
+                    busy={busy}
+                    marked={marks.has(r.url)}
+                    onMark={free.length > 1 ? (on) => mark([r.url], on) : null}
+                    onTurn={(on) => turn([r.url], on)}
+                    onRemove={() => remove([r.url])}
+                  />
                 ))}
               </ul>
               <TablePager
@@ -322,22 +377,22 @@ export default function Pages({
   )
 }
 
-function PageRow({ row, readOnly, busy, onTurn, onRemove }) {
+function PageRow({ row, readOnly, busy, marked, onMark, onTurn, onRemove }) {
   const { t } = useLang()
   const title = row.from === 'start' ? t('pages.start') : row.title
+  const name = title ? `${title}, ${row.path}` : row.path
   return (
     <li className="list-group-item d-flex gap-2 align-items-center py-2">
-      <div className="form-check form-switch mb-0">
+      {!readOnly && onMark && (
         <input
           type="checkbox"
-          role="switch"
-          className="form-check-input"
-          aria-label={t('pages.check', { page: title ? `${title}, ${row.path}` : row.path })}
-          checked={row.on}
-          disabled={readOnly || busy || row.from === 'start'}
-          onChange={(e) => onTurn(e.target.checked)}
+          className={'form-check-input mt-0 flex-shrink-0' + (row.from === 'start' ? ' invisible' : '')}
+          aria-label={t('pages.mark', { page: name })}
+          checked={marked && row.from !== 'start'}
+          disabled={busy || row.from === 'start'}
+          onChange={(e) => onMark(e.target.checked)}
         />
-      </div>
+      )}
       <div className="flex-grow-1 text-break" style={{ minWidth: 0 }}>
         {title && <div className="fw-semibold">{title}</div>}
         <div className={title ? 'small sqa-muted' : ''}>{row.path}</div>
@@ -345,8 +400,25 @@ function PageRow({ row, readOnly, busy, onTurn, onRemove }) {
         {row.login && <div className="small sqa-muted">{t('pages.needsLogin')}</div>}
       </div>
       <span className="small sqa-muted text-nowrap d-none d-sm-inline">{t('pages.from.' + row.from)}</span>
-      {!readOnly && row.stored && (
-        <IconButton icon="bi-trash" label={`${t('pages.remove')}: ${row.path}`} className="text-danger" disabled={busy} onClick={onRemove} />
+      <div className="form-check form-switch mb-0">
+        <input
+          type="checkbox"
+          role="switch"
+          className="form-check-input"
+          aria-label={t('pages.check', { page: name })}
+          checked={row.on}
+          disabled={readOnly || busy || row.from === 'start'}
+          onChange={(e) => onTurn(e.target.checked)}
+        />
+      </div>
+      {!readOnly && (
+        <IconButton
+          icon="bi-trash"
+          label={`${t('pages.remove')}: ${row.path}`}
+          className={'text-danger' + (row.from === 'start' ? ' invisible' : '')}
+          disabled={busy || row.from === 'start'}
+          onClick={onRemove}
+        />
       )}
     </li>
   )

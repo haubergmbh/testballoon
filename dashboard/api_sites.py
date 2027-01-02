@@ -35,10 +35,11 @@ class SiteRequests:
             return
 
         def work():
+            domains = {t["domain"] for t in self.app.CONTROL.targets(self)}
             if path == "/api/pages/remove":
                 urls = body.get("urls")
-                return 200, {"status": "ok", "removed": self._speclib(pagelib.remove, urls if isinstance(urls, list) else [])}
-            domains = {t["domain"] for t in self.app.CONTROL.targets(self)}
+                urls = urls if isinstance(urls, list) else []
+                return 200, {"status": "ok", "removed": self._speclib(pagelib.remove, urls, domains, self._session_userid() or "")}
             if path == "/api/pages/exclude":
                 if body.get("domain") not in domains:
                     return 400, {"error": "bad request"}

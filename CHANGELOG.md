@@ -18,7 +18,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.
 - Settings, "Pages for the tests": one list per website, each page with a switch. Pages that tests found are in the same list. A search,
-  filters and switches for all matches help with long lists. The start page always belongs to the list, and the accounts moved to
+  filters and actions for several pages (switch on, switch off, remove) help with long lists. A removed page stays away until you enter it again. The start page always belongs to the list, and the accounts moved to
   "Test accounts".
 - Enterprise, "Find pages": searches public pages without an account and without a paired website, or signed in with a test account of the
   plugin or your own. Needs the runner of this version to follow links over the whole website.

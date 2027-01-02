@@ -727,6 +727,12 @@ def test_07d2_entered_pages_in_every_section():
         assert ADMIN.api("/api/pages/add", {"text": "/a", "domain": "other.example"})[0] == 400
         assert ADMIN.api("/api/pages/remove", {"urls": [menu, "https://app.example.com/a"]})[1]["removed"] == 2
         assert ADMIN.api("/api/pages/remove", {"urls": [course, shop]})[1]["removed"] == 2
+        # A removed page stays away although a run found it, until it is entered again. The start page cannot be removed.
+        remove = lambda pages: ADMIN.api("/api/pages/remove", {"urls": pages})[1]["removed"]  # noqa: E731
+        assert remove([new + "7", "https://other.example/x", home, 5]) == 1 and remove([new + "7"]) == 0
+        assert urls("found") == [new] and urls("pages") == [] and urls("off") == []
+        assert "urls" not in claimed({"kind": "security"})["params"]
+        assert ADMIN.api("/api/pages/add", {"text": menu})[1]["added"] == 1 and urls("pages") == [menu]
         anonymous = Client()
         assert anonymous.req("GET", "/api/pages")[0].status == 401 and anonymous.api("/api/pages/add", {"text": shop})[0] == 401
     finally:
