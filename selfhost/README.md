@@ -37,7 +37,7 @@ location / {
 
 ## Enterprise edition
 
-Enterprise is coming in 2027. [Sign up](https://app.testballoon.com/login/signup.php) to request beta access. The package is installed the same way. The script also asks for your license key
+Enterprise is in beta. [Sign up for the beta](https://app.testballoon.com/login/signup.php). The package is installed the same way. The script also asks for your license key
 (`tbl_...`), because the images come from `registry.testballoon.com`. You create the key at
 [app.testballoon.com](https://app.testballoon.com) under "Licenses". Docker keeps it on the server for later updates. After the first
 login, enter the same key in the dashboard under "Settings" to unlock the features.

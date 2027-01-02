@@ -20,6 +20,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - SEO & speed shows low findings and notes in the table right away. Your own choice is remembered for every area.
 - Findings about pages that did not open appear in the language you chose.
 - "Screens" says why a test that follows links has no pictures.
+- The link below every page leads straight to the registration for the beta of Enterprise.
 - A test signs out its test accounts when it ends.
 - The basic security check reads the protective headers also behind a redirect, so a page that must not be embedded is recognised.
 

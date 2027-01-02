@@ -46,7 +46,7 @@ import { FINDING_SUITES } from './viewspec/capabilities.js'
 import { useLang } from './i18n.js'
 import { inLanguage } from './texts.js'
 import useReturns from './usereturns.js'
-import { PROJECT_URL, accessLink } from './links.js'
+import { PROJECT_URL, betaLink } from './links.js'
 import { canStartRun, editionKey, gateToolSettings, TOOL_SETTINGS, gateAccountItems, gateRunner } from './features.js'
 import { canIn, canStartSuite, gateAccess, isAdmin } from './access.js'
 import { registry, withPluginPages } from './plugins.js'
@@ -1195,7 +1195,7 @@ export default function App() {
             </button>
           )}
           {edition === 'edition.os' && (
-            <a className="small" href={accessLink(lang)} target="_blank" rel="noopener noreferrer">
+            <a className="small" href={betaLink(lang)} target="_blank" rel="noopener noreferrer">
               {t('foot.enterprise')}
             </a>
           )}
