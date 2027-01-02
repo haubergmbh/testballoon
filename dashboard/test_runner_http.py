@@ -631,13 +631,19 @@ def test_07d_run_set_queues_checks_and_saved_tests_once():
         cur.execute("UPDATE sqa_spec SET status = 'archived'")
         own = speclib.save(c, "Own", code, "custom", "local:1", target="app.example.com")
         free = speclib.save(c, "Free", code, "custom", "local:1")
-        speclib.save(c, "Other", code, "custom", "local:1", target="other.example")
+        other = speclib.save(c, "Other", code, "custom", "local:1", target="other.example")
+        begins = code.replace("async () => {}", "async ({ page }) => { await page.goto('https://other.example/x'); }")
+        elsewhere = speclib.save(c, "Starts elsewhere", begins, "imported", "local:1")
     url = {"target_url": "https://app.example.com/"}
     res = ADMIN.api("/api/run-set/start", url)[1]
     kinds = ["security", "accessibility", "lighthouse", "qa", "qa"]
     assert res["status"] == "queued" and [t["kind"] for t in res["tasks"]] == kinds and res["skipped"] == [], res
     with db() as c:
         assert {j["params"]["spec_uuid"] for j in runnerq.list_jobs(c, 5) if j["kind"] == "qa"} == {own, free}
+    for spec in (other, elsewhere):  # never against another website, whoever asks
+        refused = {"status": "rejected", "reason": "test_other_site"}
+        assert ADMIN.api("/api/run/start", {**url, "kind": "qa", "spec_uuid": spec})[1] == refused
+        assert server.start_unattended("qa", url["target_url"], "scheduled", spec_uuid=spec) == {"runs": [], "reason": "test_other_site"}
     again = ADMIN.api("/api/run-set/start", url)[1]
     assert again["tasks"] == [] and [s["reason"] for s in again["skipped"]] == ["duplicate"] * 5
     drain()

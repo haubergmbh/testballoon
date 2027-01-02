@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { RunTime } from './RunsTable.jsx'
 import { targetHost } from '../errors.js'
+import { fitsSite, testSite } from '../site.js'
 import { useLang } from '../i18n.js'
 import { plansSupported } from '../loadplan.js'
 import { fitsTarget } from '../loadtest.js'
@@ -381,8 +382,7 @@ export default function SavedTests({
   }
 
   const [every, setEvery] = useState(false) // also the tests of other websites
-  const siteOfSpec = (s) => targetHost(s.target || s.address)
-  const own = site && !every && !archived ? specs.filter((s) => !siteOfSpec(s) || siteOfSpec(s) === site) : specs
+  const own = site && !every && !archived ? specs.filter((s) => fitsSite(s, site)) : specs
   const others = specs.length - own.length
   const rows = ghost && !archived ? [ghost, ...own] : own
   const fits = (s) => !isLoad || fitsTarget(s, target)
@@ -609,7 +609,7 @@ export default function SavedTests({
                     <span className="small sqa-muted sqa-wide d-block">{[kind, ids > 0 && t('lib.idsCount', { n: ids })].filter(Boolean).join(' · ')}</span>
                   </td>
                   <td>
-                    {s.target || targetHost(s.address) || '—'} <UnprovenMark site={siteOfSpec(s)} />
+                    {s.target || targetHost(s.address) || '—'} <UnprovenMark site={testSite(s)} />
                   </td>
                   <td data-label={t('lib.lastRun')} className="sqa-muted">
                     {s.lastrun ? <RunTime value={String(s.lastrun)} /> : t('lib.never')}

@@ -1661,6 +1661,36 @@ test('own runner: a saved test runs from the QA section', async ({ page }) => {
   expect(sent).toEqual({ kind: 'qa', target_url: 'https://shop.example.com/', spec_uuid: 's1' })
 })
 
+test('own runner: the start dialog offers only tests of the chosen website', async ({ page }) => {
+  await ownRunner(page)
+  const spec = (uuid, name, target) => ({ uuid, name, kind: 'recorded', target, address: '', lastrun: 0, default_identities: [] })
+  await page.route('**/api/spec/list', (route) =>
+    route.fulfill({ json: { specs: [spec('s1', 'Cart', 'shop.example.com'), spec('s2', 'Login', 'app.example.com')] } }),
+  )
+  await page.route('**/api/pages', (route) => route.fulfill({ json: { pages: [] } }))
+  await page.route('**/api/target/list', (route) =>
+    route.fulfill({ json: { targets: ['app', 'shop', 'www'].map((d) => ({ domain: d + '.example.com', verified_at: 1766000000 })) } }),
+  )
+  await pinEnglish(page)
+  await websites(page, 'shop.example.com')
+  await page.goto(BASE + 'qa', { waitUntil: 'load' })
+  await page.getByRole('button', { name: 'Set up test' }).click()
+  const dialog = page.getByRole('dialog')
+  const choice = dialog.getByLabel('Saved test', { exact: true })
+  await expect(choice.locator('option')).toHaveText(['', 'Cart'])
+  await expect(choice).toHaveValue('s1')
+  await expect(dialog).toContainText('1 more for other websites')
+  await dialog.getByLabel('Domain').selectOption('app.example.com')
+  await expect(choice.locator('option')).toHaveText(['', 'Login'])
+  await expect(choice).toHaveValue('s2')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tests-of-site.png` })
+  await dialog.getByLabel('Domain').selectOption('www.example.com')
+  await expect(dialog).toContainText('There is no saved test for www.example.com yet.')
+  await expect(dialog.getByRole('button', { name: 'Choose template' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Start run' })).toHaveCount(0)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/no-test-of-site.png` })
+})
+
 test('own runner: a recorded test starts at its own address, another domain is chosen, not typed', async ({ page }) => {
   await ownRunner(page)
   const spec = (uuid, name, address) => ({ uuid, name, kind: 'recorded', target: '', address, lastrun: 0, default_identities: [] })

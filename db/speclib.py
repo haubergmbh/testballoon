@@ -179,6 +179,23 @@ def list_specs(conn, archived=False, load=False):
         return [{**_row(r[:-1]), "signs_in": r[-1]} for r in cur.fetchall()]
 
 
+def site_of(rec):
+    """The host a saved test belongs to: where it starts, else its target. '' = it names none and fits every website."""
+    for address in (rec.get("address"), rec.get("target")):
+        address = str(address or "").strip()
+        try:
+            host = urlsplit(address if "://" in address else "https://" + address).hostname
+        except ValueError:
+            continue
+        if host:
+            return host
+    return ""
+
+
+def fits(rec, domain):
+    return site_of(rec) in ("", str(domain or "").lower())
+
+
 def get_spec(conn, spec_uuid, status="active"):
     """One spec or load test (check its kind before a run) incl. its text, or None (unknown uuid or other status)."""
     with conn.cursor() as cur:
