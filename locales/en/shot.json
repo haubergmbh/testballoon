@@ -14,7 +14,7 @@
   "shot.st.partial": "partial",
   "shot.pick": "Select a page.",
   "shot.onlyOne": "Only {run} has a screenshot of this page.",
-  "shot.none": "No screenshots for run {runs}, so there is no visual comparison. Some tests only take them on failure.",
+  "shot.none": "No screenshots for run {runs}, so there is no visual comparison. Some tests take none, or only on failure.",
   "shot.computing": "Computing the differences…",
   "shot.changed": "of the pixels changed",
   "shot.noDiff": "No comparison possible.",

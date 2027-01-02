@@ -1,6 +1,7 @@
 {
   "gal.loading": "Loading screenshots…",
   "gal.none": "No screenshots captured for this run.",
+  "gal.noneCrawl": "This test follows links and takes no pictures. The test “{test}” takes them.",
   "gal.off": "Screenshots are switched off for this test. Switch them on again in the menu of the test under “Saved tests”.",
   "gal.moreLimit": "This test photographs at most {most} pages, your website has more.",
   "gal.moreTime": "There was not enough time for all pages, so there are only {n} screenshots.",
