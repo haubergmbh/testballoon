@@ -28,5 +28,7 @@
   "zone.abom": "Mumbai",
   "zone.atyo": "Tokio",
   "zone.asyd": "Sydney",
+  "zone.also.GB": "Großbritannien UK England",
+  "zone.also.US": "USA Amerika",
   "zone.local": "Eigener Runner"
 }
