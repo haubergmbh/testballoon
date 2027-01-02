@@ -89,5 +89,5 @@
   "chk.t.home": "Home page",
   "chk.t.path": "Page {path}",
   "chk.t.plan": "Stored plan",
-  "chk.t.load": "{what} with {threads} concurrent users for {duration} seconds"
+  "chk.t.load": "{what} with {threads} virtual users (VU) for {duration} seconds"
 }

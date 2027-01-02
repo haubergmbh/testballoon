@@ -30,7 +30,7 @@
   "cmp.m.duration": "Duration",
   "cmp.m.passRate": "Pass rate",
   "cmp.m.failed": "Failed tests",
-  "cmp.m.threads": "Setting: users",
+  "cmp.m.threads": "Setting: virtual users (VU)",
   "cmp.m.rampup": "Setting: ramp-up",
   "cmp.m.loadDuration": "Setting: duration",
   "cmp.m.zone": "Setting: zone",

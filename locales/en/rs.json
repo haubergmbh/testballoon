@@ -35,7 +35,7 @@
   "rs.crawlerUrls": "Crawler URLs (one per line)",
   "rs.zone": "Zone",
   "rs.zoneDefault": "Default",
-  "rs.threads": "Users ({min}–{max})",
+  "rs.threads": "Virtual users (VU), {min}–{max}",
   "rs.rampup": "Ramp-up (s, 0–{max})",
   "rs.duration": "Duration (minutes)",
   "rs.loadStop": "If a run is stopped, it counts to the end of the current 5-minute block, at least the minimum duration.",

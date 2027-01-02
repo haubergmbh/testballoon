@@ -6,6 +6,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 
 - Our service for large load tests is now called TestBalloon Turbine, with its own symbol. Before, it was named "Load tests from our zones" or
   "load test engine". Your license key, settings and minutes stay as they are. Your own runner keeps its name.
+- Load tests name the simulated users "virtual users (VU)", to tell them from real visitors. Minutes are counted as before.
 - Load tests with TestBalloon Turbine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
   EU, and combine them in one test. New: Falkenstein, Frankfurt, Paris, Milan, Stockholm, Northern Virginia, Singapore, São Paulo,
   Cape Town, Mumbai, Tokyo and Sydney, as far as they are open to your account. Every location shows its provider.
