@@ -2,6 +2,8 @@
   "trig.start": "Set up test",
   "trig.needDomain": "Confirm a domain first, then you can start tests.",
   "trig.proofMissing": "{domain} is not verified. New tests start only with the proof, earlier results stay readable.",
+  "trig.proofLocked": "Websites that are not verified can be chosen only with the proof.",
+  "trig.siteSilent": "{domain} does not answer properly at the moment. Tests start only when the website answers again. The proof stays for now.",
   "trig.confirmTitle": "Start a test run",
   "trig.confirmLoadTitle": "Start a load test",
   "trig.confirmQa": "Start a new QA test run for the website in your settings?",

@@ -86,6 +86,8 @@ class RunRequests:
                 )
                 return
             if path == "/api/target/list":
+                if body.get("fresh") is True:  # a start dialog: old proofs are looked for again, so an outage shows before the start
+                    self.app.proven_domains()
                 self._send(
                     200,
                     json.dumps(

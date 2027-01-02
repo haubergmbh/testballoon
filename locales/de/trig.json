@@ -2,6 +2,8 @@
   "trig.start": "Test einrichten",
   "trig.needDomain": "Bestätige zuerst eine Domain, dann kannst du Tests starten.",
   "trig.proofMissing": "{domain} ist nicht nachgewiesen. Neue Tests starten erst mit dem Nachweis, frühere Ergebnisse bleiben lesbar.",
+  "trig.proofLocked": "Nicht nachgewiesene Websites lassen sich erst mit dem Nachweis wählen.",
+  "trig.siteSilent": "{domain} antwortet gerade nicht richtig. Tests starten erst, wenn die Website wieder antwortet. Der Nachweis bleibt vorerst bestehen.",
   "trig.confirmTitle": "Testlauf starten",
   "trig.confirmLoadTitle": "Lasttest starten",
   "trig.confirmQa": "Einen neuen QA-Testlauf für deine eingestellte Website starten?",

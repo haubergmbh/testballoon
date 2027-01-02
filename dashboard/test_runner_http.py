@@ -207,6 +207,11 @@ def test_02b1_outage_has_its_own_reason():
         assert ADMIN.api("/api/target/verify", {"domain": "app.example.com"})[1] == {"domain": "app.example.com", "verified": False, "silent": True}
         row = ADMIN.api("/api/target/list")[1]["targets"][0]
         assert row["verified_at"] and row["silent"] is True
+        # The start dialog asks for a fresh state: an outage nobody has met yet shows there already.
+        with db() as c, c.cursor() as cur:
+            cur.execute("UPDATE dash_target SET checked_at = verified_at")
+        assert "silent" not in ADMIN.api("/api/target/list")[1]["targets"][0]
+        assert ADMIN.api("/api/target/list", {"fresh": True})[1]["targets"][0]["silent"] is True
         server.proof_fetch = lambda url: (404, "")
         assert ADMIN.api("/api/runner/start", start) == (400, {"error": "ownership_unverified"})
         assert ADMIN.api("/api/target/verify", {"domain": "app.example.com"})[1] == {"domain": "app.example.com", "verified": False}

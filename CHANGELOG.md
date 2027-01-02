@@ -54,6 +54,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   somebody checked it again under "Domains". A test still starts only with a fresh proof.
 - A website without a proof is grey and marked "Not verified" wherever you choose or see it. Where a test cannot start, the page says why
   and leads to "Domains". Earlier results stay readable.
+- The start dialog says already when you choose a website that it does not answer at the moment, and how a website without a proof can be
+  chosen.
 
 ## 0.1.81
 

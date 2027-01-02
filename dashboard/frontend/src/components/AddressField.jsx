@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
-import { splitAddress } from '../errors.js'
+import { splitAddress, targetHost } from '../errors.js'
 import { useLang } from '../i18n.js'
-import { useProof } from '../proof.js'
-import { ProofNote, SiteOption } from './Proof.jsx'
+import { LockedHint, ProofNote, SiteOption } from './Proof.jsx'
 
 const OTHER = 'other' // the choice of an address outside the proven domains
 export const asUrl = (s) => (!s || s.includes('://') ? s || '' : `https://${s}/`)
@@ -11,31 +10,35 @@ export const asUrl = (s) => (!s || s.includes('://') ? s || '' : `https://${s}/`
 // The address of a run on the own runner, the same in every start dialog (ui.AddressField for plugins): a proven
 // domain and its path, or any other address. value is the whole address; an empty one becomes view (host of the site the
 // page shows) if it is proven, else the first proven domain. onDomains(list) tells the dialog what is proven. Domains without a
-// proof are listed but cannot be chosen.
+// proof are listed but cannot be chosen. The list shows at once; old proofs are then looked for again, so that an outage is
+// named here and not only after the start.
 export default function AddressField({ id = 'run', value, onChange, view = '', onDomains }) {
   const { t } = useLang()
   const [domains, setDomains] = useState(null) // null = loading
   const [unproven, setUnproven] = useState([])
-  const proof = useProof()
+  const [silent, setSilent] = useState([]) // proven, but without an answer at the moment
   const [other, setOther] = useState(false)
   const now = useRef(null)
   now.current = { value, onChange, view, onDomains }
 
   useEffect(() => {
     let alive = true
-    api
-      .targetList()
-      .then((r) => r.targets || [])
-      .catch(() => [])
-      .then((targets) => {
-        if (!alive) return
-        const proven = targets.filter((d) => d.verified_at).map((d) => d.domain)
-        setUnproven(targets.filter((d) => !d.verified_at).map((d) => d.domain))
-        const p = now.current
-        setDomains(proven)
-        if (p.onDomains) p.onDomains(proven)
-        if (!p.value && proven.length) p.onChange(asUrl(proven.includes(p.view) ? p.view : proven[0]))
-      })
+    const show = (targets) => {
+      if (!alive) return
+      const names = (test) => targets.filter(test).map((d) => d.domain)
+      const proven = names((d) => d.verified_at)
+      setUnproven(names((d) => !d.verified_at))
+      setSilent(names((d) => d.verified_at && d.silent))
+      const p = now.current
+      setDomains(proven)
+      if (p.onDomains) p.onDomains(proven)
+      if (!p.value && proven.length) p.onChange(asUrl(proven.includes(p.view) ? p.view : proven[0]))
+    }
+    const read = (fresh) => api.targetList(fresh).then((r) => show(r.targets || []))
+    read(false)
+      .catch(() => show([]))
+      .then(() => alive && read(true))
+      .catch(() => {}) // the list read first stays
     return () => {
       alive = false
     }
@@ -53,7 +56,8 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
     setOther(d === OTHER)
     if (d !== OTHER) setPart(d, parts ? parts.path : '/')
   }
-  const lost = parts && unproven.includes(parts.host) && proof.missing(parts.host) ? parts.host : ''
+  const host = parts ? parts.host : targetHost(value || '')
+  const lost = unproven.includes(host)
   const listed = domains.length > 0 || unproven.length > 0
   return (
     <>
@@ -64,7 +68,7 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
             <label htmlFor={id + '-domain'}>{t('run.domain')}</label>
             <select id={id + '-domain'} className="form-select" value={parts ? parts.host : OTHER} onChange={(e) => choose(e.target.value)}>
               {domains.map((d) => (
-                <SiteOption key={d} site={d} missing={false} />
+                <SiteOption key={d} site={d} missing={false} silent={silent.includes(d)} />
               ))}
               {unproven.map((d) => (
                 <SiteOption key={d} site={d} missing locked />
@@ -101,9 +105,11 @@ export default function AddressField({ id = 'run', value, onChange, view = '', o
       )}
       {lost && (
         <div className="mt-2">
-          <ProofNote site={lost} dialog />
+          <ProofNote site={host} dialog missing />
         </div>
       )}
+      <div role="status">{silent.includes(host) && <p className="small mt-2 mb-0">{t('trig.siteSilent', { domain: host })}</p>}</div>
+      {!lost && domains.length > 0 && unproven.length > 0 && <LockedHint />}
     </>
   )
 }

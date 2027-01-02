@@ -18,6 +18,7 @@
   "run.verified": "Verified",
   "run.unverified": "Not verified",
   "run.silent": "The website does not answer at the moment",
+  "run.silentShort": "does not answer at the moment",
   "run.siteSilent": "{domain} does not answer properly at the moment. The proof stays for now. Check it again later.",
   "run.checkFailed": "Proof failed: {file} not found or wrong content.",
   "run.runner": "Runner status",

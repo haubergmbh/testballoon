@@ -18,6 +18,7 @@
   "run.verified": "Nachgewiesen",
   "run.unverified": "Nicht nachgewiesen",
   "run.silent": "Website antwortet gerade nicht",
+  "run.silentShort": "antwortet gerade nicht",
   "run.siteSilent": "{domain} antwortet gerade nicht richtig. Der Nachweis bleibt vorerst bestehen. Prüfe ihn später noch einmal.",
   "run.checkFailed": "Nachweis fehlgeschlagen: {file} nicht gefunden oder Inhalt falsch.",
   "run.runner": "Status des Runners",

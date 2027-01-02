@@ -4828,7 +4828,17 @@ test('a website that lost its proof is grey everywhere, says why and keeps its r
   const domain = page.getByRole('dialog').getByRole('combobox', { name: 'Domain' })
   await expect(domain).toHaveValue(proven)
   await expect(domain.locator('option', { hasText: 'app.example.com (Not verified)' })).toBeDisabled()
-  await page.keyboard.press('Escape')
+  // It names the outage before the start, and the way to the proof of the locked one, also for a typed address.
+  const dialog = page.getByRole('dialog')
+  await expect(domain.locator('option:checked')).toHaveText('shop.example.com (does not answer at the moment)')
+  await expect(dialog).toContainText('shop.example.com does not answer properly at the moment')
+  await expect(dialog).toContainText('can be chosen only with the proof')
+  await expect(dialog.getByRole('button', { name: 'Open domains' })).toHaveCount(1)
+  await domain.selectOption('other')
+  await dialog.getByLabel('URL', { exact: false }).fill('https://app.example.com/shop')
+  await expect(dialog).toContainText('app.example.com is not verified')
+  await dialog.getByRole('button', { name: 'Open domains' }).click()
+  await expect(page).toHaveURL(/\/domains$/)
   // The domains page shows the way to the proof, and a silent website keeps its own.
   await page.goto(BASE + 'domains', { waitUntil: 'load' })
   const unproven = page.getByRole('region', { name: lost })
