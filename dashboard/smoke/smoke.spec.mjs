@@ -1139,7 +1139,7 @@ test('every tool has its own settings page, general settings keep the rest', asy
   await page.goto(BASE + 'qa/settings', { waitUntil: 'load' })
   await expect(page.getByRole('button', { name: 'Gallery: parameter dimensions' })).toBeVisible()
   await openMenuItem(page, 'General settings')
-  await expect(page.getByRole('button', { name: 'Credentials' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Test accounts' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Domain', exact: true })).toHaveCount(0)
   await expect(page.locator('.sqa-content').getByRole('button', { name: 'Security' })).toHaveCount(0)
 })
@@ -1155,7 +1155,7 @@ test('own runner: settings only where the local runner uses them', async ({ page
   await expect(page.getByLabel('Your instruction')).toBeVisible()
   await expect(page.locator('.sqa-content input, .sqa-content select')).toHaveCount(0)
   await openMenuItem(page, 'General settings')
-  await expect(page.getByRole('button', { name: 'Credentials' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Test accounts' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Domain', exact: true })).toHaveCount(0)
 })
 
@@ -3786,16 +3786,19 @@ test('open source: pages and one account for the tests, and what the paired webs
   await page.goto(BASE + 'settings', { waitUntil: 'load' })
   const box = page.getByRole('region', { name: 'Pages for the tests' })
   await box.getByRole('button', { name: 'Pages for the tests' }).click()
-  await expect(box).toContainText('Pages entered: 1')
-  await box.getByLabel('Add pages').fill('app.example.com/shop\nhttp://bad.example/')
+  await expect(box).toContainText('2 of 2 pages are checked') // the start page always belongs to it
+  await expect(box.getByRole('switch', { name: 'Check: Start page, /' })).toBeDisabled()
+  await box.getByLabel('Add pages').fill('/shop\nhttp://bad.example/')
   const sent = page.waitForRequest('**/api/pages/add')
   await box.getByRole('button', { name: 'Add', exact: true }).click()
-  expect((await sent).postDataJSON()).toEqual({ text: 'app.example.com/shop\nhttp://bad.example/' })
-  await expect(box.getByRole('status')).toContainText('http://bad.example/')
+  expect((await sent).postDataJSON()).toEqual({ text: '/shop\nhttp://bad.example/', domain: 'app.example.com' })
+  await expect(box).toContainText('http://bad.example/')
   await expect(box.getByLabel('Add pages')).toHaveValue('http://bad.example/') // to be corrected
-  await box.getByText('How to test courses').click()
-  await expect(box.locator('ol li')).toHaveCount(4)
-  await expect(box.getByRole('button', { name: 'Save', exact: true })).toBeDisabled() // the one account is there
+  const accounts = page.getByRole('region', { name: 'Test accounts' })
+  await accounts.getByRole('button', { name: 'Test accounts' }).click()
+  await accounts.getByText('How to test courses').click()
+  await expect(accounts.locator('ol li')).toHaveCount(4)
+  await expect(accounts.getByRole('button', { name: 'Save', exact: true })).toBeDisabled() // the one account is there
   await box.getByRole('button', { name: 'Hide this note' }).click()
   await expect(box).not.toContainText('Enterprise checks more')
   await page.setViewportSize({ width: 360, height: 740 })
@@ -4208,24 +4211,77 @@ const PAGE_LIST = {
   ],
 }
 
-test('pages found by tests: added to the list only when chosen', async ({ page }) => {
+test('pages for the tests: one list per website with switches, search and filters', async ({ page }) => {
   await pinEnglish(page)
   await page.route('**/api/config', async (route) => {
     const response = await route.fetch()
     await route.fulfill({ response, json: { ...(await response.json()), managed: false, auth: 'local', control: false, runner: true } })
   })
-  await page.route('**/api/pages', (route) => route.fulfill({ json: PAGE_LIST }))
+  const at = (path, domain = 'app.example.com') => ({ url: `https://${domain}${path}`, domain })
+  const list = {
+    domains: ['app.example.com', 'b.example.com'],
+    pages: [at('/shop/1'), at('/shop/2'), at('/only-b', 'b.example.com')],
+    off: [at('/imprint')],
+    found: [...Array.from({ length: 30 }, (_, i) => at('/blog/' + (i + 1))), { ...at('/course/view.php?id=2'), login: true }],
+    titles: { 'https://app.example.com/course/view.php?id=2': 'Chemistry <b>1' },
+    finds: true,
+    exclude: { 'app.example.com': ['/old/*'], 'b.example.com': [] },
+  }
+  const sent = []
+  await page.route('**/api/pages', (route) => route.fulfill({ json: list }))
+  await page.route('**/api/pages/active', (route) => {
+    const { urls, active } = route.request().postDataJSON()
+    sent.push([urls.length, active])
+    const all = [...list.pages, ...list.off, ...list.found]
+    const hit = all.filter((p) => urls.includes(p.url))
+    for (const key of ['pages', 'off', 'found']) list[key] = list[key].filter((p) => !urls.includes(p.url))
+    list[active ? 'pages' : 'off'].push(...hit)
+    return route.fulfill({ json: { status: 'ok', changed: hit.length } })
+  })
   await page.goto(BASE + 'settings', { waitUntil: 'load' })
   const box = page.getByRole('region', { name: 'Pages for the tests' })
   await box.getByRole('button', { name: 'Pages for the tests' }).click()
-  const add = box.getByRole('button', { name: /^Add selected/ })
-  await expect(add).toBeDisabled()
-  await box.getByLabel('https://app.example.com/contact').check()
-  if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/found.png' })
-  const sent = page.waitForRequest('**/api/pages/add')
-  await add.click()
-  expect((await sent).postDataJSON()).toEqual({ text: 'https://app.example.com/contact' })
-  await expect(add).toBeDisabled()
+  const rows = box.getByRole('switch')
+  await expect(box).toContainText('3 of 35 pages are checked')
+  await expect(rows).toHaveCount(25) // one page of the list
+  await expect(rows.first()).toBeDisabled()
+  if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages.png' })
+
+  // The search also finds titles, a title is text.
+  const search = box.getByRole('searchbox')
+  await search.fill('chem')
+  await expect(rows).toHaveCount(1)
+  await expect(box).toContainText('Chemistry <b>1')
+  await expect(box).toContainText('Only reachable after signing in')
+  await rows.first().check()
+  await expect(box).toContainText('4 of 35 pages are checked')
+  expect(sent.at(-1)).toEqual([1, true])
+
+  // A part of the website at once, over all pages of the list.
+  await box.getByRole('button', { name: 'Reset filters' }).click()
+  await box.getByLabel('Part of the website').selectOption('/blog')
+  await expect(box).toContainText('Matches: 30')
+  if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages-filter.png' })
+  await box.getByRole('button', { name: 'Switch on matches (30)' }).click()
+  await expect(box).toContainText('34 of 35 pages are checked')
+  expect(sent.at(-1)).toEqual([30, true])
+  await box.getByRole('button', { name: 'Reset filters' }).click()
+  await box.getByRole('button', { name: 'Not checked 1' }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).not.toBeChecked()
+  await search.fill('nothing like it')
+  await expect(box).toContainText('No page matches.')
+  await page.setViewportSize({ width: 360, height: 740 })
+  await box.getByRole('button', { name: 'Reset filters' }).click()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  if (process.env.SHOTS) await box.screenshot({ path: process.env.SHOTS + '/pages-phone.png' })
+
+  // The other website has its own list and exclusions.
+  await expect(box.getByText('Excluded paths (1)')).toBeVisible()
+  await box.getByLabel('Website', { exact: true }).selectOption('b.example.com')
+  await expect(rows).toHaveCount(2)
+  await expect(box.getByText('Excluded paths (0)')).toBeVisible()
+  await expect(search).toHaveCount(0) // a short list needs none
 })
 
 test('monitoring: a page is chosen from the list', async ({ page }) => {
@@ -4540,7 +4596,7 @@ test('action menu: stays at its button when content above it loads later', async
   await expect(menu.getByRole('button').first()).toBeInViewport({ ratio: 1 })
 })
 
-test('page list without a page on the chosen domain: the dialog says why it cannot start and opens the list', async ({ page }) => {
+test('page list without a page on the chosen domain: only the start page is checked, the dialog says so and opens the list', async ({ page }) => {
   await pinEnglish(page)
   await page.route('**/api/config', async (route) => {
     const response = await route.fetch()
@@ -4558,13 +4614,13 @@ test('page list without a page on the chosen domain: the dialog says why it cann
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('radio', { name: /^Page list/ }).check()
   const go = dialog.locator('button[type=submit]')
-  const why = dialog.getByText('No pages are entered for shop.example.com yet')
+  const why = dialog.getByText('Only the start page is switched on for shop.example.com')
   await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('app.example.com')
   await expect(why).toHaveCount(0)
   await expect(go).toBeEnabled()
   await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('shop.example.com')
   await expect(why).toBeVisible()
-  await expect(go).toBeDisabled()
+  await expect(go).toBeEnabled()
   await dialog.getByRole('button', { name: 'Add pages' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('textbox', { name: 'Add pages' })).toBeVisible()

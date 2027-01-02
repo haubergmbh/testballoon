@@ -1174,6 +1174,13 @@ html {
   background: transparent;
   color: inherit;
 }
+/* One line that grows with several addresses. */
+.sqa-grow {
+  flex: 1 1 16rem;
+  width: auto;
+  max-height: 14rem;
+  field-sizing: content;
+}
 .sqa-clip {
   display: block;
   max-width: 24rem;

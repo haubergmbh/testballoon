@@ -23,7 +23,10 @@ export default function PagePick({ id, domain, path, onPick }) {
     }
   }, [])
   const entered = pickable(data?.pages, domain).map(pathOf)
-  const found = pickable(data?.found, domain).map(pathOf)
+  const found = pickable(
+    (data?.found || []).filter((p) => !p.login),
+    domain,
+  ).map(pathOf)
   if (!entered.length && !found.length) return null
   const others = [...new Set([path, first, '/'])].filter((p) => p && !entered.includes(p) && !found.includes(p))
   const group = (label, paths) =>

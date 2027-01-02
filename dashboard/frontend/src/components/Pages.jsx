@@ -1,14 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
+import { foldersOf } from '../checks.js'
 import { useLang } from '../i18n.js'
 import { landingUrl } from '../links.js'
-import CredentialSets from './CredentialSets.jsx'
+import { filterPages, pageRows, switched } from '../pagelist.js'
 import PageExcludes from './PageExcludes.jsx'
 import { PluginSlot } from './PluginView.jsx'
 import SettingsCard from './SettingsCard.jsx'
 import { FieldLabel } from './Help.jsx'
+import { IconButton, TablePager, TableSearch, useTableView } from './tablekit.jsx'
 
 const HIDDEN_KEY = 'sqa.pagesHint'
+const SEARCH_FROM = 6 // pages; a shorter list is seen at a glance
+const STATES = ['', 'on', 'off']
+const NO_COLUMNS = []
 const hintHidden = () => {
   try {
     return localStorage.getItem(HIDDEN_KEY) === '1'
@@ -17,25 +22,18 @@ const hintHidden = () => {
   }
 }
 
-// General settings, section "Pages for the tests": one list for all sections and the account that opens them.
-// managed: the account is that of the browser test settings, intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar). openSource: may show the note on Enterprise.
-export default function Pages({
-  open = false,
-  readOnly = false,
-  managed = false,
-  intro = '',
-  start = null,
-  canStart = false,
-  targetUuid = '',
-  openSource = false,
-}) {
+// General settings, section "Pages for the tests": per website one list for all sections, each page switched on or off.
+// view: the website in view, chosen first. intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar). openSource: may show the note on Enterprise.
+export default function Pages({ open = false, view = '', readOnly = false, intro = '', start = null, canStart = false, targetUuid = '', openSource = false }) {
   const { t, lang } = useLang()
   const [data, setData] = useState(null)
+  const [site, setSite] = useState('')
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState(null) // { added, refused } of the last save
+  const [done, setDone] = useState(null) // { added, refused, domain } of the last save
   const [failed, setFailed] = useState(false)
-  const [chosen, setChosen] = useState([]) // found pages to add
+  const [state, setState] = useState('')
+  const [chosenFolder, setFolder] = useState('')
   const [noHint, setNoHint] = useState(hintHidden)
   const load = useCallback(
     () =>
@@ -48,6 +46,23 @@ export default function Pages({
   useEffect(() => {
     load()
   }, [load])
+
+  const domains = data?.domains || []
+  const domain = [site, view].find((d) => domains.includes(d)) || domains[0] || ''
+  const rows = useMemo(() => pageRows(data, domain), [data, domain])
+  const folders = useMemo(() => foldersOf(rows), [rows])
+  const folder = folders.some((f) => f.path === chosenFolder) ? chosenFolder : ''
+  const [query, setQuery] = useState('')
+  const searched = useMemo(() => filterPages(rows, { query, folder }), [rows, query, folder])
+  const shown = useMemo(() => filterPages(searched, { state }), [searched, state])
+  const table = useTableView(shown, NO_COLUMNS, { storeKey: 'pages', firstSize: 25 })
+  const { setPage } = table
+  useEffect(() => {
+    setPage(0)
+  }, [domain, query, folder, state]) // eslint-disable-line react-hooks/exhaustive-deps -- a new choice starts at its first page
+  const count = rows.filter((r) => r.on).length
+  const filtered = Boolean(query.trim() || folder || state)
+  const many = rows.length >= SEARCH_FROM
 
   const act = async (work) => {
     setBusy(true)
@@ -62,10 +77,20 @@ export default function Pages({
   }
   const add = (e) => {
     e.preventDefault()
+    if (busy || !text.trim()) return
     act(async () => {
-      const r = await api.pagesAdd(text)
-      setDone(r)
+      const r = await api.pagesAdd(text, domain)
+      if (r.status !== 'ok') throw new Error('refused')
+      setDone({ ...r, domain })
       setText((r.refused || []).join('\n'))
+    })
+  }
+  const turn = (urls, on) => {
+    setDone(null)
+    setData((d) => switched(d, urls, on))
+    return act(async () => {
+      const r = await api.pagesActive(urls, on)
+      if (r.status !== 'ok') throw new Error('refused')
     })
   }
   const remove = (url) =>
@@ -73,12 +98,11 @@ export default function Pages({
       setDone(null)
       await api.pagesRemove([url])
     })
-  const toggle = (url) => setChosen((c) => (c.includes(url) ? c.filter((u) => u !== url) : [...c, url]))
-  const addFound = () =>
-    act(async () => {
-      setDone(await api.pagesAdd(chosen.join('\n')))
-      setChosen([])
-    })
+  const clear = () => {
+    setQuery('')
+    setFolder('')
+    setState('')
+  }
   const hide = () => {
     setNoHint(true)
     try {
@@ -87,8 +111,18 @@ export default function Pages({
       /* private mode */
     }
   }
-  const pages = data ? data.pages : []
-  const found = (!readOnly && data?.found) || []
+  const bulk = (on) => shown.filter((r) => r.from !== 'start' && r.on !== on).map((r) => r.url)
+  const bulkButton = (on) => {
+    const urls = bulk(on)
+    return (
+      urls.length > 0 && (
+        <button type="button" className="btn btn-sm btn-outline-primary" disabled={busy} onClick={() => turn(urls, on)}>
+          {t(on ? 'pages.allOn' : 'pages.allOff', { n: urls.length })}
+        </button>
+      )
+    )
+  }
+  const excluded = data?.exclude?.[domain] || []
 
   return (
     <SettingsCard id="pages" title={t('pages.title')} words="pages" defaultOpen={open}>
@@ -98,13 +132,58 @@ export default function Pages({
           {t('pages.failed')}
         </div>
       )}
+      {data && !domain && <p className="sqa-muted">{t('pages.noDomain')}</p>}
+      {domains.length > 1 && (
+        <div className="mb-3">
+          <FieldLabel htmlFor="pages-site" help={t('help.pages.site')}>
+            {t('pages.site')}
+          </FieldLabel>
+          <select
+            id="pages-site"
+            className="form-select"
+            value={domain}
+            onChange={(e) => {
+              setSite(e.target.value)
+              setDone(null)
+              clear()
+            }}
+          >
+            {domains.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      {domain && !readOnly && (
+        <form onSubmit={add} className="mb-3">
+          <FieldLabel htmlFor="pages-new" help={t('help.pages.add')}>
+            {t('pages.add')}
+          </FieldLabel>
+          <div className="d-flex flex-wrap gap-2 align-items-start">
+            <textarea
+              id="pages-new"
+              className="form-control sqa-grow"
+              rows={1}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) add(e)
+              }}
+              placeholder={t('pages.addExample')}
+            />
+            <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
+              {t('pages.save')}
+            </button>
+          </div>
+        </form>
+      )}
       {done && (
         <div className={'alert py-2 alert-' + (done.refused?.length ? 'warning' : 'success')} role="status">
           {t('pages.added', { n: done.added })}
           {done.refused?.length > 0 && (
             <>
               {' '}
-              {t('pages.refused')}
+              {t('pages.refused', { domain: done.domain })}
               {done.refused.map((r) => (
                 <code key={r} className="d-block text-break">
                   {r}
@@ -114,89 +193,91 @@ export default function Pages({
           )}
         </div>
       )}
-      {!readOnly && start && <PluginSlot name="pages-bar" start={start} canStart={canStart} targetUuid={targetUuid} />}
-      {data && !pages.length && <p className="sqa-muted">{t(data.domains.length ? 'pages.none' : 'pages.noDomain')}</p>}
-      {pages.length > 0 && (
-        <>
-          <p className="fw-semibold mb-1">{t('pages.count', { n: pages.length })}</p>
-          <ul className="list-group mb-3 overflow-auto" style={{ maxHeight: 320 }}>
-            {pages.map((p) => (
-              <li key={p.url} className="list-group-item d-flex gap-2 justify-content-between align-items-center py-1">
-                <span className="text-break small">{p.url}</span>
-                {!readOnly && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-link text-danger"
-                    disabled={busy}
-                    onClick={() => remove(p.url)}
-                    aria-label={`${t('pages.remove')}: ${p.url}`}
-                    title={t('pages.remove')}
+      {domain && !readOnly && start && <PluginSlot name="pages-bar" start={start} canStart={canStart} targetUuid={targetUuid} domain={domain} />}
+      {domain && (
+        <section aria-label={t('pages.list')} className="mb-3">
+          <p className="fw-semibold mb-2" role="status">
+            {t('pages.count', { n: count, all: rows.length })}
+          </p>
+          {many && (
+            <>
+              <div className="d-flex flex-wrap gap-2 mb-2">
+                <TableSearch value={query} onChange={setQuery} placeholder={t('pages.search')} />
+                {folders.length > 0 && (
+                  <select
+                    className="form-select form-select-sm w-auto mw-100"
+                    aria-label={t('chk.folder')}
+                    value={folder}
+                    onChange={(e) => setFolder(e.target.value)}
                   >
-                    <i className="bi bi-trash" aria-hidden="true"></i>
-                  </button>
+                    <option value="">{t('chk.folderAll')}</option>
+                    {folders.map((f) => (
+                      <option key={f.path} value={f.path}>
+                        {t('pages.folder', f)}
+                      </option>
+                    ))}
+                  </select>
                 )}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {found.length > 0 && (
-        <fieldset className="mb-3">
-          <legend className="fs-6 fw-semibold mb-1">{t('pages.found', { n: found.length })}</legend>
-          <p className="small sqa-muted mb-2">{t('pages.foundHint')}</p>
-          <div className="overflow-auto mb-2" style={{ maxHeight: 240 }}>
-            {found.map((p, i) => (
-              <div className="form-check" key={p.url}>
-                <input id={'pages-found-' + i} type="checkbox" className="form-check-input" checked={chosen.includes(p.url)} onChange={() => toggle(p.url)} />
-                <label className="form-check-label small text-break" htmlFor={'pages-found-' + i}>
-                  {p.url}
-                </label>
               </div>
-            ))}
+              <div className="d-flex flex-wrap gap-2 mb-2" role="group" aria-label={t('pages.filter')}>
+                {STATES.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={'btn btn-sm btn-outline-secondary' + (state === s ? ' active' : '')}
+                    aria-pressed={state === s}
+                    onClick={() => setState(s)}
+                  >
+                    {t('pages.state' + s)} {filterPages(searched, { state: s }).length}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {filtered && (
+            <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
+              <span className="small sqa-muted me-auto" role="status">
+                {shown.length ? t('pages.hits', { n: shown.length }) : t('pages.noHits')}
+              </span>
+              {!readOnly && bulkButton(true)}
+              {!readOnly && bulkButton(false)}
+              <button type="button" className="btn btn-sm btn-link" onClick={clear}>
+                {t('pages.clear')}
+              </button>
+            </div>
+          )}
+          {shown.length > 0 && (
+            <div className="border rounded">
+              <ul className="list-group list-group-flush">
+                {table.view.map((r) => (
+                  <PageRow key={r.url} row={r} readOnly={readOnly} busy={busy} onTurn={(on) => turn([r.url], on)} onRemove={() => remove(r.url)} />
+                ))}
+              </ul>
+              <TablePager
+                page={table.page}
+                pageCount={table.pageCount}
+                total={table.total}
+                pageSize={table.pageSize}
+                onPage={table.setPage}
+                onPageSize={table.setPageSize}
+              />
+            </div>
+          )}
+          {rows.length === 1 && <p className="small sqa-muted mt-2 mb-0">{t('pages.none')}</p>}
+        </section>
+      )}
+      {domain && data.finds && (
+        <details className="mb-3">
+          <summary>{t('pages.excluded', { n: excluded.length })}</summary>
+          <div className="mt-2">
+            <PageExcludes domain={domain} readOnly={readOnly} onSaved={load} />
           </div>
-          <button type="button" className="btn btn-outline-primary btn-sm" disabled={busy || !chosen.length} onClick={addFound}>
-            {t('pages.foundAdd', { n: chosen.length })}
-          </button>
-        </fieldset>
+        </details>
       )}
-      {!readOnly && data && data.domains.length > 0 && (
-        <form onSubmit={add} className="mb-3">
-          <FieldLabel htmlFor="pages-new" help={t('help.pages.add')}>
-            {t('pages.add')}
-          </FieldLabel>
-          <textarea
-            id="pages-new"
-            className="form-control mb-2"
-            rows={4}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={`https://${data.domains[0]}/course/view.php?id=2`}
-          />
-          <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
-            {t('pages.save')}
-          </button>
-        </form>
-      )}
-      {data?.finds && <PageExcludes readOnly={readOnly} />}
-      {!readOnly && !managed && (
-        <>
-          <h3 className="h6">{t('pages.login')}</h3>
-          <details className="mb-3">
-            <summary>{t('pages.howto')}</summary>
-            <ol className="mt-2 mb-2">
-              {[1, 2, 3, 4].map((n) => (
-                <li key={n}>{t('pages.step' + n)}</li>
-              ))}
-            </ol>
-            <p className="small sqa-muted mb-0">{t('pages.loginWhere')}</p>
-          </details>
-          <CredentialSets />
-        </>
-      )}
-      {openSource && !noHint && pages.length > 0 && (
+      {openSource && !noHint && count > 1 && (
         <div className="alert alert-info d-flex flex-wrap gap-2 justify-content-between align-items-center py-2 mt-3 mb-0">
           <span>
-            {t('pages.upgrade', { n: pages.length })}{' '}
+            {t('pages.upgrade')}{' '}
             <a href={landingUrl(lang)} target="_blank" rel="noopener noreferrer">
               {t('pages.more')}
             </a>
@@ -207,5 +288,35 @@ export default function Pages({
         </div>
       )}
     </SettingsCard>
+  )
+}
+
+function PageRow({ row, readOnly, busy, onTurn, onRemove }) {
+  const { t } = useLang()
+  const title = row.from === 'start' ? t('pages.start') : row.title
+  return (
+    <li className="list-group-item d-flex gap-2 align-items-center py-2">
+      <div className="form-check form-switch mb-0">
+        <input
+          type="checkbox"
+          role="switch"
+          className="form-check-input"
+          aria-label={t('pages.check', { page: title ? `${title}, ${row.path}` : row.path })}
+          checked={row.on}
+          disabled={readOnly || busy || row.from === 'start'}
+          onChange={(e) => onTurn(e.target.checked)}
+        />
+      </div>
+      <div className="flex-grow-1 text-break" style={{ minWidth: 0 }}>
+        {title && <div className="fw-semibold">{title}</div>}
+        <div className={title ? 'small sqa-muted' : ''}>{row.path}</div>
+        <div className="small sqa-muted d-sm-none">{t('pages.from.' + row.from)}</div>
+        {row.login && <div className="small sqa-muted">{t('pages.needsLogin')}</div>}
+      </div>
+      <span className="small sqa-muted text-nowrap d-none d-sm-inline">{t('pages.from.' + row.from)}</span>
+      {!readOnly && row.stored && (
+        <IconButton icon="bi-trash" label={`${t('pages.remove')}: ${row.path}`} className="text-danger" disabled={busy} onClick={onRemove} />
+      )}
+    </li>
   )
 }

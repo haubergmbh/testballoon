@@ -36,7 +36,7 @@ Endpoints:
   GET /api/weekly    -> session-auth → the weekly test and its choices; POST /api/weekly/save | delete (CSRF header, never for read-only sessions).
   GET /api/results/download -> session-auth → all results as one JSON file (db/resultexport.py).
   GET /api/pairing   -> session-auth → paired Moodles; POST /api/pairing/create | remove | settings (CSRF header, never for read-only sessions). GET /api/versions → their Moodle and plugin versions with a rating.
-  GET /api/pages     -> session-auth → pages entered for the tests; POST /api/pages/add | remove | exclude (CSRF header, never for read-only sessions).
+  GET /api/pages     -> session-auth → pages entered for the tests; POST /api/pages/add | remove | active | exclude (CSRF header, never for read-only sessions).
   GET /api/notify/settings, POST /api/notify/add | resend | remove -> who gets mails; the links in the mails are
                         /api/public/notify/confirm | unsubscribe. POST /api/notify/server | server/test | server/delete -> the
                         mail server; without one saved there: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM,
@@ -1205,8 +1205,10 @@ def queue_run(body, userid, verified=None, area=None):
     if kind in ("qa", "a11y") and area:
         params = area_params(kind, target, area)
     elif kind == "qa" and body.get("suite") == "pages":
-        if not pages:
+        domain = runnerq.domain_of(target if "://" in target else "https://" + target)
+        if managed() or not domain:
             raise runnerq.JobError("no_pages")
+        pages = list(dict.fromkeys([f"https://{domain}/", *pages]))[: pagelib.MAX_PAGES]  # the start page always belongs to the list
         params = {"suite": "scope", "urls": pages, "max_urls": len(pages), "capture": True, **page_login(body.get("cred"))}
         params["limit_s"] = min(36000, pagelib.timeout("qa", params, RUNNER_TIMEOUT_S))
     elif kind == "qa":
@@ -2037,9 +2039,12 @@ class Handler(TimedRequests, LoginRequests, SettingsRequests, AiRequests, SiteRe
 
             def pages():
                 domains = sorted({t["domain"] for t in CONTROL.targets(self)})
+                found, titles = self._speclib(pagelib.found, domains)
                 return 200, {
                     "pages": self._speclib(pagelib.listing),
-                    "found": self._speclib(pagelib.found, domains),
+                    "off": self._speclib(pagelib.listing, False),
+                    "found": found,
+                    "titles": titles,
                     "domains": domains,
                     "exclude": {d: excluded_pages(d) for d in domains},
                     "finds": PLUGINS.limit("crawl_pages") > 1,

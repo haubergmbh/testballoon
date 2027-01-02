@@ -616,7 +616,7 @@ def test_07d2_entered_pages_in_every_section():
         with db() as c, c.cursor() as cur:
             cur.execute("DELETE FROM site_page")
             cur.execute("DELETE FROM sqa_cred")
-        assert ADMIN.api("/api/run/start", {"kind": "qa", "target_url": home, "suite": "pages"})[1] == {"status": "rejected", "reason": "no_pages"}
+        assert claimed({"kind": "qa", "suite": "pages"})["params"]["urls"] == [home]  # the start page always belongs to the list
         text = f"{course}#section-1\n{shop} {shop}\nhttp://app.example.com/a\nhttps://other.example/\njavascript:alert(1)\nhttps://u:p@app.example.com/"
         res = ADMIN.api("/api/pages/add", {"text": text})[1]
         assert (res["added"], len(res["refused"])) == (2, 4), res
@@ -628,7 +628,7 @@ def test_07d2_entered_pages_in_every_section():
             assert "urls" not in claimed({"kind": kind, "pages": False})["params"]
         # One account signs in by itself, open source stores no second one.
         job = claimed({"kind": "qa", "suite": "pages"})
-        assert (job["params"]["suite"], job["params"]["urls"], job.get("identity")) == ("scope", [course, shop], None)
+        assert (job["params"]["suite"], job["params"]["urls"], job.get("identity")) == ("scope", [home, course, shop], None)
         account = {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle"}
         assert ADMIN.api("/api/sqa-cred/write", account)[1]["status"] == "ok"
         assert ADMIN.api("/api/sqa-cred/write", {**account, "username": "t2@x"})[1]["status"] == "ok"  # editing stays possible
@@ -665,8 +665,20 @@ def test_07d2_entered_pages_in_every_section():
             {"url": new + "4", "role": "student", "state": "ok"},
             {"url": new + "5", "role": "", "state": "closed"},
         ]
+        capture = {
+            "roles": {
+                "pages": [
+                    {"url": menu, "title": "Menu", "states": {"guest": "open"}},
+                    {"url": new + "7", "title": "Course", "states": {"guest": "closed", "student": "open"}},
+                    {"url": new + "8", "title": "No", "states": {"student": "closed"}},
+                    {"url": "https://other.example/y", "title": "Foreign", "states": {"guest": "open"}},
+                    {"url": new + "9", "states": 5},
+                ]
+            }
+        }
         with db() as c, c.cursor() as cur:
             for uuid, suite, k, ch, hidden in (
+                ("fp5", "scope", capture, None, False),
                 ("fp1", "lighthouse", kpis, None, False),
                 ("fp2", "accessibility", None, checks, False),
                 ("fp3", "lighthouse", {"pages": [{"url": new + "6", "scores": scores}]}, None, True),
@@ -676,7 +688,25 @@ def test_07d2_entered_pages_in_every_section():
                     "INSERT INTO qa_runs (run_uuid, suite, status, kpis, checks, hidden) VALUES (%s, %s, 'passed', %s, %s, %s)",
                     (uuid, suite, json.dumps(k), json.dumps(ch), hidden),
                 )
-        assert [p["url"] for p in json.loads(ADMIN.req("GET", "/api/pages")[1])["found"]] == [menu, new]
+        listed = lambda: json.loads(ADMIN.req("GET", "/api/pages")[1])  # noqa: E731
+        urls = lambda key: [p["url"] for p in listed()[key]]  # noqa: E731
+        assert [(p["url"], p.get("login")) for p in listed()["found"]] == [(menu, None), (new, None), (new + "7", True)]
+        assert listed()["titles"] == {menu: "Menu", new + "7": "Course"}
+        # Switches: a found page joins the list, a page switched off stays on it but is not checked.
+        active = lambda pages, on: ADMIN.api("/api/pages/active", {"urls": pages, "active": on})  # noqa: E731
+        assert active([menu, "https://other.example/x", 5], True)[1] == {"status": "ok", "changed": 1}
+        assert active([shop], False)[1]["changed"] == 1 and active([shop], False)[1]["changed"] == 0
+        assert urls("pages") == [course, menu] and urls("off") == [shop] and menu not in urls("found")
+        assert [p.get("found") for p in listed()["pages"]] == [None, True]
+        assert claimed({"kind": "security"})["params"]["urls"] == [course, menu]
+        assert ADMIN.api("/api/pages/add", {"text": shop})[1]["added"] == 1 and urls("off") == []  # entered again = on again
+        assert active("x", True)[0] == 400 and active([shop], "yes")[0] == 400
+        assert Client().api("/api/pages/active", {"urls": [shop], "active": False})[0] == 401
+        # For one website a path is enough, other websites are refused.
+        res = ADMIN.api("/api/pages/add", {"text": "/a b.example.com/x //evil.example/", "domain": "app.example.com"})[1]
+        assert (res["added"], res["refused"]) == (1, ["b.example.com/x", "//evil.example/"]), res
+        assert ADMIN.api("/api/pages/add", {"text": "/a", "domain": "other.example"})[0] == 400
+        assert ADMIN.api("/api/pages/remove", {"urls": [menu, "https://app.example.com/a"]})[1]["removed"] == 2
         assert ADMIN.api("/api/pages/remove", {"urls": [course, shop]})[1]["removed"] == 2
         anonymous = Client()
         assert anonymous.req("GET", "/api/pages")[0].status == 401 and anonymous.api("/api/pages/add", {"text": shop})[0] == 401
