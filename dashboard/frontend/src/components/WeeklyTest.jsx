@@ -59,9 +59,12 @@ export default function WeeklyTest({ readOnly = false }) {
         setSure(false)
       })
   }
+  const fitting = data.specs.filter((s) => !s.site || s.site === domain)
+  const others = data.specs.length - fitting.length
+  const spec = fitting.some((s) => s.uuid === form.spec_uuid) ? form.spec_uuid : ''
   const save = (e) => {
     e.preventDefault()
-    send(api.weeklySave({ ...form, domain }), 'rs.saved')
+    send(api.weeklySave({ ...form, spec_uuid: spec, domain }), 'rs.saved')
   }
   const off = readOnly || busy
   const known = data.domains.includes(domain)
@@ -83,28 +86,6 @@ export default function WeeklyTest({ readOnly = false }) {
               </option>
             ))}
           </select>
-          {form.kind === 'qa' && (
-            <>
-              <FieldLabel htmlFor="wk-spec" help={t('help.wk.spec')}>
-                {t('wk.spec')}
-              </FieldLabel>
-              <select
-                id="wk-spec"
-                className="form-select mb-3"
-                value={form.spec_uuid}
-                required
-                disabled={off}
-                onChange={(e) => set({ spec_uuid: e.target.value })}
-              >
-                <option value="">…</option>
-                {data.specs.map((s) => (
-                  <option key={s.uuid} value={s.uuid}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
           <FieldLabel htmlFor="wk-domain" help={t('help.wk.domain')}>
             {t('wk.domain')}
           </FieldLabel>
@@ -115,6 +96,24 @@ export default function WeeklyTest({ readOnly = false }) {
             ))}
           </select>
           <ProofNote site={domain} />
+          {form.kind === 'qa' && (
+            <>
+              <FieldLabel htmlFor="wk-spec" help={t('help.wk.spec')}>
+                {t('wk.spec')}
+              </FieldLabel>
+              <select id="wk-spec" className="form-select" value={spec} required disabled={off} onChange={(e) => set({ spec_uuid: e.target.value })}>
+                <option value="">…</option>
+                {fitting.map((s) => (
+                  <option key={s.uuid} value={s.uuid}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <div className="small sqa-muted mt-1 mb-3" role="status">
+                {!fitting.length ? t('run.noSpecsSite', { domain }) : others > 0 && t('tests.others', { n: others })}
+              </div>
+            </>
+          )}
           <div className="row">
             <div className="col-sm-4 mb-3">
               <FieldLabel htmlFor="wk-day" help={t('help.wk.day')}>

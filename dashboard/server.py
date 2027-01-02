@@ -1217,6 +1217,9 @@ def queue_run(body, userid, verified=None, area=None):
         if not rec or rec["kind"] in speclib.LOAD_KINDS:
             raise runnerq.JobError("sqaspec_notfound")
         target = target or str(rec.get("target") or "")
+        domain = runnerq.domain_of(target if "://" in target else "https://" + target)
+        if domain and not speclib.fits(rec, domain):
+            raise runnerq.JobError("test_other_site")
         params = {
             "spec_uuid": rec["uuid"],
             "name": rec["name"],
@@ -1225,7 +1228,7 @@ def queue_run(body, userid, verified=None, area=None):
             "max_urls": min(SPEC_PAGES, PLUGINS.limit("crawl_pages")),
         }
         if rec["screenshots"]:
-            params.update(configlib.search_params(excluded_pages(runnerq.domain_of(target if "://" in target else "https://" + target))))
+            params.update(configlib.search_params(excluded_pages(domain)))
     elif kind in LOCAL_SETTING_KINDS and not managed():
         stored = _speclib(configlib.get_setting, "", LOCAL_SETTING_KINDS[kind])
         entry = stored[0] if stored else {}
@@ -1282,8 +1285,7 @@ def local_run_set(target, userid):
     domain = runnerq.domain_of(target)
     wanted = [("security", ""), ("accessibility", ""), ("lighthouse", "")] + ([("qa", "")] if entered_pages(target) else [])
     for spec in _speclib(speclib.list_specs):
-        own = str(spec.get("target") or "").strip()
-        if not own or runnerq.domain_of(own if "://" in own else "https://" + own) == domain:
+        if speclib.fits(spec, domain):
             wanted.append(("qa", spec["uuid"]))
     still_open = {
         (j["kind"], j["target_url"], (j["params"] or {}).get("spec_uuid", "")) for j in _runner_db(runnerq.list_jobs, 200) if j["status"] in runnerq.OPEN
@@ -1316,6 +1318,7 @@ UNATTENDED_REASONS = {
     "no_zone",
     "no_target",
     "sqaspec_notfound",
+    "test_other_site",
     "customspec_invalid",
     "duplicate",
     "invalid_url",

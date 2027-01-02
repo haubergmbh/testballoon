@@ -1,3 +1,5 @@
+import { targetHost } from './errors.js'
+
 // What a run was started against. A load test stores only the site as its target, so its path is added here.
 export function runAddress(run) {
   const target = String((run && run.target) || '')
@@ -16,3 +18,8 @@ export function siteOf(target) {
 
 // The address when it says more than its domain, '' for the start page: for a line below the domain.
 export const beyondSite = (address) => (/^(https?:\/\/)?[^/?#]*\/?$/.test(address || '') ? '' : address)
+
+// The website a saved test belongs to: where it starts, else its target. '' = it names none and fits every website (same as speclib.py).
+export const testSite = (test) => targetHost(test.address) || targetHost(test.target)
+
+export const fitsSite = (test, site) => !site || ['', site].includes(testSite(test))

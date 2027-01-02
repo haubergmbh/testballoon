@@ -8,6 +8,8 @@ import re
 from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+import speclib
+
 EVERY_S = 30
 WINDOW_S = 6 * 3600
 RETRY_S = 540  # a missed proof of the domain is asked for again this long after the appointment
@@ -48,6 +50,8 @@ def clean(body, domains, specs):
         raise Invalid("spec_uuid")
     if body.get("domain") not in domains:
         raise Invalid("domain")
+    if kind == "qa" and next(s["site"] for s in specs if s["uuid"] == spec_uuid) not in ("", body["domain"]):
+        raise Invalid("spec_uuid")
     day = body.get("day")
     if type(day) is not int or not 1 <= day <= 7:
         raise Invalid("day")
@@ -61,9 +65,7 @@ def clean(body, domains, specs):
 
 def specs(conn):
     """The saved tests that can run: load tests need somebody who confirms them."""
-    with conn.cursor() as cur:
-        cur.execute("SELECT uuid::text, name FROM sqa_spec WHERE status = 'active' AND kind NOT IN ('load', 'jmx') ORDER BY name")
-        return [{"uuid": u, "name": n} for u, n in cur.fetchall()]
+    return [{"uuid": s["uuid"], "name": s["name"], "site": speclib.site_of(s)} for s in sorted(speclib.list_specs(conn), key=lambda s: s["name"])]
 
 
 def get(conn):

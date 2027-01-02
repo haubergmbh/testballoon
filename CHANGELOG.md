@@ -15,6 +15,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The start dialog of a load test has a new look: three steps, and next to them always what is about to start, when the result is expected and
   how many minutes it uses at most. The locations are tiles below a larger map. They are named there once you have reached that step, or at once
   when you start a test again.
+- Start dialog, schedules and weekly test offer only saved tests that fit the chosen website: its own ones and those without a fixed website.
+  The server refuses a test of another website.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
 - In the dark appearance the maps show light land on a dark sea, so countries and names are easy to read.

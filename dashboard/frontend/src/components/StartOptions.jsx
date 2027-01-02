@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { useLang } from '../i18n.js'
 import { registry } from '../plugins.js'
-import { siteOf } from '../site.js'
+import { fitsSite, siteOf, testSite } from '../site.js'
 import { PluginSlot } from './PluginView.jsx'
 
 const WAIT_MS = 2000
@@ -10,10 +10,11 @@ const WAIT_MS = 2000
 // What a section can start by itself: { key, title, text }, plus what the start needs.
 // pages: number of entered pages, specs: saved tests, null while loading.
 // lists: the user may change the list of pages, so it is offered before it has any.
-function ownOptions({ section, local, lists, pages, specs, spec, setSpec, t }) {
+function ownOptions({ section, local, lists, pages, specs: all, site, spec, setSpec, t }) {
   const option = (key, more = {}) => ({ key, title: t('start.' + key), text: t(`start.${key}Text`), ...more })
   if (section === 'security') return [local ? option('basecheck') : option('check', { starts: ['gentle'] })]
   if (section !== 'smoke') return [option('check')]
+  const specs = local ? all : all.filter((s) => fitsSite(s, site)) // the dialog of the own runner asks for the website itself
   const chosen = specs.find((s) => s.uuid === spec) || specs[0]
   if (local)
     return [
@@ -27,7 +28,7 @@ function ownOptions({ section, local, lists, pages, specs, spec, setSpec, t }) {
       option('saved', {
         starts: ['saved'],
         label: chosen.name,
-        domain: siteOf(chosen.target || chosen.address),
+        domain: testSite(chosen),
         send: () => api.specRun(chosen.uuid),
         note: (chosen.default_identities || []).length > 0 && t('lib.runIds', { n: chosen.default_identities.length }),
         fields: (
@@ -83,11 +84,11 @@ export default function StartOptions({ section, local, targetUuid, domain, view,
     () =>
       data
         ? [
-            ...ownOptions({ section, local, lists, ...data, spec, setSpec, t }),
+            ...ownOptions({ section, local, lists, ...data, site: siteOf(domain || view), spec, setSpec, t }),
             ...Object.entries(extra).flatMap(([plugin, list]) => list.map((o) => ({ ...o, key: `${plugin}-${o.key}` }))),
           ]
         : [],
-    [data, section, local, lists, spec, extra, t],
+    [data, section, local, lists, domain, view, spec, extra, t],
   )
   const [late, setLate] = useState(false) // the options of the plugins come later; after a moment without the wanted one the dialog opens anyway
   const found = pick && !late ? options.find((o) => (o.starts || []).includes(pick.what)) : null

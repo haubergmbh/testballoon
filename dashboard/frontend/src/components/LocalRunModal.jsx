@@ -30,6 +30,7 @@ import LoadSummary from './LoadSummary.jsx'
 import ZoneChoice from './ZoneChoice.jsx'
 import { lacksPages } from '../pagecount.js'
 import { useProof } from '../proof.js'
+import { fitsSite } from '../site.js'
 import { LOCAL_ZONE } from '../zones.js'
 
 const PAGES = 'pages' // the choice "entered pages" beside the saved tests
@@ -68,7 +69,11 @@ export default function LocalRunModal({
   const [specs, setSpecs] = useState(null)
   const [url, setUrl] = useState(pending.again ? `https://${targetHost(pending.target)}${pending.again.path || '/'}` : asUrl(pending.target))
   const [picked, setSpec] = useState(pending.spec)
-  const spec = only === 'pages' ? PAGES : picked
+  const site = targetHost(url.trim())
+  const fitting = (specs || []).filter((s) => fitsSite(s, site)) // the saved tests of this website and those without one
+  const others = (specs || []).length - fitting.length
+  const fits = !qa || !specs || picked === PAGES || fitting.some((s) => s.uuid === picked)
+  const spec = only === 'pages' ? PAGES : fits ? picked : ''
   const [pages, setPages] = useState([]) // entered by the user, of every domain
   const [pagesRead, setPagesRead] = useState(false)
   const [withPages, setWithPages] = useState(true)
@@ -121,16 +126,18 @@ export default function LocalRunModal({
   const loadValues = JSON.stringify([load, cloud, url, plan])
   const count = pages.filter((p) => p.domain === targetHost(url.trim())).length
   const noSpecs = qa && only !== 'pages' && specs !== null && specs.length === 0 && !pages.length
+  const noFit = qa && only !== 'pages' && others > 0 && !fitting.length && (only === 'saved' || !pages.length)
   const noPages = qa && spec === PAGES && pagesRead && domains !== null && lacksPages(pages, url)
   const steps = !isLoad ? [] : cloud ? ['Test', 'Places', 'Start'] : ['Test', 'Start']
   const at = isLoad ? steps[step] : 'Test'
   const last = step >= steps.length - 1
-  // Nothing chosen yet: the newest saved test of this site, as the list is sorted. An earlier run whose test is gone stays open.
+  // Nothing chosen yet or another website: the newest saved test of this site, as the list is sorted. An earlier run whose test is gone stays open.
   useEffect(() => {
-    if (!qa || only === 'pages' || picked || pending.pick || !specs || (only !== 'saved' && pages.length)) return
-    const newest = specs.find((s) => !(s.address || s.target) || targetHost(s.address || s.target) === targetHost(url.trim()))
-    if (newest) chooseSpec(newest.uuid)
-  }, [specs, only]) // eslint-disable-line react-hooks/exhaustive-deps -- a later change of the address keeps the choice
+    if (!qa || only === 'pages' || (picked && fits) || (pending.pick && !picked) || !specs || (only !== 'saved' && pages.length)) return
+    const newest = fitting[0]
+    if (newest && picked) setSpec(newest.uuid)
+    else if (newest) chooseSpec(newest.uuid)
+  }, [specs, only, site]) // eslint-disable-line react-hooks/exhaustive-deps -- a later change of the path keeps the choice
   const blocked =
     noSpecs ||
     domains === null ||
@@ -154,28 +161,31 @@ export default function LocalRunModal({
     <>
       {pending.kind === 'suite' && <p className="small sqa-muted">{t('ov.suiteLocal')}</p>}
       {at === 'Test' && chooser}
-      {qa && !noSpecs && only !== 'pages' && (
-        <div className="mb-3">
-          <FieldLabel htmlFor="lr-spec" className="small" help={t('help.tests.spec')}>
-            {t('run.spec')}
-          </FieldLabel>
-          <select id="lr-spec" className="form-select" value={spec} onChange={(e) => chooseSpec(e.target.value)} required>
-            <option value="" />
-            {only !== 'saved' && pages.length > 0 && <option value={PAGES}>{t('pages.test', { n: count })}</option>}
-            {(specs || []).map((s) => (
-              <option key={s.uuid} value={s.uuid}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
       {noSpecs ? (
         <p className="mb-0">{t(onAddTest ? 'run.noSpecsHint' : 'lib.emptyNoRight')}</p>
       ) : (
         at === 'Test' && (
           <>
             <AddressField id="lr" value={url} onChange={setUrl} view={pending.view} onDomains={setDomains} />
+            {qa && only !== 'pages' && (
+              <div className="mt-3">
+                <FieldLabel htmlFor="lr-spec" className="small" help={t('help.tests.spec')}>
+                  {t('run.spec')}
+                </FieldLabel>
+                <select id="lr-spec" className="form-select" value={spec} onChange={(e) => chooseSpec(e.target.value)} required>
+                  <option value="" />
+                  {only !== 'saved' && pages.length > 0 && <option value={PAGES}>{t('pages.test', { n: count })}</option>}
+                  {fitting.map((s) => (
+                    <option key={s.uuid} value={s.uuid}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="small sqa-muted mt-1" role="status">
+                  {noFit ? t('run.noSpecsSite', { domain: site }) : others > 0 && t('tests.others', { n: others })}
+                </div>
+              </div>
+            )}
             {isLoad && !(cloud && plan) && targetHost(url.trim()) && (
               <div className="mt-2">
                 <PagePick
@@ -337,7 +347,7 @@ export default function LocalRunModal({
             <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCancel}>
               {t('trig.cancel')}
             </button>
-            {noSpecs && onAddTest ? (
+            {(noSpecs || noFit) && onAddTest ? (
               <button type="button" className="btn btn-primary btn-sm" onClick={onAddTest}>
                 {t('run.pickTemplate')}
               </button>

@@ -152,8 +152,12 @@ def test_save():
         assert ADMIN.api("/api/weekly/save", {**GOOD, "kind": "qa", "spec_uuid": spec})[1] == {"error": "invalid_spec_uuid"}, spec
     assert plan() is None
     _, state = ADMIN.api("/api/weekly")
-    assert state["available"] and state["domains"] == ["a.example"] and state["specs"] == [{"uuid": SPEC, "name": "Login"}]
+    assert state["available"] and state["domains"] == ["a.example"] and state["specs"] == [{"uuid": SPEC, "name": "Login", "site": ""}]
     assert ADMIN.api("/api/weekly/save", {**GOOD, "kind": "qa", "spec_uuid": SPEC}) == (200, {"status": "ok"})
+    sql("UPDATE sqa_spec SET target = 'b.example' WHERE uuid = %s", (SPEC,))  # a test of another website
+    assert ADMIN.api("/api/weekly")[1]["specs"][0]["site"] == "b.example"
+    assert ADMIN.api("/api/weekly/save", {**GOOD, "kind": "qa", "spec_uuid": SPEC}) == (400, {"error": "invalid_spec_uuid"})
+    sql("UPDATE sqa_spec SET target = '' WHERE uuid = %s", (SPEC,))
     assert ADMIN.api("/api/weekly/save", {**GOOD, "day": 3, "spec_uuid": SPEC})[0] == 200  # replaces it, there is only one
     assert sql("SELECT count(*) FROM weekly_run") == [(1,)]
     assert plan() == {**GOOD, "day": 3, "spec_uuid": "", "last_run_uuid": "", "last_reason": "", "last_slot": None}

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { beyondSite, runAddress, siteOf } from '../src/site.js'
+import { beyondSite, fitsSite, runAddress, siteOf, testSite } from '../src/site.js'
 
 test('siteOf cuts scheme, path and query', () => {
   for (const t of ['https://A.example', 'https://a.example/?lh=x', 'a.example', 'http://a.example/p#x']) {
@@ -23,4 +23,11 @@ test('the address of a load test carries its path', () => {
 test('the line below the domain stays empty for the start page', () => {
   for (const home of ['https://a.example', 'https://a.example/', 'a.example:8443/', '', undefined]) assert.equal(beyondSite(home), '')
   for (const page of ['https://a.example/shop', 'a.example/shop/', 'https://a.example/?id=2']) assert.equal(beyondSite(page), page)
+})
+
+test('a saved test fits its own website, one without a website fits all', () => {
+  assert.equal(testSite({ address: 'https://shop.example/cart', target: 'a.example' }), 'shop.example')
+  assert.ok(fitsSite({ target: 'a.example' }, 'a.example') && !fitsSite({ target: 'a.example' }, 'b.example'))
+  assert.ok(!fitsSite({ target: 'a.example', address: 'https://b.example/x' }, 'a.example'))
+  assert.ok(fitsSite({ target: '', address: '' }, 'b.example') && fitsSite({ target: 'a.example' }, ''))
 })
