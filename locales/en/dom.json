@@ -1,5 +1,17 @@
 {
   "dom.copy": "Copy",
   "dom.copied": "Copied",
-  "dom.copyFor": "Copy the proof for {domain}"
+  "dom.copyFor": "Copy the proof for {domain}",
+  "dom.intro": "The websites you test, and their pages.",
+  "dom.add": "Add domain",
+  "dom.next": "Next",
+  "dom.pages": "Pages",
+  "dom.all": "All domains",
+  "dom.again": "Check again",
+  "dom.unproven": "No test starts here until you prove that the website is yours. Earlier results stay readable.",
+  "dom.step1": "Place the file {file} in the root of the website. If it exists already, add the content as a new line.",
+  "dom.download": "Download the file",
+  "dom.step2": "Then click “Check”.",
+  "dom.paired.moodle": "paired with Moodle",
+  "dom.paired.wordpress": "paired with WordPress"
 }

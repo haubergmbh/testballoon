@@ -20,13 +20,15 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.
-- Settings, "Pages for the tests": one list per website, each page with a switch. Pages that tests found are in the same list. A search,
+- "Pages for the tests" moved from the settings to "Domains" in the menu at the top right: one list per website, each page with a switch. Pages that tests found are in the same list. A search,
   filters and actions for several pages (switch on, switch off, remove) help with long lists. A removed page stays away until you enter it again. The start page always belongs to the list, and the accounts moved to
   "Test accounts".
 - Enterprise, "Find pages": searches public pages without an account and without a paired website, or signed in with a test account of the
   plugin or your own. Needs the runner of this version to follow links over the whole website.
 - Enterprise, accounts for "Find pages" and for the pictures of all pages: only accounts that work are offered. Test accounts have to exist on
   the website (needs plugin 0.10.3 for Moodle or 0.4.3 for WordPress), your own ones are offered after "Check sign-in".
+- "Domains" has a new look: one card per website with its proof, its plugin and its pages. A website without a proof shows the steps to get it.
+- "Set up test" in QA offers the page list right away. From there you see and change the list, and with Enterprise you find pages.
 - "Pages for the tests" follows a changed test account or pairing without a reload.
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
 - The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.

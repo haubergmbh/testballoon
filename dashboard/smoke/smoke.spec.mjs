@@ -291,7 +291,7 @@ test('overview: without a proven domain it leads to the domains page, typed addr
   await page.getByRole('button', { name: 'Open domains' }).click()
   await expect(page).toHaveURL(/\/domains$/)
   await page.locator('#rp-domain').fill('https://www.müller.example/kurse?a=1')
-  await page.getByRole('button', { name: 'Show proof' }).click()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect.poll(() => asked).toBe('www.xn--mller-kva.example')
   targets = [{ domain: 'app.example.com', verified_at: '2026-12-01T00:00:00Z' }]
   await page.goto(BASE, { waitUntil: 'load' })
@@ -1195,16 +1195,25 @@ test('own runner: domains have their own page, the runner page shows the jobs on
   await page.goto(BASE, { waitUntil: 'load' })
   await openMenuItem(page, 'Domains')
   await expect(page).toHaveURL(/\/domains$/)
-  const row = page.getByRole('row', { name: /app\.example\.com/ })
+  const row = page.getByRole('region', { name: 'app.example.com' })
   await expect(row.getByText('Verified', { exact: true })).toBeVisible()
+  await expect(row.getByText('proof-value-in-the-list')).toHaveCount(0) // a proven one keeps it in its menu
+  await openRowMenu(row)
+  await page.getByRole('button', { name: 'Show proof' }).click()
   await expect(row.getByText('proof-value-in-the-list')).toBeVisible()
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await row.getByRole('button', { name: 'Copy the proof for app.example.com' }).click()
   await expect(row.getByText('Copied')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('proof-value-in-the-list')
+  await page.getByRole('button', { name: 'Add domain' }).click()
   await page.getByLabel('Domain', { exact: true }).fill('new.example.com')
-  await page.getByRole('button', { name: 'Show proof' }).click()
-  await expect(page.getByText('https://new.example.com/tb-uuid.txt')).toBeVisible()
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  const fresh = page.getByRole('region', { name: 'new.example.com' })
+  await expect(fresh).toContainText('Not verified')
+  await expect(fresh).toContainText('No test starts here until you prove')
+  await expect(fresh.getByText('https://new.example.com/tb-uuid.txt')).toBeVisible()
+  await expect(fresh.getByRole('link', { name: 'Download the file' })).toHaveAttribute('download', 'tb-uuid.txt')
+  await expect(fresh.getByRole('button', { name: /^Pages/ })).toHaveCount(0)
   await openRowMenu(row)
   await page.getByRole('button', { name: 'Remove', exact: true }).click()
   await expect(page.getByText(/Results, tests and settings are kept/)).toBeVisible()
@@ -2083,7 +2092,7 @@ test('QA section: a test saved from a template is chosen at the next start witho
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
   const start = page.getByRole('button', { name: 'Set up test' })
   const dialog = page.getByRole('dialog')
-  const choice = dialog.getByLabel('Saved test')
+  const choice = dialog.getByLabel('Saved test', { exact: true })
   await start.click()
   await dialog.getByRole('button', { name: 'Choose template' }).click()
   await page.getByRole('button', { name: 'Use', exact: true }).click()
@@ -3640,8 +3649,7 @@ test('Moodle & WordPress tab: versions with a traffic light, and the pairing in 
   await expect(box.getByLabel('Pairing code')).toHaveValue('code-shown-once')
   await expect(box.getByLabel('Dashboard address')).toHaveValue('https://dash.example.com')
   await expect(box.getByRole('link', { name: 'Moodle' })).toHaveAttribute('href', 'https://new.example.com/admin/settings.php?section=local_testballoon')
-  // As soon as the website has paired, the page says so and leads to the tests. The list of pages loads again by itself.
-  const pagesAgain = page.waitForRequest('**/api/pages')
+  // As soon as the website has paired, the page says so and leads to the tests.
   const now = Math.floor(Date.now() / 1000)
   await page.route('**/api/pairing', (route) =>
     route.fulfill({
@@ -3655,7 +3663,6 @@ test('Moodle & WordPress tab: versions with a traffic light, and the pairing in 
     }),
   )
   await expect(box.getByText('new.example.com is paired')).toBeVisible({ timeout: 8000 })
-  await pagesAgain
   await expect(box.getByRole('link', { name: 'To the tests' })).toHaveAttribute('href', /\/qa$/)
   await box.getByRole('button', { name: 'Unpair' }).click()
   await box.getByRole('button', { name: 'Really unpair?' }).click()
@@ -3812,9 +3819,12 @@ test('open source: pages and one account for the tests, and what the paired webs
     })
   })
   await page.route('**/api/target/list', (route) => route.fulfill({ json: { targets: [{ domain: 'app.example.com', verified_at: '2026-12-01T00:00:00Z' }] } }))
-  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  await page.goto(BASE + 'domains', { waitUntil: 'load' })
+  const website = page.getByRole('region', { name: 'app.example.com' })
+  await expect(website).toContainText('2 of 2 pages are checked')
+  await website.getByRole('button', { name: 'Pages: app.example.com' }).click()
+  await expect(page).toHaveURL(/\/domains#app\.example\.com$/)
   const box = page.getByRole('region', { name: 'Pages for the tests' })
-  await box.getByRole('button', { name: 'Pages for the tests' }).click()
   await expect(box).toContainText('2 of 2 pages are checked') // the start page always belongs to it
   await expect(box.getByRole('switch', { name: 'Check: Start page, /' })).toBeDisabled()
   await box.getByLabel('Add pages').fill('/shop\nhttp://bad.example/')
@@ -3823,16 +3833,25 @@ test('open source: pages and one account for the tests, and what the paired webs
   expect((await sent).postDataJSON()).toEqual({ text: '/shop\nhttp://bad.example/', domain: 'app.example.com' })
   await expect(box).toContainText('http://bad.example/')
   await expect(box.getByLabel('Add pages')).toHaveValue('http://bad.example/') // to be corrected
-  const accounts = page.getByRole('region', { name: 'Test accounts' })
-  await accounts.getByRole('button', { name: 'Test accounts' }).click()
-  await accounts.getByText('How to test courses').click()
-  await expect(accounts.locator('ol li')).toHaveCount(4)
-  await expect(accounts.getByRole('button', { name: 'Save', exact: true })).toBeDisabled() // the one account is there
   await box.getByRole('button', { name: 'Hide this note' }).click()
   await expect(box).not.toContainText('Enterprise checks more')
   await page.setViewportSize({ width: 360, height: 740 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.setViewportSize({ width: 1280, height: 800 })
+  await page.reload({ waitUntil: 'load' }) // the address keeps the website
+  await expect(box).toBeVisible()
+  await page.getByRole('button', { name: 'All domains' }).click()
+  await expect(website).toBeVisible()
+  await page.goBack()
+  await expect(box).toBeVisible()
+
+  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  const accounts = page.getByRole('region', { name: 'Test accounts' })
+  await accounts.getByRole('button', { name: 'Test accounts' }).click()
+  await expect(box).toHaveCount(0) // moved to the domains
+  await accounts.getByText('How to test courses').click()
+  await expect(accounts.locator('ol li')).toHaveCount(4)
+  await expect(accounts.getByRole('button', { name: 'Save', exact: true })).toBeDisabled() // the one account is there
 
   // The start dialogs offer the entered pages.
   await page.goto(BASE + 'accessibility', { waitUntil: 'load' })
@@ -4273,9 +4292,9 @@ test('pages for the tests: one list per website with switches, search and filter
     list[active ? 'pages' : 'off'].push(...hit)
     return route.fulfill({ json: { status: 'ok', changed: hit.length } })
   })
-  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  await controlPlugin(page) // its domains page has the list below, one website at a time
+  await page.goto(BASE + 'domains', { waitUntil: 'load' })
   const box = page.getByRole('region', { name: 'Pages for the tests' })
-  await box.getByRole('button', { name: 'Pages for the tests' }).click()
   const rows = box.getByRole('switch')
   await expect(box).toContainText('3 of 35 pages are checked')
   await expect(rows).toHaveCount(25) // one page of the list
@@ -4344,9 +4363,9 @@ test('pages for the tests, hosted: a plugin gets the website of the list, not th
     route.fulfill({ json: { status: 'ok', targets: domains.map((domain, i) => ({ uuid: 't' + (i + 1), domain, label: '' })) } }),
   )
   await page.route('**/api/pages', (route) => route.fulfill({ json: { domains, pages: [], off: [], found: [], titles: {}, exclude: {} } }))
-  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  await controlPlugin(page) // its domains page has the list below, one website at a time
+  await page.goto(BASE + 'domains', { waitUntil: 'load' })
   const box = page.getByRole('region', { name: 'Pages for the tests' })
-  await box.getByRole('button', { name: 'Pages for the tests' }).click()
   await expect(box).toContainText('Example pages app.example.com t1')
   await box.getByLabel('Website', { exact: true }).selectOption('b.example.com')
   await expect(box).toContainText('Example pages b.example.com t2')
@@ -4677,6 +4696,10 @@ test('page list without a page on the chosen domain: only the start page is chec
   await page.route('**/api/target/list', (route) =>
     route.fulfill({ json: { file: 'x.txt', targets: [proven('shop.example.com'), proven('app.example.com')] } }),
   )
+  const pages = [{ url: 'https://app.example.com/course/view.php?id=2', domain: 'app.example.com' }]
+  await page.route('**/api/pages', (route) =>
+    route.fulfill({ json: { domains: ['app.example.com', 'shop.example.com'], pages, off: [], found: [], titles: {}, exclude: {} } }),
+  )
   await page.goto(BASE + 'qa')
   await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
@@ -4689,8 +4712,9 @@ test('page list without a page on the chosen domain: only the start page is chec
   await dialog.getByRole('combobox', { name: 'Domain' }).selectOption('shop.example.com')
   await expect(why).toBeVisible()
   await expect(go).toBeEnabled()
-  await dialog.getByRole('button', { name: 'Add pages' }).click()
+  await dialog.getByRole('button', { name: 'View and change the list of pages' }).click()
   await expect(dialog).toHaveCount(0)
+  await expect(page).toHaveURL(/\/domains#shop\.example\.com$/)
   await expect(page.getByRole('textbox', { name: 'Add pages' })).toBeVisible()
 })
 
@@ -4735,12 +4759,11 @@ test('a website that lost its proof is grey everywhere, says why and keeps its r
   await expect(domain).toHaveValue(proven)
   await expect(domain.locator('option', { hasText: 'app.example.com (Not verified)' })).toBeDisabled()
   await page.keyboard.press('Escape')
-  // The page list names it as well and can still be edited.
-  await page.goto(BASE + 'settings', { waitUntil: 'load' })
-  await page.getByRole('button', { name: /Pages for the tests/ }).click()
-  await page.locator('#pages-site').selectOption(lost)
-  await expect(note).toContainText('app.example.com is not verified')
-  await note.getByRole('button', { name: 'Open domains' }).click()
-  await expect(page).toHaveURL(/\/domains$/)
-  await expect(page.locator('tr', { hasText: proven })).toContainText('does not answer at the moment')
+  // The domains page shows the way to the proof, and a silent website keeps its own.
+  await page.goto(BASE + 'domains', { waitUntil: 'load' })
+  const unproven = page.getByRole('region', { name: lost })
+  await expect(unproven).toContainText('Not verified')
+  await expect(unproven).toContainText('Earlier results stay readable')
+  await expect(unproven.getByRole('button', { name: /^Pages/ })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: proven })).toContainText('does not answer at the moment')
 })

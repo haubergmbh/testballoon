@@ -1,5 +1,17 @@
 {
   "dom.copy": "Kopieren",
   "dom.copied": "Kopiert",
-  "dom.copyFor": "Nachweis für {domain} kopieren"
+  "dom.copyFor": "Nachweis für {domain} kopieren",
+  "dom.intro": "Die Websites, die du testest, und ihre Seiten.",
+  "dom.add": "Domain hinzufügen",
+  "dom.next": "Weiter",
+  "dom.pages": "Seiten",
+  "dom.all": "Alle Domains",
+  "dom.again": "Erneut prüfen",
+  "dom.unproven": "Hier startet kein Test, bis du nachweist, dass die Website dir gehört. Frühere Ergebnisse bleiben lesbar.",
+  "dom.step1": "Lege die Datei {file} im Hauptverzeichnis der Website ab. Gibt es sie schon, füge den Inhalt als neue Zeile hinzu.",
+  "dom.download": "Datei herunterladen",
+  "dom.step2": "Klicke danach auf „Prüfen“.",
+  "dom.paired.moodle": "mit Moodle gekoppelt",
+  "dom.paired.wordpress": "mit WordPress gekoppelt"
 }

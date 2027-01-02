@@ -9,7 +9,6 @@ import { filterPages, markedOf, pageRows, switched } from '../pagelist.js'
 import PageExcludes from './PageExcludes.jsx'
 import { ProofNote, SiteOption } from './Proof.jsx'
 import { PluginSlot } from './PluginView.jsx'
-import SettingsCard from './SettingsCard.jsx'
 import { FieldLabel } from './Help.jsx'
 import { IconButton, TablePager, TableSearch, useTableView } from './tablekit.jsx'
 
@@ -25,11 +24,11 @@ const hintHidden = () => {
   }
 }
 
-// General settings, section "Pages for the tests": per website one list for all sections, each page switched on or off.
-// view: the website in view, chosen first. intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar).
+// Page "Domains": the pages for the tests, per website one list for all sections, each page switched on or off.
+// only: the one website to show; without it view, the website in view, is chosen first. intro: a control's own introduction. start: lets plugins start a test that finds pages (slot pages-bar).
 // targets: the domains of a hosted dashboard; the one of the list counts there, not the website in view. openSource: may show the note on Enterprise.
 export default function Pages({
-  open = false,
+  only = '',
   view = '',
   readOnly = false,
   intro = '',
@@ -72,7 +71,7 @@ export default function Pages({
     [load],
   )
 
-  const domains = data?.domains || []
+  const domains = (data?.domains || []).filter((d) => !only || d === only)
   const domain = [site, view].find((d) => domains.includes(d)) || domains[0] || ''
   const rows = useMemo(() => pageRows(data, domain), [data, domain])
   const folders = useMemo(() => foldersOf(rows), [rows])
@@ -153,7 +152,10 @@ export default function Pages({
   const excluded = data?.exclude?.[domain] || []
 
   return (
-    <SettingsCard id="pages" title={t('pages.title')} words="pages" defaultOpen={open}>
+    <section id="pages" className="sqa-card p-3 mb-3" style={{ maxWidth: 860 }} aria-labelledby="pages-title">
+      <h3 id="pages-title" className="h6">
+        {t('pages.title')}
+      </h3>
       <p className="sqa-muted">{intro || t('pages.intro')}</p>
       {failed && (
         <div className="alert alert-danger py-2" role="alert">
@@ -375,7 +377,7 @@ export default function Pages({
           </button>
         </div>
       )}
-    </SettingsCard>
+    </section>
   )
 }
 

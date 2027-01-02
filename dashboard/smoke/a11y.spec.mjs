@@ -8,7 +8,7 @@ import AxeBuilder from '@axe-core/playwright'
 test.describe.configure({ timeout: 90000 })
 
 const PAGES = {
-  overview: ['/', '/account', '/settings', '/runner', '/domains', '/status', '/deleted-runs'],
+  overview: ['/', '/account', '/settings', '/runner', '/domains', '/domains#app.example.com', '/status', '/deleted-runs'],
   QA: ['/qa', '/qa/tests', '/qa/compare', '/qa/compare/new', '/qa/reports', '/qa/settings'],
   'load test and security': ['/loadtest', '/loadtest/tests', '/loadtest/settings', '/security', '/security/settings'],
   results: ['/accessibility', '/accessibility/runs/run-aaa', '/seo', '/seo/settings', '/monitoring', '/monitoring/moodle'],

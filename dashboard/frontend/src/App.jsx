@@ -84,8 +84,10 @@ function readRoute() {
   const runs = window.history.state?.compareRuns
   // print: a report was asked for, report: the whole section on the page of the reports.
   const { print = false, report = '' } = window.history.state || {}
+  // site: the website whose pages are open on the page "Domains".
+  const site = route.view === 'domains' && /^#[a-z0-9.-]+$/i.test(window.location.hash) ? window.location.hash.slice(1) : ''
   // lost: the address names no page here, the overview says so.
-  return { ...route, lost: !isPage(window.location.pathname), print, report, ...(route.compare === 'new' && runs ? { compareRuns: runs } : {}) }
+  return { ...route, site, lost: !isPage(window.location.pathname), print, report, ...(route.compare === 'new' && runs ? { compareRuns: runs } : {}) }
 }
 
 export default function App() {
@@ -107,10 +109,16 @@ export default function App() {
     if (route.view !== 'settings') setSettingsCard('')
   }, [route.view])
   const openView = useCallback((view) => navigate(view), [navigate])
+  // The website whose pages are open on the page "Domains" stands behind the # of the address, so back and reload keep working.
+  const openPages = useCallback((domain = '') => {
+    window.history.pushState(null, '', pathFor('domains') + (domain ? '#' + domain : ''))
+    setRoute(readRoute())
+  }, [])
+  const listOf = route.view === 'domains' ? route.site : ''
   useEffect(() => {
     const sync = () => setRoute(readRoute())
     // Clean up the first address once: unknown path → overview, one-time parameters gone.
-    window.history.replaceState(window.history.state, '', pathFor(route.view, route.run || route.compare))
+    window.history.replaceState(window.history.state, '', pathFor(route.view, route.run || route.compare) + (route.site ? '#' + route.site : ''))
     window.addEventListener('popstate', sync)
     return () => window.removeEventListener('popstate', sync)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- first address only
@@ -489,7 +497,7 @@ export default function App() {
     onNeedProof,
     onOpenView: openView,
     onAddTest: admin && !readOnly ? addTest : null,
-    onAddPages: admin && !readOnly ? () => openSettings('pages') : null,
+    onAddPages: admin && !readOnly ? openPages : null,
     onStarted: runStarted,
     onEnded: runEnded,
     view: site,
@@ -1006,17 +1014,6 @@ export default function App() {
           <SettingsSearch>
             <Settings card={settingsCard} local={localRuns} readOnly={readOnly} onAiReady={setAiReady} />
             <Notices open={settingsCard === 'notices'} readOnly={readOnly} accountEmail={localInfo?.email} />
-            {(localRuns || controlOn) && (
-              <Pages
-                open={settingsCard === 'pages'}
-                view={site}
-                readOnly={readOnly}
-                intro={controlHint('pages')}
-                openSource={edition === 'edition.os'}
-                targets={sqaTargets}
-                {...(readOnly ? {} : pluginTests)}
-              />
-            )}
             <Pairing open={settingsCard === 'pairing'} readOnly={readOnly} />
             <EngineCard open={settingsCard === 'engine'} readOnly={readOnly} />
             <PluginSlot name="settings" readOnly={readOnly} />
@@ -1074,9 +1071,20 @@ export default function App() {
           ) : null
         ) : suite === 'domains' ? (
           localRuns ? (
-            <DomainsPanel readOnly={readOnly} proofFor={proofFor} />
+            <DomainsPanel readOnly={readOnly} proofFor={proofFor} site={listOf} onSite={openPages}>
+              <Pages key={listOf} only={listOf} readOnly={readOnly} openSource={edition === 'edition.os'} {...(readOnly ? {} : pluginTests)} />
+            </DomainsPanel>
           ) : (
-            registry.control && <registry.control.Domains targets={sqaTargets} readOnly={readOnly} onChanged={loadSqaTargets} />
+            registry.control && (
+              <>
+                <registry.control.Domains targets={sqaTargets} readOnly={readOnly} onChanged={loadSqaTargets} />
+                {controlOn && admin && (
+                  <div className="mt-4">
+                    <Pages view={listOf || site} readOnly={readOnly} intro={controlHint('pages')} targets={sqaTargets} {...(readOnly ? {} : pluginTests)} />
+                  </div>
+                )}
+              </>
+            )
           )
         ) : MONITOR_TABS.some(([view]) => view === suite) ? (
           <>
