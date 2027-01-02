@@ -1,0 +1,8 @@
+{
+  "map.zoom": "Zoom",
+  "map.in": "Zoom in",
+  "map.out": "Zoom out",
+  "map.all": "Show the whole map",
+  "map.keys": "Map. Arrow keys move it, plus and minus zoom.",
+  "map.rps": "{n} requests/s"
+}

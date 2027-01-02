@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import { useLang } from '../i18n.js'
 import { DB_IP_URL } from '../links.js'
 import { usersText } from '../loadtest.js'
-import { pointOf, zoneColors, zoneName } from '../zones.js'
+import { whereIs, zoneColors, zoneName } from '../zones.js'
 import { useMedia } from '../usemedia.js'
-import { LAND, MAP_VIEW, project, unproject } from '../worldmap.js'
+import { EUROPE } from '../europemap.js'
+import { onView } from '../mapview.js'
+import { WORLD } from '../worldmap.js'
+import MapFrame from './MapFrame.jsx'
 
 const MAX_DOTS = 14
 const FLIGHT_S = 2.4
@@ -32,28 +36,28 @@ export function dotCount(rps) {
 // zones: [{ zone, users, rps, sources?, at? }], at: { lat, lon } of the own runner, which has no fixed point. place: loadlive.js shownPlace(), with lat/lon also a name. moving: false = the
 // test is over. alt: other description than for zones. onPick: the map is clickable and reports { lat, lon }. children: actions below the map.
 export default function LoadMap({ alt, zones, place, moving, onPick, children }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const colors = zoneColors(zones.map((z) => z.zone))
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
-  const k = useMedia('(max-width: 575.98px)') ? 1.8 : 1 // the map shrinks on a phone, its marks must not
   const animate = moving && !reduced
-  const target = place.lat != null ? project(place.lon, place.lat) : place.kind === 'near' ? pointOf(place.zone) : null
-  const pick = (e) => {
-    const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())
-    const point = unproject(at.x, at.y)
-    if (point) onPick(point)
-  }
-  const drawn = zones.map((z) => ({ ...z, at: z.at ? project(z.at.lon, z.at.lat) : pointOf(z.zone) })).filter((z) => z.at)
-  return (
-    <figure className="mb-0">
-      <svg
-        className={'sqa-map' + (onPick ? ' sqa-map--pick' : '')}
-        onClick={onPick ? pick : undefined}
-        viewBox={MAP_VIEW.join(' ')}
-        role="img"
-        aria-label={alt || t('live.mapAlt', { zones: drawn.map((z) => `${zoneName(t, z.zone)}: ${usersText(t, z.users)}`).join(', ') })}
-      >
-        <path className="sqa-map-land" d={LAND} />
+  const sites = zones.map((z) => ({ ...z, geo: z.at || whereIs(z.zone) })).filter((z) => z.geo)
+  const goal = place.lat != null ? place : place.kind === 'near' ? whereIs(place.zone) : null
+  const inside = (p) => onView(EUROPE.view, EUROPE.project(p.lon, p.lat))
+  const near = sites.length > 0 && [...sites.map((z) => z.geo), goal].every((p) => !p || inside(p))
+  const [chosen, setChosen] = useState(null) // null = Europe when everything is there
+  const europe = chosen ?? near
+  const away = europe ? sites.filter((z) => !inside(z.geo)) : []
+  const about = (z) =>
+    [zoneName(t, z.zone), usersText(t, z.users), z.rps > 0 && t('map.rps', { n: z.rps.toLocaleString(lang, { maximumFractionDigits: 1 }) })]
+      .filter(Boolean)
+      .join('\n')
+  const draw = ({ map, k, tip }) => {
+    const target = goal && map.project(goal.lon, goal.lat)
+    const drawn = sites.filter((z) => !away.includes(z)).map((z) => ({ ...z, at: map.project(z.geo.lon, z.geo.lat) }))
+    return (
+      <>
+        <path className="sqa-map-land" d={map.land} />
+        {map.borders && <path className="sqa-zonemap-border" d={map.borders} />}
         {drawn.map((z) => {
           const { at } = z
           const color = colors[z.zone]
@@ -77,22 +81,42 @@ export default function LoadMap({ alt, zones, place, moving, onPick, children })
                 </circle>
               ))}
               {animate && z.rps > 0 && (
-                <circle cx={at[0]} cy={at[1]} r={r} fill="none" stroke={color} strokeWidth="2">
+                <circle cx={at[0]} cy={at[1]} r={r} fill="none" stroke={color} strokeWidth="2" className="sqa-map-wave">
                   <animate attributeName="r" from={r} to={r + 26 * k} dur="2s" repeatCount="indefinite" />
                   <animate attributeName="opacity" from="0.7" to="0" dur="2s" repeatCount="indefinite" />
                 </circle>
               )}
-              <circle cx={at[0]} cy={at[1]} r={r} fill={color} fillOpacity="0.22" />
-              <circle cx={at[0]} cy={at[1]} r={7 * k} fill={color} className="sqa-map-ring" />
+              <g {...tip(about(z))}>
+                <circle cx={at[0]} cy={at[1]} r={Math.max(r, 20 * k)} fill="transparent" />
+                <circle cx={at[0]} cy={at[1]} r={r} fill={color} fillOpacity="0.3" />
+                <circle cx={at[0]} cy={at[1]} r={7 * k} fill={color} className="sqa-map-ring" />
+              </g>
             </g>
           )
         })}
         {target && <path className="sqa-map-target" d="M0,-11L11,0L0,11L-11,0Z" transform={`translate(${target[0]},${target[1]}) scale(${k})`} />}
-      </svg>
+      </>
+    )
+  }
+  return (
+    <figure className="mb-0">
+      <MapFrame
+        className={'sqa-loadmap' + (onPick ? ' sqa-map--pick' : '')}
+        europe={europe}
+        onEurope={setChosen}
+        focus={goal || sites[0]?.geo}
+        onClick={onPick && ((point) => point && onPick(point))}
+        label={
+          alt || t(europe ? 'live.mapAltEurope' : 'live.mapAlt', { zones: sites.map((z) => `${zoneName(t, z.zone)}: ${usersText(t, z.users)}`).join(', ') })
+        }
+      >
+        {draw}
+      </MapFrame>
       <figcaption className="small sqa-muted">
+        {away.length > 0 && <span className="d-block">{t('trig.mapAway', { zones: away.map((z) => zoneName(t, z.zone)).join(', ') })}</span>}
         {place.kind && (
           <span className="d-block">
-            {target && <span className="sqa-map-key" aria-hidden="true"></span>}
+            {goal && <span className="sqa-map-key" aria-hidden="true"></span>}
             {t('live.place.' + place.kind, { zone: place.zone ? zoneName(t, place.zone) : '', name: place.name })}
             {place.kind === 'found' && (
               <>
@@ -107,8 +131,8 @@ export default function LoadMap({ alt, zones, place, moving, onPick, children })
           </span>
         )}
         {children}
-        {target && drawn.some((z) => z.sources > 1) && <span className="d-block">{t('live.mapLines', { n: MAX_LINES })}</span>}
-        <span className="d-block">{t(target && animate ? 'live.mapDots' : 'live.mapHint')}</span>
+        {goal && sites.some((z) => z.sources > 1) && <span className="d-block">{t('live.mapLines', { n: MAX_LINES })}</span>}
+        <span className="d-block">{t(goal && animate ? 'live.mapDots' : 'live.mapHint')}</span>
       </figcaption>
     </figure>
   )

@@ -18,6 +18,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
   const count = sourceCount(form)
   const [closed, setClosed] = useState([])
   const [query, setQuery] = useState('')
+  const [named, setNamed] = useState('') // the zone the keyboard is at, the map shows its name
   const some = zones.some((z) => inEurope(z.zone))
   const all = zones.some((z) => !inEurope(z.zone))
   const away = form.zones.filter((z) => !inEurope(z))
@@ -52,22 +53,15 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
       </FieldLabel>
       <div className="sqa-zonepick mb-2">
         <div>
-          {some && all && (
-            <div className="btn-group mb-2" role="group" aria-label={t('trig.mapView')}>
-              {[true, false].map((v) => (
-                <button
-                  key={String(v)}
-                  type="button"
-                  className={'btn btn-sm ' + (europe === v ? 'btn-primary' : 'btn-outline-secondary')}
-                  aria-pressed={europe === v}
-                  onClick={() => setEurope(v)}
-                >
-                  {t(v ? 'trig.mapEurope' : 'trig.mapWorld')}
-                </button>
-              ))}
-            </div>
-          )}
-          <ZoneMap choice={choice} form={form} onToggle={toggle} canPick={canPick} europe={europe} onEurope={some ? () => setEurope(true) : undefined} />
+          <ZoneMap
+            choice={choice}
+            form={form}
+            onToggle={toggle}
+            canPick={canPick}
+            europe={europe}
+            onEurope={some && all ? setEurope : undefined}
+            named={named}
+          />
           {europe && away.length > 0 && <p className="small sqa-muted mb-2">{t('trig.mapAway', { zones: away.map((z) => zoneName(t, z)).join(', ') })}</p>}
           {form.zones.length > 0 && (
             <ul className="sqa-zonelist list-unstyled mb-3" aria-label={t('trig.chosenZones')}>
@@ -148,6 +142,8 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
                           disabled={!on && !canPick(z.zone)}
                           checked={on}
                           onChange={() => toggle(z.zone)}
+                          onFocus={(e) => e.target.matches(':focus-visible') && setNamed(z.zone)}
+                          onBlur={() => setNamed('')}
                         />
                         <label className="form-check-label" htmlFor={'load-zone-' + z.zone}>
                           {zoneName(t, z.zone)}

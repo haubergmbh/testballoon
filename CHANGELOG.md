@@ -9,6 +9,9 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   Cape Town, Mumbai, Tokyo and Sydney, as far as your engine offers them. Every location shows its provider.
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
+- The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
+  keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
+- The maps are easier to read in the dark appearance and with high contrast.
 - The engine now names the locations, so new ones appear without an update of the dashboard.
 - While a load test waits, a source without a server says "Waits for a free slot" instead of "being prepared".
 - Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
