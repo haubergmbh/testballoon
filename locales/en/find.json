@@ -17,5 +17,8 @@
   "find.reference": "Reference",
   "find.hidden": "hidden",
   "find.hide": "Hide",
-  "find.restore": "Restore"
+  "find.restore": "Restore",
+  "find.status": "Page answers with {n}",
+  "find.closed": "Page does not open",
+  "find.from": "Linked from {url}"
 }

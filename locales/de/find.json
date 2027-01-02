@@ -17,5 +17,8 @@
   "find.reference": "Referenz",
   "find.hidden": "ausgeblendet",
   "find.hide": "Ausblenden",
-  "find.restore": "Einblenden"
+  "find.restore": "Einblenden",
+  "find.status": "Seite antwortet mit {n}",
+  "find.closed": "Seite lässt sich nicht öffnen",
+  "find.from": "Verlinkt auf {url}"
 }

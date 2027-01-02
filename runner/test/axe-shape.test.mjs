@@ -3,6 +3,8 @@
 // schema_ok actually trips on an axe-core format change instead of degrading to a silent green.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { axeShapeOk, axeVersion, normaliseViolations, pageErrorFinding, IMPACT, wcagRef } from '../lib/axe-shape.mjs'
 
 const wellFormed = {
@@ -64,4 +66,11 @@ test('pageErrorFinding: an error status on the target becomes a finding', () => 
   assert.equal(pageErrorFinding(200, 'u'), null)
   assert.equal(pageErrorFinding(undefined, 'u'), null)
   assert.equal(pageErrorFinding(401, 'u').reference, 'error:HTTP_401')
+})
+
+test('the dashboard links every WCAG criterion axe checks', () => {
+  const axe = createRequire(import.meta.url)('axe-core')
+  const source = readFileSync(new URL('../../dashboard/frontend/src/references.js', import.meta.url), 'utf8')
+  const tags = new Set(axe.getRules().flatMap((r) => r.tags.filter((t) => /^wcag\d{3,4}$/.test(t))))
+  for (const t of tags) assert.ok(source.includes(`'${t[4]}.${t[5]}.${t.slice(6)}': '`), t)
 })

@@ -3302,6 +3302,12 @@ button.sqa-site-button:hover,
   background: none;
   color: var(--tb-primary);
 }
+.sqa-help > .sqa-text-btn {
+  width: auto;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  text-align: start;
+}
 .sqa-help > button:hover {
   background: var(--tb-tint);
 }

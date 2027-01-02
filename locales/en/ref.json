@@ -1,0 +1,5 @@
+{
+  "ref.label": "WCAG {n}",
+  "ref.wcag": "Rule {n} of the WCAG at the W3C",
+  "ref.cwe": "Description of CWE-{n}"
+}
