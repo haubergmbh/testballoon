@@ -250,6 +250,7 @@ export function useRunTrigger({
             setPending(null)
             onOpenView(to)
           }}
+          start={startRun}
           onAddTest={
             onAddTest &&
             (() => {
@@ -259,9 +260,9 @@ export function useRunTrigger({
           }
           onAddPages={
             onAddPages &&
-            (() => {
+            ((domain) => {
               setPending(null)
-              onAddPages()
+              onAddPages(domain)
             })
           }
         />
@@ -291,6 +292,7 @@ export function useRunTrigger({
             domain={pending.target}
             view={pending.pick ? siteOf(pending.target) : pending.view}
             pick={pending.pick}
+            lists={Boolean(onAddPages)}
           >
             {dialog}
           </StartOptions>

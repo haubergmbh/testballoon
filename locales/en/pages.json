@@ -1,6 +1,6 @@
 {
   "pages.title": "Pages for the tests",
-  "pages.intro": "Browser tests with the page list, accessibility, SEO & speed and security check the pages that are switched on.",
+  "pages.intro": "These are the pages of your domain. What tests find through links is added automatically. Only pages that are switched on are checked, and you can switch off any of them at any time. The list applies to QA with the page list, accessibility, SEO & speed and security. For load tests and monitoring you choose single pages from it.",
   "pages.add": "Add pages",
   "pages.save": "Add",
   "pages.added": "Added: {n}.",
@@ -17,7 +17,7 @@
   "pages.step1": "Create a separate user for the tests on your website, without admin rights. If it asks for a second factor, exempt this user.",
   "pages.step2": "In Moodle, enrol the user in the courses you want to test.",
   "pages.step3": "Enter user name and password here and choose Moodle or WordPress as target app.",
-  "pages.step4": "Switch on the pages under “Pages for the tests”, for example the addresses of the courses.",
+  "pages.step4": "Switch on the pages of your website under “Domains”, for example the addresses of the courses.",
   "pages.loginWhere": "Browser tests and accessibility use this account. SEO & speed and security open the pages as a guest.",
   "pages.upgrade": "Enterprise checks more pages per run.",
   "pages.more": "Learn more",
@@ -34,8 +34,8 @@
   "pages.findWhere": "Change this in the settings of this section.",
   "pages.suite": "Entered pages are checked as well ({n}).",
   "pages.test": "Entered pages ({n}): are they reachable?",
-  "pages.missing": "Only the start page is switched on for {domain}. Choose more pages in the settings.",
-  "pages.missingAdmin": "An administrator can do that.",
+  "pages.missing": "Only the start page is switched on for {domain}.",
+  "pages.missingAdmin": "An administrator chooses further pages.",
   "pages.addExample": "/courses or paste several addresses",
   "pages.site": "Website",
   "pages.list": "Page list",
@@ -62,5 +62,6 @@
   "pages.from.hand": "entered",
   "pages.from.found": "found",
   "pages.needsLogin": "Found after signing in",
-  "pages.excluded": "Excluded paths ({n})"
+  "pages.excluded": "Excluded paths ({n})",
+  "pages.open": "View and change the list of pages"
 }

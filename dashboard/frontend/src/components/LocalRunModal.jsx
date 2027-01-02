@@ -21,6 +21,7 @@ import { FieldLabel } from './Help.jsx'
 import AddressField, { asUrl } from './AddressField.jsx'
 import LoadTimes from './LoadTimes.jsx'
 import PagePick from './PagePick.jsx'
+import { PluginSlot } from './PluginView.jsx'
 import PagesNote from './PagesNote.jsx'
 import LoadConfirm from './LoadConfirm.jsx'
 import { LoadDuration, LoadLeast } from './LoadDuration.jsx'
@@ -37,8 +38,20 @@ const PAGES = 'pages' // the choice "entered pages" beside the saved tests
 // Start dialog of the local runner: the address (of the saved test, else the site in view), for QA also the saved test, for
 // the load test its few values, or the zones of our engine once it is connected. The server checks the
 // domain proof again; proven domains are offered here. A load test is started in steps, the locations only for our engine. only: 'pages' or 'saved' = the kind of QA test chosen in chooser.
-// onAddTest: opens the templates, null = the user may not add tests. onAddPages: opens the page list, null = the user may not change it.
-export default function LocalRunModal({ pending, only = '', chooser = null, label, onConfirm, onCancel, onOpenView, onAddTest = null, onAddPages = null }) {
+// onAddTest: opens the templates, null = the user may not add tests. onAddPages(domain): opens the page list, null = the
+// user may not change it. start: starts another test instead, such as the search for pages of a plugin (slot pages-bar).
+export default function LocalRunModal({
+  pending,
+  only = '',
+  chooser = null,
+  label,
+  onConfirm,
+  onCancel,
+  onOpenView,
+  onAddTest = null,
+  onAddPages = null,
+  start = null,
+}) {
   const { t } = useLang()
   const proof = useProof()
   const qa = pending.kind === 'qa'
@@ -108,7 +121,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
   const plan = plans.some((s) => s.uuid === spec) ? spec : ''
   const loadValues = JSON.stringify([load, cloud, url, plan])
   const count = pages.filter((p) => p.domain === targetHost(url.trim())).length
-  const noSpecs = qa && specs !== null && specs.length === 0 && !pages.length
+  const noSpecs = qa && only !== 'pages' && specs !== null && specs.length === 0 && !pages.length
   const noPages = qa && spec === PAGES && pagesRead && domains !== null && lacksPages(pages, url)
   const steps = !isLoad ? [] : cloud ? ['Test', 'Places', 'Start'] : ['Test', 'Start']
   const at = isLoad ? steps[step] : 'Test'
@@ -211,17 +224,18 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
                   <div role="status">
                     {noPages && (
                       <p className="small mt-2 mb-0">
-                        {t('pages.missing', { domain: targetHost(url.trim()) })}{' '}
-                        {onAddPages ? (
-                          <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={onAddPages}>
-                            {t('pages.add')}
-                          </button>
-                        ) : (
-                          t('pages.missingAdmin')
-                        )}
+                        {t('pages.missing', { domain: targetHost(url.trim()) })} {!onAddPages && t('pages.missingAdmin')}
                       </p>
                     )}
                   </div>
+                  {qa && spec === PAGES && onAddPages && domains?.includes(targetHost(url.trim())) && (
+                    <div className="mt-2">
+                      <button type="button" className="btn btn-link btn-sm p-0 mb-2" onClick={() => onAddPages(targetHost(url.trim()))}>
+                        {t('pages.open')}
+                      </button>
+                      <PluginSlot name="pages-bar" start={start} canStart domain={targetHost(url.trim())} />
+                    </div>
+                  )}
                   {domains !== null && domains.length === 0 && !proof.missing(targetHost(url.trim())) && (
                     <div className="small mt-2">
                       {t('run.noDomain')}{' '}

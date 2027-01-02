@@ -9,7 +9,8 @@ const WAIT_MS = 2000
 
 // What a section can start by itself: { key, title, text }, plus what the start needs.
 // pages: number of entered pages, specs: saved tests, null while loading.
-function ownOptions({ section, local, pages, specs, spec, setSpec, t }) {
+// lists: the user may change the list of pages, so it is offered before it has any.
+function ownOptions({ section, local, lists, pages, specs, spec, setSpec, t }) {
   const option = (key, more = {}) => ({ key, title: t('start.' + key), text: t(`start.${key}Text`), ...more })
   if (section === 'security') return [local ? option('basecheck') : option('check', { starts: ['gentle'] })]
   if (section !== 'smoke') return [option('check')]
@@ -17,7 +18,8 @@ function ownOptions({ section, local, pages, specs, spec, setSpec, t }) {
   if (local)
     return [
       pages > 0 && option('pages', { only: 'pages', starts: ['pages'] }),
-      specs.length > 0 && option('saved', { only: 'saved', starts: ['saved'], spec: specs.some((s) => s.uuid === spec) ? spec : '' }),
+      (specs.length > 0 || (lists && !pages)) && option('saved', { only: 'saved', starts: ['saved'], spec: specs.some((s) => s.uuid === spec) ? spec : '' }),
+      lists && !pages && option('pages', { only: 'pages', starts: ['pages'] }),
     ].filter(Boolean)
   return [
     option('standard', { starts: ['standard'] }),
@@ -45,7 +47,7 @@ function ownOptions({ section, local, pages, specs, spec, setSpec, t }) {
 // onOptions(plugin name, [{ key, title, text, fields, note, label, domain, send, Form, blocked, starts }]) whenever its options change.
 // children(option, chooser) draws the dialog; chooser is null with only one option.
 // pick: what an earlier run was (again.js), chosen first: the option whose `starts` names it.
-export default function StartOptions({ section, local, targetUuid, domain, view, pick = null, children }) {
+export default function StartOptions({ section, local, targetUuid, domain, view, pick = null, lists = false, children }) {
   const { t } = useLang()
   const wide = section === 'smoke'
   const [data, setData] = useState(wide ? null : { pages: 0, specs: [] })
@@ -81,11 +83,11 @@ export default function StartOptions({ section, local, targetUuid, domain, view,
     () =>
       data
         ? [
-            ...ownOptions({ section, local, ...data, spec, setSpec, t }),
+            ...ownOptions({ section, local, lists, ...data, spec, setSpec, t }),
             ...Object.entries(extra).flatMap(([plugin, list]) => list.map((o) => ({ ...o, key: `${plugin}-${o.key}` }))),
           ]
         : [],
-    [data, section, local, spec, extra, t],
+    [data, section, local, lists, spec, extra, t],
   )
   const [late, setLate] = useState(false) // the options of the plugins come later; after a moment without the wanted one the dialog opens anyway
   const found = pick && !late ? options.find((o) => (o.starts || []).includes(pick.what)) : null

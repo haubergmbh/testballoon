@@ -1,6 +1,6 @@
 {
   "pages.title": "Seiten für die Tests",
-  "pages.intro": "Browser-Tests mit Seitenliste, Accessibility, SEO & Ladezeit und Security prüfen die eingeschalteten Seiten.",
+  "pages.intro": "Hier stehen die Seiten deiner Domain. Was Tests über Links finden, kommt automatisch dazu. Geprüft werden nur eingeschaltete Seiten, einzelne kannst du jederzeit ausschalten. Die Liste gilt für QA mit Seitenliste, Accessibility, SEO & Ladezeit und Security. Für Lasttest und Monitoring wählst du einzelne Seiten daraus.",
   "pages.add": "Seiten hinzufügen",
   "pages.save": "Hinzufügen",
   "pages.added": "Hinzugefügt: {n}.",
@@ -17,7 +17,7 @@
   "pages.step1": "Lege auf deiner Website einen eigenen Nutzer für die Tests an, ohne Admin-Rechte. Verlangt sie eine Zwei-Faktor-Anmeldung, nimm diesen Nutzer davon aus.",
   "pages.step2": "Schreibe ihn in Moodle in die Kurse ein, die getestet werden sollen.",
   "pages.step3": "Trage hier Benutzername und Kennwort ein und wähle Moodle oder WordPress als Ziel-App.",
-  "pages.step4": "Schalte unter „Seiten für die Tests“ die Seiten ein, zum Beispiel die Adressen der Kurse.",
+  "pages.step4": "Schalte unter „Domains“ bei deiner Website die Seiten ein, zum Beispiel die Adressen der Kurse.",
   "pages.loginWhere": "Mit diesem Konto prüfen Browser-Tests und Accessibility. SEO & Ladezeit und Security öffnen die Seiten als Gast.",
   "pages.upgrade": "Enterprise prüft mehr Seiten je Lauf.",
   "pages.more": "Mehr erfahren",
@@ -34,8 +34,8 @@
   "pages.findWhere": "Das änderst du in den Einstellungen dieses Bereichs.",
   "pages.suite": "Eingetragene Seiten werden mitgeprüft ({n}).",
   "pages.test": "Eingetragene Seiten ({n}): Sind sie erreichbar?",
-  "pages.missing": "Für {domain} ist nur die Startseite eingeschaltet. Weitere Seiten wählst du in den Einstellungen.",
-  "pages.missingAdmin": "Das macht ein Administrator.",
+  "pages.missing": "Für {domain} ist nur die Startseite eingeschaltet.",
+  "pages.missingAdmin": "Weitere Seiten wählt ein Administrator aus.",
   "pages.addExample": "/kurse oder mehrere Adressen einfügen",
   "pages.site": "Website",
   "pages.list": "Seitenliste",
@@ -62,5 +62,6 @@
   "pages.from.hand": "eingetragen",
   "pages.from.found": "gefunden",
   "pages.needsLogin": "Mit Anmeldung gefunden",
-  "pages.excluded": "Ausgeschlossene Pfade ({n})"
+  "pages.excluded": "Ausgeschlossene Pfade ({n})",
+  "pages.open": "Seitenliste ansehen und ändern"
 }
