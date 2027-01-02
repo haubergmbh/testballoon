@@ -66,7 +66,7 @@
   "help.notices.email": "The notices go to this address. It only counts once the link in the first email is confirmed. An address that several people in the team read works well.",
   "help.monitor.domain": "The website to monitor. You can choose from the domains you have confirmed under “Domains”.",
   "help.load.plan": "A single page or a saved sequence, such as a recording or a JMeter plan. A page is enough to start with. A sequence shows how several steps behave under load.",
-  "help.load.from": "Your own runner works on your server and suits small tests. The TestBalloon zones open your website from outside, just like real visitors.",
+  "help.load.from": "The local load generator works on your own server, suits small tests and uses no load test minutes. The TestBalloon Cloud Engine opens your website from outside, just like real visitors, and uses load test minutes.",
   "help.tests.spec": "The test to run now. You create saved tests under “Saved tests”.",
   "help.tests.planFiles": "You save the .jmx file in JMeter. If your plan reads values from CSV files, select them at the same time.",
   "help.ignore.reason": "The reason is shown later in the list of hidden findings, so everybody knows why it is there.\nExample: Will be fixed with the new theme",

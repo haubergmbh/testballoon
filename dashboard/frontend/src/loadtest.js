@@ -4,10 +4,10 @@ import { targetHost } from './errors.js'
 import { cloudOf } from './zones.js'
 
 export const USERS_PER_SOURCE = 500
-export const LOAD_BOUNDS = { threads: [1, 4500], rampup: [0, 3600], duration: [1, 3600] }
+export const LOAD_BOUNDS = { threads: [3, 4500], rampup: [0, 3600], duration: [60, 3600] }
 
 // The small load test of the own runner: same limits as PREVIEW_BOUNDS in db/loadlib.py.
-export const PREVIEW_BOUNDS = { threads: [1, 100], duration: [10, 600] }
+export const PREVIEW_BOUNDS = { threads: [3, 100], duration: [60, 600] }
 export const PREVIEW_DEFAULTS = { threads: 5, rampup: 10, duration: 60 }
 
 export function outOfBounds(form, bounds) {
@@ -53,9 +53,9 @@ export function mostAtOnce(choice) {
 export function loadBounds(choice = {}) {
   const longest = (choice.max_minutes || Infinity) * 60
   return {
-    threads: [1, Math.min(LOAD_BOUNDS.threads[1], choice.max_users || USERS_PER_SOURCE, mostAtOnce(choice) * USERS_PER_SOURCE)],
+    threads: [LOAD_BOUNDS.threads[0], Math.min(LOAD_BOUNDS.threads[1], choice.max_users || USERS_PER_SOURCE, mostAtOnce(choice) * USERS_PER_SOURCE)],
     rampup: [0, Math.min(LOAD_BOUNDS.rampup[1], longest)],
-    duration: [1, Math.min(LOAD_BOUNDS.duration[1], longest)],
+    duration: [LOAD_BOUNDS.duration[0], Math.min(LOAD_BOUNDS.duration[1], longest)],
   }
 }
 
@@ -131,9 +131,9 @@ export function againForm(params, zones) {
   const there = (old.zones || []).filter((z) => (zones || []).some((x) => x.zone === z && zoneUsable(x)))
   const chosen = there.length ? there : startZones(zones || [])
   return {
-    threads: old.threads,
+    threads: Math.max(LOAD_BOUNDS.threads[0], old.threads), // earlier runs could be smaller
     rampup: old.rampup,
-    duration: old.duration,
+    duration: Math.max(LOAD_BOUNDS.duration[0], old.duration),
     plan: old.plan || '',
     path: old.path || '/',
     zones: chosen,

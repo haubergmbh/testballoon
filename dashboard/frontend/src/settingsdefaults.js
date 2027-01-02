@@ -1,5 +1,7 @@
 // Default values of the run settings: used where nothing is stored and by "Reset to defaults". The numbers match
 // shape() in db/configlib.py. No React, unit-tested in test/settingsdefaults.test.mjs.
+import { LOAD_BOUNDS } from './loadtest.js'
+
 export const LH_SCORES = ['performance', 'seo', 'best-practices']
 
 const COMMON = { target_path: '/', zone: '' }
@@ -44,6 +46,8 @@ export function withDefaults(kind, config, meta = {}) {
   const zones = meta.zones || []
   if (d.zone != null && c.zone && zones.length && !zones.some((z) => z.uuid === c.zone)) c.zone = d.zone // the zone is gone
   if (kind === 'security') c.preset = 'baseline'
+  // Settings stored before there was a minimum.
+  if (kind === 'performance') for (const key of ['threads', 'duration']) c[key] = Math.max(LOAD_BOUNDS[key][0], Number(c[key]) || 0)
   if (kind === 'lighthouse') {
     // An empty stored list means "all"; 'pwa' in old settings is dropped.
     const kept = Array.isArray(c.categories) ? c.categories.filter((x) => LH_SCORES.includes(x)) : []

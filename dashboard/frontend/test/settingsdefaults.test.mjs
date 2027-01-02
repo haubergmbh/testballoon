@@ -26,8 +26,10 @@ test('unset settings open with a valid choice everywhere', () => {
 })
 
 test('stored values win, a ramp-up of 0 included; a removed zone falls back', () => {
-  const load = withDefaults('performance', { threads: 50, rampup: 0, duration: 5 }, meta)
-  assert.deepEqual([load.threads, load.rampup, load.duration], [50, 0, 5])
+  const load = withDefaults('performance', { threads: 50, rampup: 0, duration: 90 }, meta)
+  assert.deepEqual([load.threads, load.rampup, load.duration], [50, 0, 90])
+  const old = withDefaults('performance', { threads: 1, rampup: 0, duration: 5 }, meta)
+  assert.deepEqual([old.threads, old.duration], [3, 60]) // stored before there was a minimum
   assert.equal(withDefaults('security', { zone: 'gone' }, meta).zone, '')
   assert.equal(withDefaults('security', { zone: 'z2' }, {}).zone, 'z2')
 })

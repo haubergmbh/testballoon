@@ -53,7 +53,7 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   const zones = ['nbg1', 'ash', 'bfra', 'btyo', 'bsyd'].map((zone) => ({ zone, ready: true, max_sources: 3, sources_now: 0 }))
   const choice = { zones, max_sources: 9, max_sources_zone: 3, max_zones: 3, max_users: 4500, providers: { hetzner: 3, bunny: 9 } }
   const form = { threads: 4500, rampup: 0, duration: 60, zones: ['nbg1', 'bfra', 'btyo'], sources: { nbg1: 3, bfra: 3, btyo: 3 } }
-  assert.deepEqual(loadBounds(choice).threads, [1, 4500])
+  assert.deepEqual(loadBounds(choice).threads, [3, 4500])
   assert.deepEqual(loadErrors(form, choice), [])
   assert.equal(loadMinutes(form), 9)
   assert.deepEqual(loadErrors({ ...form, threads: 4501 }, choice), ['threads'])
@@ -77,16 +77,16 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   assert.deepEqual(
     [loadBounds(limited).threads, loadBounds(limited).duration, loadBounds(choice).duration, loadBounds(limited).rampup],
     [
-      [1, 500],
-      [1, 900],
-      [1, 3600],
+      [3, 500],
+      [60, 900],
+      [60, 3600],
       [0, 900],
     ],
   )
   assert.deepEqual(loadErrors({ ...form, threads: 501, duration: 901 }, limited), ['threads', 'duration'])
   // An engine from before takes 500 users from all sources together, free accounts have one source.
-  assert.deepEqual(loadBounds({ zones, max_sources: 9 }).threads, [1, 500])
-  assert.deepEqual(loadBounds({ ...choice, zones: [{ zone: 'nbg1', max_sources: 1 }] }).threads, [1, 500])
+  assert.deepEqual(loadBounds({ zones, max_sources: 9 }).threads, [3, 500])
+  assert.deepEqual(loadBounds({ ...choice, zones: [{ zone: 'nbg1', max_sources: 1 }] }).threads, [3, 500])
 })
 
 test('lead time: a new server where none runs or too few, the slowest zone decides', () => {
@@ -139,7 +139,9 @@ test('small tests without minutes: one source, few users, short, no uploaded pla
 test('own runner: the fixed limits of the preview', () => {
   assert.deepEqual(outOfBounds(PREVIEW_DEFAULTS, PREVIEW_BOUNDS), [])
   assert.deepEqual(outOfBounds({ threads: '100', duration: '600' }, PREVIEW_BOUNDS), [])
-  assert.deepEqual(outOfBounds({ threads: 101, duration: 9 }, PREVIEW_BOUNDS), ['threads', 'duration'])
+  assert.deepEqual(outOfBounds({ threads: 101, duration: 59 }, PREVIEW_BOUNDS), ['threads', 'duration'])
+  assert.deepEqual(outOfBounds({ threads: 2, duration: 60 }, PREVIEW_BOUNDS), ['threads'])
+  assert.deepEqual(outOfBounds({ threads: 3, duration: 60 }, PREVIEW_BOUNDS), [])
   assert.deepEqual(outOfBounds({ threads: '', duration: 601 }, PREVIEW_BOUNDS), ['threads', 'duration'])
 })
 

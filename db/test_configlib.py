@@ -79,11 +79,18 @@ def test_normalize_target_path_all_kinds():
     for kind in configlib.RUN_KINDS:
         base = {"preset": "generic"} if kind == "qa" else {}
         if kind == "performance":
-            base = {"threads": 5, "rampup": 1, "duration": 10}
+            base = {"threads": 5, "rampup": 1, "duration": 60}
         entry, err = configlib.normalize(kind, {**base, "target_path": "/?a11y=image-alt"})
         assert not err and entry["target_path"] == "/?a11y=image-alt", (kind, err)
         _, err = configlib.normalize(kind, {**base, "target_path": "x"})
         assert err.get("target_path") == "invalid", kind
+
+
+def test_load_test_minimum():
+    _, err = configlib.normalize("performance", {"threads": 2, "rampup": 0, "duration": 59})
+    assert err == {"threads": "range", "duration": "range"}
+    old = configlib.shape({"threads": 1, "rampup": 0, "duration": 10}, False)  # stored before there was a minimum
+    assert (old["threads"], old["duration"]) == (3, 60)
 
 
 def test_normalize_other_kinds():

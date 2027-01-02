@@ -51,7 +51,7 @@ def test_start_values():
         refused(lambda b=bad: L.start_params({**START, **b}), "bad_load")
     for bad in ([], ["Mars"], ["../x"], [7], ["nbg1", "nbg1"], "nbg1"):
         refused(lambda b=bad: L.start_params({**START, "zones": b}), "bad_zone")
-    refused(lambda: L.start_params({**START, "threads": 1}), "few_users")
+    refused(lambda: L.start_params({**START, "threads": 3, "sources": {"nbg1": 3}}), "few_users")
     refused(lambda: L.start_params({**START, "threads": 1001}), "many_users")
     refused(lambda: L.start_params({**START, "zones": ["nbg1", "ash", "bfra", "btyo"]}), "many_zones")
     p = L.start_params({**START, "threads": 4500, "zones": ["btyo", "bfra", "nbg1"], "sources": {"nbg1": 3, "bfra": 3, "btyo": 3}})
@@ -134,7 +134,7 @@ def test_several_sources_in_a_zone():
     assert "sources" not in L.start_params({**START, "sources": {"nbg1": 1}})
     for bad in (["nbg1"], {"ash": 2}, {"nbg1": 0}, {"nbg1": 4}, {"nbg1": True}, {"nbg1": "2"}):
         refused(lambda b=bad: L.start_params({**START, "sources": b}), "bad_sources")
-    refused(lambda: L.start_params({**START, "threads": 2, "sources": {"nbg1": 2}}), "few_users")
+    refused(lambda: L.start_params({**START, "threads": 3, "sources": {"nbg1": 2, "sin": 2}}), "few_users")
     # Both sources of a zone are one line of the result; one that stays silent makes its zone incomplete.
     parts = [L.clean_part(part(z, 100, 0, ms, connect_ms=ms), p) for z, ms in (("nbg1-2", 50), ("nbg1", 80), ("sin", 300))]
     ok, k = L.merge(parts, p)
@@ -150,9 +150,12 @@ def test_several_sources_in_a_zone():
 def test_preview_on_the_own_runner():
     p = L.preview_params({"threads": 100, "duration": 600, "zones": ["nbg1"], "rampup": 0}, "https://a.example.com/x?y=1")
     assert p == {"threads": 100, "duration": 600, "rampup": 10, "zones": ["local"], "zone": "local", "path": "/x?y=1", "plan": ""}
-    assert L.preview_params({"threads": 1, "duration": 10}, "https://a.example.com")["path"] == "/"
-    for bad in (None, {}, {"threads": 101, "duration": 60}, {"threads": 5, "duration": 601}, {"threads": True, "duration": 60}, {"threads": 5, "duration": 9}):
+    assert L.preview_params({"threads": 3, "duration": 60}, "https://a.example.com")["path"] == "/"
+    bad_values = [{"threads": n, "duration": s} for n, s in ((101, 60), (5, 601), (True, 60), (5, 59), (2, 60))]
+    for bad in (None, {}, *bad_values):
         refused(lambda bad=bad: L.preview_params(bad, "https://a.example.com/"), "bad_load")
+    for small in ({"threads": 2}, {"duration": 59}):
+        refused(lambda small=small: L.start_params({**START, **small}), "bad_load")
     refused(lambda: L.start_params({**START, "zones": ["local"]}), "bad_zone")  # the engine has no such zone
     ok, k = L.merge([L.clean_part(part("local", 100), p)], p)
     assert ok and k["zones"][0]["zone"] == "local" and k["params"]["zone"] == "local" and k["missing_zones"] == []

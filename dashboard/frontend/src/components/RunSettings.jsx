@@ -307,7 +307,7 @@ export default function RunSettings({ kinds, local = false, targetUuid, readOnly
             {['threads', 'rampup', 'duration'].map((f) => (
               <div className="col-sm-4" key={f}>
                 <FieldLabel htmlFor={'load-set-' + f} help={t('help.load.' + f)}>
-                  {t('rs.' + f, { max: f === 'threads' ? USERS_PER_SOURCE : LOAD_BOUNDS[f][1] })}
+                  {t('rs.' + f, { min: LOAD_BOUNDS[f][0], max: f === 'threads' ? USERS_PER_SOURCE : LOAD_BOUNDS[f][1] })}
                 </FieldLabel>
                 <input
                   id={'load-set-' + f}

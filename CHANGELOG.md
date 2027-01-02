@@ -7,6 +7,9 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
   EU, and combine them in one test. New: Falkenstein, Paris, Amsterdam, Warsaw, Northern Virginia, Singapore, São Paulo, Cape Town,
   Mumbai, Tokyo and Sydney, as far as your engine offers them.
+- A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
+- Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
+  costs load test minutes and how many you have left.
 - Settings, "Pages for the tests": one list per website, each page with a switch. Pages that tests found are in the same list. A search,
   filters and switches for all matches help with long lists. The start page always belongs to the list, and the accounts moved to
   "Test accounts".
