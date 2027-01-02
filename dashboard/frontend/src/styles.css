@@ -10,6 +10,7 @@
   --tb-primary: #71513e;
   --tb-primary-hover: #5d4232;
   --tb-tint: #ece5db;
+  --tb-run: #dcc1aa;
   --tb-passed-bg: #e7eee4;
   --tb-passed-text: #36543a;
   --tb-failed-bg: #f7e6df;
@@ -59,6 +60,7 @@
   --tb-primary-hover: #e8c7a8;
   --tb-on-primary: #24180f;
   --tb-tint: #38322b;
+  --tb-run: #5f4636;
   --tb-passed-bg: #26382a;
   --tb-passed-text: #a9d3ac;
   --tb-failed-bg: #4a2a20;
@@ -98,6 +100,7 @@
   --tb-primary: #4d3323;
   --tb-primary-hover: #2f1d12;
   --tb-tint: #efe8dd;
+  --tb-run: #ecd6c3;
   --tb-passed-text: #1f3d24;
   --tb-failed-text: #6b2612;
   --tb-warn-text: #4d3300;
@@ -128,6 +131,7 @@
   --tb-primary-hover: #fff;
   --tb-on-primary: #000;
   --tb-tint: #2e2923;
+  --tb-run: #3d2b20;
   --tb-passed-bg: #10230f;
   --tb-passed-text: #bdeabf;
   --tb-failed-bg: #35150c;
@@ -2714,6 +2718,52 @@ button.sqa-site-button:hover,
 }
 
 /* ---- Live view of a load test -------------------------------------------------------- */
+.sqa-phase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 0.9rem 1rem;
+  border: 2px dashed var(--tb-field);
+  border-radius: 0.5rem;
+  background: var(--tb-tint);
+}
+.sqa-phase--on {
+  border: 2px solid var(--tb-primary);
+  background: var(--tb-run);
+}
+.sqa-phase-icon {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.sqa-phase-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.sqa-phase .progress {
+  flex-basis: 100%;
+  --bs-progress-bg: var(--tb-surface);
+}
+.sqa-phase-foot {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.sqa-phase-foot > span {
+  flex: 1 1 14rem;
+}
+.sqa-phase-foot > .btn {
+  margin-left: auto;
+}
+.sqa-phase-foot:empty {
+  display: none;
+}
+.sqa-phase .btn-outline-secondary {
+  --bs-btn-color: var(--tb-ink);
+  --bs-btn-border-color: var(--tb-field);
+  --bs-btn-bg: var(--tb-surface);
+}
 .sqa-waiting {
   list-style: none;
   padding: 0;

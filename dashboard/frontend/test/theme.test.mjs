@@ -38,6 +38,8 @@ test('text is readable in every appearance (WCAG AA, AAA in high contrast)', () 
     'failed-text/failed-bg',
     'warn-text/warn-bg',
     'neutral-text/tint',
+    'ink/tint',
+    'ink/run',
     'passed-text/paper',
     'failed-text/paper',
   )

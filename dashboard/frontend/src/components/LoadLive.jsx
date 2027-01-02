@@ -13,6 +13,7 @@ import EChart from './EChart.jsx'
 import { usedText, usersText } from '../loadtest.js'
 import LoadOffer from './LoadOffer.jsx'
 import LoadMap from './LoadMap.jsx'
+import LoadPhase from './LoadPhase.jsx'
 import LoadWaiting from './LoadWaiting.jsx'
 import { StopRun } from './RunsTable.jsx'
 import { beyondSite } from '../site.js'
@@ -328,33 +329,32 @@ export function LoadLiveView({ live, onView, onPlace, onStop, onAnswered, onAgai
             {live.tested && (live.tested.name ? t('live.saved', { name: live.tested.name }) : beyondSite(live.tested.target))}
           </div>
         </div>
-        <div className="d-flex flex-wrap align-items-center gap-2 mb-1" role="status">
-          {open && <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>}
-          <strong>
-            {phase === 'cancelled' && at > 0
-              ? t('end.stoppedOf', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })
-              : t('live.phase.' + phase)}
-          </strong>
-          {!began && !own && <span className="sqa-muted">{t('live.startHint')}</span>}
-          {samples.length > 0 && phase !== 'cancelled' && (
-            <span className="sqa-muted">{t('live.time', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })}</span>
-          )}
-          {open && onStop && (
-            <span className="ms-auto">
-              <StopRun strong onStop={onStop} stopping={live.cancelling} />
-            </span>
-          )}
-          {!open && onView && (
-            <button type="button" className="btn btn-sm btn-outline-primary ms-auto" onClick={onView}>
-              {t('trig.viewResult')}
-            </button>
-          )}
-          {!open && onAgain && (
-            <button type="button" className={'btn btn-sm btn-outline-secondary' + (onView ? '' : ' ms-auto')} onClick={onAgain}>
-              <i className="bi bi-arrow-repeat" aria-hidden="true"></i> {t('again.start')}
-            </button>
-          )}
-        </div>
+        {open ? (
+          <LoadPhase live={live} phase={phase} own={own} at={at} pays={!own && live.minutes !== 0}>
+            {onStop && <StopRun strong free={!own && !began} onStop={onStop} stopping={live.cancelling} />}
+          </LoadPhase>
+        ) : (
+          <div className="d-flex flex-wrap align-items-center gap-2 mb-1" role="status">
+            <strong>
+              {phase === 'cancelled' && at > 0
+                ? t('end.stoppedOf', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })
+                : t('live.phase.' + phase)}
+            </strong>
+            {samples.length > 0 && phase !== 'cancelled' && (
+              <span className="sqa-muted">{t('live.time', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })}</span>
+            )}
+            {onView && (
+              <button type="button" className="btn btn-sm btn-outline-primary ms-auto" onClick={onView}>
+                {t('trig.viewResult')}
+              </button>
+            )}
+            {onAgain && (
+              <button type="button" className={'btn btn-sm btn-outline-secondary' + (onView ? '' : ' ms-auto')} onClick={onAgain}>
+                <i className="bi bi-arrow-repeat" aria-hidden="true"></i> {t('again.start')}
+              </button>
+            )}
+          </div>
+        )}
         {!open && live.error_code && phase !== 'cancelled' && <p className="mb-1">{runCodeText(t, live.error_code)}</p>}
         {!open && !own && live.minutes != null && (
           <p className="mb-1" data-part="live-used">
@@ -367,16 +367,18 @@ export function LoadLiveView({ live, onView, onPlace, onStop, onAnswered, onAgai
             <strong>{t('load.a.blocked')}.</strong> {t('load.a.blockedWhy')} {t('load.a.blockedTodo')}
           </div>
         )}
-        <div
-          className="progress sqa-live-progress mb-3"
-          role="progressbar"
-          aria-label={t('load.duration')}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={Math.min(100, Math.round((100 * at) / params.duration))}
-        >
-          <div className="progress-bar" style={{ width: Math.min(100, (100 * at) / params.duration) + '%' }}></div>
-        </div>
+        {!open && (
+          <div
+            className="progress sqa-live-progress mb-3"
+            role="progressbar"
+            aria-label={t('load.duration')}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={Math.min(100, Math.round((100 * at) / params.duration))}
+          >
+            <div className="progress-bar" style={{ width: Math.min(100, (100 * at) / params.duration) + '%' }}></div>
+          </div>
+        )}
         {!own && !began && <LoadWaiting live={live} starting={phase === 'starting'} />}
         {!own && began && (
           <div className="sqa-live-zones">
