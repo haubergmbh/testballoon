@@ -870,6 +870,7 @@ test('QA: the magnifier leads to the details, missing screenshots are explained'
     capture,
   })
   const runs = [run(8, 'false'), run(7, null), run(6, null, { taken: 48, opened: 1, gated: 2, ended: 'limit', most: 50 })]
+  runs.push({ ...run(5, null), suite: 'scope', kpis: { crawl: { truncated: false } } })
   await page.route('**/api/qa-runs?*', (r) => r.fulfill({ json: runs }))
   await page.route('**/api/findings?*', (r) => r.fulfill({ json: [] }))
   await page.route('**/api/screenshots?*', (r) => r.fulfill({ json: [] }))
@@ -898,6 +899,12 @@ test('QA: the magnifier leads to the details, missing screenshots are explained'
   await expect(
     details.getByText('This test photographs at most 50 pages, your website has more. 2 pages have no screenshot because they ask to sign in.'),
   ).toHaveCount(1)
+  await page.getByRole('button', { name: 'All runs' }).click()
+  await rows
+    .nth(3)
+    .getByRole('button', { name: /^Open details/ })
+    .click()
+  await expect(details.getByText('This test follows links and takes no pictures. The test “All pages” takes them.')).toHaveCount(1)
 })
 
 test('QA: a run that followed links to missing pages is yellow, and nothing says that it failed', async ({ page }) => {

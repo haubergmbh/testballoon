@@ -1,6 +1,7 @@
 {
   "gal.loading": "Screenshots werden geladen…",
   "gal.none": "Zu diesem Lauf gibt es keine Screenshots.",
+  "gal.noneCrawl": "Dieser Test folgt den Links und macht keine Bilder. Bilder macht der Test „{test}“.",
   "gal.off": "Screenshots sind für diesen Test ausgeschaltet. Unter „Gespeicherte Tests“ im Menü des Tests schaltest du sie wieder ein.",
   "gal.moreLimit": "Dieser Test nimmt höchstens {most} Seiten auf, deine Website hat mehr.",
   "gal.moreTime": "Die Zeit reichte nicht für alle Seiten, deshalb gibt es nur {n} Bilder.",

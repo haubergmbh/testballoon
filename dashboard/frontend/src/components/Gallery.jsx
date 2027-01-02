@@ -44,7 +44,7 @@ export function missingPictures(about, t) {
 // Screenshot grouping (device detection, base-URL normalisation, param-variant collapse) lives in
 // ../gallery/variants.js (pure + unit-tested); this component renders the resulting tiles + switcher.
 
-export default function Gallery({ runUuid, includeHidden, runs = [], readOnly = false, off = false, pictures = null, onEmpty }) {
+export default function Gallery({ runUuid, includeHidden, runs = [], readOnly = false, off = false, crawl = false, pictures = null, onEmpty }) {
   const { t: tr } = useLang()
   const [shots, setShots] = useState([])
   const [annos, setAnnos] = useState({})
@@ -208,7 +208,12 @@ export default function Gallery({ runUuid, includeHidden, runs = [], readOnly = 
       </div>
     )
   const missing = missingPictures(pictures, tr)
-  if (!shots.length) return <p className="sqa-muted mb-0">{[tr(off ? 'gal.off' : 'gal.none'), missing].filter(Boolean).join(' ')}</p>
+  if (!shots.length)
+    return (
+      <p className="sqa-muted mb-0">
+        {[crawl ? tr('gal.noneCrawl', { test: tr('test.allpages') }) : tr(off ? 'gal.off' : 'gal.none'), missing].filter(Boolean).join(' ')}
+      </p>
+    )
 
   return (
     <div>

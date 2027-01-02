@@ -14,7 +14,7 @@
   "shot.st.partial": "teilweise",
   "shot.pick": "Wähle eine Seite.",
   "shot.onlyOne": "Von dieser Seite gibt es nur in {run} ein Bild.",
-  "shot.none": "Keine Bilder vorhanden für Lauf {runs}, deshalb kein Bildvergleich. Manche Tests machen nur bei einem Fehlschlag Bilder.",
+  "shot.none": "Keine Bilder vorhanden für Lauf {runs}, deshalb kein Bildvergleich. Manche Tests machen keine Bilder oder nur bei einem Fehlschlag.",
   "shot.computing": "Unterschiede werden berechnet…",
   "shot.changed": "der Bildpunkte verändert",
   "shot.noDiff": "Kein Vergleich möglich.",

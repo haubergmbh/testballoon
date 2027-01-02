@@ -7,7 +7,7 @@ import { chargedText } from '../../loadtest.js'
 import { fmtDateTime, fmtDur } from '../../time.js'
 import { useLang } from '../../i18n.js'
 import { sectionOf } from '../../routes.js'
-import { testLabel } from '../../runtests.js'
+import { testLabel, testOf } from '../../runtests.js'
 
 // The open run's drill-down: traces, the findings register
 // (finding-suites) and the screenshot gallery (visual-suites). Self-gating: renders only when a single run is
@@ -84,6 +84,7 @@ export default function RunDetailWidget({ ctx }) {
                 <Gallery
                   runUuid={selected.run_uuid}
                   off={selected.capture === 'false'}
+                  crawl={testOf(selected) === 'crawl'}
                   pictures={selected.kpis?.pictures}
                   onEmpty={setNoShots}
                   includeHidden={ctx.includeHidden}
