@@ -298,6 +298,11 @@ def test_settings():
     code = paired()
     sql("UPDATE site_pairing SET confirmed_at = now() - interval '1 day'")  # the plugin is updated later
     assert call("/api/pairing", who=OWNER)[1]["pairings"][0]["settings"] is None  # an old plugin never asks
+    # Which test accounts can sign in there: known roles only, nothing from a plugin that does not say.
+    mixed = {"accounts": ["trainer", "admin", 7, "student"]}
+    for sent, kept in (({}, None), (mixed, ["student", "trainer"]), ({"accounts": []}, []), ({"accounts": "x"}, None)):
+        assert sync(code, rev=1, **sent)[0] == 200 and sql("SELECT accounts FROM site_pairing")[0][0] == kept, sent
+    sql("UPDATE site_pairing SET settings_rev = 0, synced_at = NULL")
     assert setting("versions", True) == (200, {"status": "rejected", "reason": "not_synced"})
     # The first request brings the values of the website, only known names with the right type.
     current = {"versions": True, "run_on_update": 1, "run_every_hours": 24, "domain": "evil.example.com"}
