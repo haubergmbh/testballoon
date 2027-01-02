@@ -565,7 +565,11 @@ POST_API = {
     "notify/server/test": {"status": "sent"},
     "pages/add": {"status": "ok", "added": 1, "refused": ["http://bad.example/"]},
     "pages/remove": {"status": "ok", "removed": 1},
-    "sqa-cred/list": {"sets": [{"label": "tester", "username": "t@example.com", "target_app": "moodle", "has_password": True}], "limit": 1},
+    "sqa-cred/list": {
+        "sets": [{"label": "tester", "username": "t@example.com", "target_app": "moodle", "has_password": True, "domain": "app.example.com"}],
+        "sites": ["app.example.com"],
+        "limit": 1,
+    },
     "pairing/create": {"status": "ok", "code": "code-shown-once"},
     "pairing/remove": {"status": "ok"},
     "ignore": {"status": "ok", "result": 1},

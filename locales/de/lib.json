@@ -74,7 +74,7 @@
   "lib.idsHelp": "Wähle die Konten, mit denen „{name}“ bei jedem Lauf getestet wird. Ohne Auswahl läuft der Test einmal mit der Standard-Identität. Jede weitere Identität verlängert den Lauf.",
   "lib.idsRoles": "Rollen mit Einmal-Login (Moodle)",
   "lib.idsCreds": "Benannte Anmeldedaten",
-  "lib.idsNoCreds": "Noch keine Anmeldedaten. Lege sie unter „Allgemeine Einstellungen“ an.",
+  "lib.idsNoCreds": "Noch keine Anmeldedaten für diese Website. Lege sie unter „Allgemeine Einstellungen“ an.",
   "lib.idsNoLogin": "Für {names} ist weder Moodle noch WordPress als Ziel-App gewählt, und dieser Test trägt Benutzername und Kennwort nicht selbst ein. Läuft deine Website nicht mit Moodle oder WordPress, kann sich der Lauf so nicht anmelden. Nimm dann einen Test aus der Vorlage für die Anmeldung.",
   "lib.save": "Speichern",
   "lib.renameTitle": "Test umbenennen",

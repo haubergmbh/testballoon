@@ -74,7 +74,7 @@
   "lib.idsHelp": "Choose the accounts “{name}” is tested with in every run. Without a choice the test runs once with the default identity. Each further identity makes the run longer.",
   "lib.idsRoles": "Roles with one-time login (Moodle)",
   "lib.idsCreds": "Named credentials",
-  "lib.idsNoCreds": "No credentials yet. Add them under “General settings”.",
+  "lib.idsNoCreds": "No credentials for this website yet. Add them under “General settings”.",
   "lib.idsNoLogin": "Neither Moodle nor WordPress is chosen as target app for {names}, and this test does not enter user name and password itself. If your website runs on something else, the run cannot sign in this way. Use a test made from the sign-in template instead.",
   "lib.save": "Save",
   "lib.renameTitle": "Rename test",

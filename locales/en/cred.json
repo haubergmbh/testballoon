@@ -3,6 +3,8 @@
   "cred.empty": "No credential sets yet.",
   "cred.add": "Add",
   "cred.label": "Label",
+  "cred.domain": "Website",
+  "cred.noDomain": "Website missing",
   "cred.username": "Username",
   "cred.password": "Password",
   "cred.targetApp": "Target app",

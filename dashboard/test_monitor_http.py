@@ -181,7 +181,7 @@ def test_own_dashboard():
 def test_new_password_is_tried_right_away():
     server.DASH_CRED_KEY = bytes(32)
     sql("UPDATE monitor_check SET next_at = now() + interval '1 hour', config = '{\"cred\": \"probe\"}' WHERE id > 0")
-    cred = {"label": "probe", "username": "tester", "password": "s3cret-pw", "target_app": "moodle"}
+    cred = {"label": "probe", "username": "tester", "password": "s3cret-pw", "target_app": "moodle", "domain": "app.example.com"}
     assert ADMIN.post("/api/sqa-cred/write", cred) == (200, {"status": "ok"})
     assert sql("SELECT bool_and(next_at <= now()) FROM monitor_check WHERE id > 0")[0][0]
 

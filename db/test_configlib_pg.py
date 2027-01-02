@@ -19,6 +19,7 @@ import psycopg2  # noqa: E402
 import configlib  # noqa: E402
 import dataexport  # noqa: E402
 import dbmigrate  # noqa: E402
+import speclib  # noqa: E402
 
 PG = {
     "host": os.environ["PGHOST"],
@@ -86,18 +87,58 @@ def test_settings_storage():
     c.close()
 
 
+def test_migration_finds_the_website_of_an_account():
+    def after(targets, checks=(), specs=()):
+        c = fresh()
+        with c.cursor() as cur:
+            cur.execute("ALTER TABLE sqa_cred DROP COLUMN domain")
+            cur.execute("INSERT INTO sqa_cred (label) VALUES ('acc')")
+            for d in targets:
+                cur.execute("INSERT INTO dash_target (domain) VALUES (%s)", (d,))
+            for i, d in enumerate(checks):
+                cur.execute(
+                    "INSERT INTO monitor_check (uuid, domain, path, interval_s, slow_ms, config) VALUES (%s, %s, '/', 60, 1, %s)",
+                    (f"m{i}", d, '{"cred": "acc"}'),
+                )
+            c.commit()
+            for target in specs:
+                speclib.save(
+                    c,
+                    "T",
+                    "import { test } from '@playwright/test';\ntest('a', async () => {});\n",
+                    target=target,
+                    source_meta={"default_identities": ["cred:acc"]},
+                )
+            with open(os.path.join(dbmigrate.MIGRATIONS_DIR, "0033_cred_domain.sql"), encoding="utf-8") as fh:
+                cur.execute(fh.read())
+        found = configlib.list_creds(c)[0]["domain"]
+        c.close()
+        return found
+
+    assert after(["a.example"]) == "a.example"
+    assert after([]) == "" and after(["a.example", "b.example"]) == ""  # not clear: the user chooses
+    assert after(["a.example", "b.example"], checks=["b.example"]) == "b.example"
+    assert after(["a.example", "b.example"], specs=["https://b.example/login"]) == "b.example"
+    assert after(["a.example", "b.example"], checks=["a.example"], specs=["b.example"]) == ""
+    assert after(["a.example"], specs=[""]) == "a.example"
+
+
 def test_creds_storage():
     c = fresh()
-    configlib.put_cred(c, "admin", "a@x", "moodle", "pw", KEY, "42")
-    configlib.put_cred(c, "student", "s@x", "", "", KEY, "42")
+    configlib.put_cred(c, "admin", "a@x", "moodle", "pw", KEY, "42", "a.example")
+    configlib.put_cred(c, "student", "s@x", "", "", KEY, "42", "a.example")
     assert configlib.list_creds(c) == [
-        {"label": "admin", "username": "a@x", "target_app": "moodle", "has_password": True},
-        {"label": "student", "username": "s@x", "target_app": "", "has_password": False},
+        {"label": "admin", "username": "a@x", "target_app": "moodle", "has_password": True, "domain": "a.example"},
+        {"label": "student", "username": "s@x", "target_app": "", "has_password": False, "domain": "a.example"},
     ]
     login = {"label": "student", "otl_token": "t", "otl_endpoint": "https://x/otl.php"}
     asked = []
     people = configlib.run_identities(
-        c, ["role:student", "cred:admin", "role:trainer", "cred:missing", "cred:admin", "cred:student"], KEY, lambda roles: asked.append(roles) or [login]
+        c,
+        ["role:student", "cred:admin", "role:trainer", "cred:missing", "cred:admin", "cred:student"],
+        KEY,
+        lambda roles: asked.append(roles) or [login],
+        "a.example",
     )
     assert asked == [["student", "trainer"]]
     assert people == [
@@ -107,11 +148,15 @@ def test_creds_storage():
         {"label": "missing"},
         {"label": "student (login)", "username": "s@x", "password": "", "target_app": ""},
     ]
-    assert configlib.run_identities(c, ["cred:admin"], None, None) == [{"label": "admin"}]
-    assert configlib.run_identities(c, [], KEY, None) == []
-    assert configlib.get_cred(c, "student", KEY) == {"username": "s@x", "password": "", "target_app": ""}
-    configlib.put_cred(c, "admin", "b@x", "", "", KEY, "42")
-    assert configlib.list_creds(c)[0] == {"label": "admin", "username": "b@x", "target_app": "", "has_password": True}
+    assert configlib.run_identities(c, ["cred:admin"], None, None, "a.example") == [{"label": "admin"}]
+    assert configlib.run_identities(c, [], KEY, None, "a.example") == []
+    for other in ("b.example", "www.a.example", ""):  # an account signs in on its own website only
+        assert configlib.run_identities(c, ["cred:admin"], KEY, None, other) == [{"label": "admin"}]
+        with c.cursor() as cur:
+            assert configlib.cred_login(cur, "admin", KEY, other) is None and configlib.cred_login(cur, "admin", KEY, "a.example") == ("a@x", "pw")
+    assert configlib.get_cred(c, "student", KEY, "a.example") == {"username": "s@x", "password": "", "target_app": ""}
+    configlib.put_cred(c, "admin", "b@x", "", "", KEY, "42", "a.example")
+    assert configlib.list_creds(c)[0] == {"label": "admin", "username": "b@x", "target_app": "", "has_password": True, "domain": "a.example"}
     configlib.delete_cred(c, "admin")
     assert [x["label"] for x in configlib.list_creds(c)] == ["student"]
     c.close()

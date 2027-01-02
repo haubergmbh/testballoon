@@ -10,6 +10,7 @@ import configlib
 import loadlib
 import monitorlib
 import registerlib
+import runnerq
 import weeklylib
 
 
@@ -194,26 +195,39 @@ class SettingsRequests:
             if "error" in found and not offline:
                 return 502, found
             sets = {**{c["label"]: c for c in ([] if offline else found)}, **sets}
-        return 200, {"sets": [sets[k] for k in sorted(sets)], "limit": self.app.PLUGINS.limit("accounts"), **({"offline": True} if offline else {})}
+        # The remote side resolves the accounts of its tests itself, so None: no website is missing there.
+        sets = {k: {**c, "domain": c.get("domain") or (None if remote else "")} for k, c in sets.items()}
+        return 200, {
+            "sets": [sets[k] for k in sorted(sets)],
+            "sites": sorted({t["domain"] for t in self.app.CONTROL.targets(self)}),
+            "limit": self.app.PLUGINS.limit("accounts"),
+            **({"offline": True} if offline else {}),
+        }
 
     def _cred_write(self, body, remote, by):
         label = str(body.get("label") or "")
         username = str(body.get("username") or "")
         password = str(body.get("password") or "")
         target_app = str(body.get("target_app") or "")
+        domain = runnerq.normalize_domain(body.get("domain"))
         # The remote side decides the login app types itself; locally the runner's built-in recipes.
         errors = configlib.cred_errors(label, username, target_app, password, login_apps=None if remote else configlib.LOGIN_APPS)
+        stored = {c["label"]: c for c in self._speclib(configlib.list_creds)}
+        if not domain:
+            errors["domain"] = "invalid" if body.get("domain") else "required"
+        elif not password and stored.get(label, {}).get("domain", "") not in ("", domain):
+            errors["password"] = "required"  # a stored password never moves to another website
         if errors:
             return 200, {"status": "invalid", "errors": errors}
-        limit, labels = self.app.PLUGINS.limit("accounts"), {c["label"] for c in self._speclib(configlib.list_creds)}
-        if limit is not None and label not in labels and len(labels) >= limit:
+        limit = self.app.PLUGINS.limit("accounts")
+        if limit is not None and label not in stored and len(stored) >= limit:
             raise configlib.ConfigError("cred_limit")
         if password and not self.app.DASH_CRED_KEY:
             raise configlib.ConfigError("cred_key_missing")
         refused = remote and remote.cred_write(by, label, username, password, target_app)
         if refused:
             return refused
-        self._speclib(configlib.put_cred, label, username, target_app, password, self.app.DASH_CRED_KEY, by)
+        self._speclib(configlib.put_cred, label, username, target_app, password, self.app.DASH_CRED_KEY, by, domain)
         self._speclib(monitorlib.cred_changed, label)
         self.app.dlog("data", "info", "sqa cred set saved", label=label)
         return 200, {"status": "ok"}

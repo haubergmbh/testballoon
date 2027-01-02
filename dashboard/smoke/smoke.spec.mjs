@@ -1253,6 +1253,27 @@ test('own runner: settings only where the local runner uses them', async ({ page
   await expect(page.getByRole('button', { name: 'Domain', exact: true })).toHaveCount(0)
 })
 
+test('test accounts: an account belongs to one website, an older one without it asks for it', async ({ page }) => {
+  await ownRunner(page)
+  await pinEnglish(page)
+  const sets = [{ label: 'teacher', username: 'tea', target_app: 'moodle', has_password: true, domain: '' }]
+  await page.route('**/api/sqa-cred/list', (route) => route.fulfill({ json: { sets, sites: ['app.example.com', 'shop.example.com'], limit: null } }))
+  await page.route('**/api/sqa-cred/write', (route) => route.fulfill({ json: { status: 'invalid', errors: { password: 'required' } } }))
+  await page.goto(BASE + 'settings', { waitUntil: 'load' })
+  const accounts = page.getByRole('region', { name: 'Test accounts' })
+  await accounts.getByRole('button', { name: 'Test accounts' }).click()
+  await expect(accounts.getByRole('row', { name: /teacher/ })).toContainText('Website missing')
+  const site = accounts.getByLabel('Website', { exact: true })
+  await expect(site).toHaveValue('') // two websites: nothing is guessed
+  await site.fill('shop.example.com')
+  await accounts.getByLabel('Label', { exact: true }).fill('buyer')
+  await accounts.getByLabel('Username', { exact: true }).fill('b')
+  const sent = page.waitForRequest('**/api/sqa-cred/write')
+  await accounts.getByRole('button', { name: 'Save', exact: true }).click()
+  expect((await sent).postDataJSON()).toMatchObject({ label: 'buyer', domain: 'shop.example.com' })
+  await expect(accounts.getByText('Required')).toBeVisible()
+})
+
 test('own runner: a saved test runs with several accounts where the edition stores them', async ({ page }) => {
   await ownRunner(page)
   await pinEnglish(page)
@@ -1262,7 +1283,17 @@ test('own runner: a saved test runs with several accounts where the edition stor
   await openRowMenu(row)
   await expect(menu.getByRole('button', { name: 'Rename' })).toBeVisible()
   await expect(menu.getByRole('button', { name: 'Identities' })).toHaveCount(0) // one account in the open source edition
-  await page.route('**/api/sqa-cred/list', (route) => route.fulfill({ json: { sets: [{ label: 'teacher', username: 'tea' }], limit: null } }))
+  await page.route('**/api/sqa-cred/list', (route) =>
+    route.fulfill({
+      json: {
+        sets: [
+          { label: 'teacher', username: 'tea', domain: 'app.example.com' },
+          { label: 'other', username: 'oth', domain: 'shop.example.com' },
+        ],
+        limit: null,
+      },
+    }),
+  )
   let sent
   await page.route('**/api/spec/update', (route) => {
     sent = route.request().postDataJSON()
@@ -1273,6 +1304,7 @@ test('own runner: a saved test runs with several accounts where the edition stor
   await menu.getByRole('button', { name: 'Identities' }).click()
   const warning = page.getByText(/^Neither Moodle nor WordPress is chosen as target app for teacher/)
   await expect(warning).toHaveCount(0)
+  await expect(page.getByLabel(/oth · shop/)).toHaveCount(0) // an account of another website
   await page.getByLabel(/teacher/).check()
   await expect(warning).toBeVisible()
   await page.getByRole('button', { name: 'Save', exact: true }).click()

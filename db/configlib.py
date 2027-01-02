@@ -421,24 +421,25 @@ def forget_target(conn, target):
 
 def list_creds(conn):
     with conn.cursor() as cur:
-        cur.execute("SELECT label, username, target_app, secret <> '' FROM sqa_cred ORDER BY label")
-        return [{"label": r[0], "username": r[1], "target_app": r[2], "has_password": bool(r[3])} for r in cur.fetchall()]
+        cur.execute("SELECT label, username, target_app, secret <> '', domain FROM sqa_cred ORDER BY label")
+        return [{"label": r[0], "username": r[1], "target_app": r[2], "has_password": bool(r[3]), "domain": r[4]} for r in cur.fetchall()]
 
 
-def get_cred(conn, label, key):
-    """{'username', 'password', 'target_app'} of one stored credential set for a run, or None. Never logged, never stored."""
-    if not valid_label(label):
+def get_cred(conn, label, key, domain):
+    """{'username', 'password', 'target_app'} of one stored credential set for a run on this website, or None: an account signs in
+    only on the website it belongs to. Never logged, never stored."""
+    if not valid_label(label) or not domain:
         return None
     with conn.cursor() as cur:
-        cur.execute("SELECT username, secret, target_app FROM sqa_cred WHERE label = %s", (label,))
+        cur.execute("SELECT username, secret, target_app FROM sqa_cred WHERE label = %s AND domain = %s", (label, domain))
         rec = cur.fetchone()
     if not rec:
         return None
     return {"username": rec[0], "password": open_secret(key, rec[1], cred_aad(label)), "target_app": rec[2]}
 
 
-def run_identities(conn, refs, key, role_logins):
-    """[{label, ...login data}] for the `cred:<label>` and `role:<role>` references of a saved test, one run each.
+def run_identities(conn, refs, key, role_logins, domain):
+    """[{label, ...login data}] for the `cred:<label>` and `role:<role>` references of a saved test on this website, one run each.
 
     role_logins(roles): one-time logins, [{label, ...}]. An identity without login data keeps its label only: the runner
     then refuses the run instead of testing as a guest.
@@ -452,7 +453,7 @@ def run_identities(conn, refs, key, role_logins):
         if kind == "role":
             out.append(logins.get(label) or {"label": label})
         elif kind == "cred":
-            cred = get_cred(conn, label, key) if key else None
+            cred = get_cred(conn, label, key, domain) if key else None
             out.append({"label": f"{label} (login)" if label in roles else label, **(cred or {})})
     return out
 
@@ -472,9 +473,11 @@ def cred_errors(label, username, target_app, password="", login_apps=LOGIN_APPS)
     return errors
 
 
-def cred_login(cur, label, key):
-    """(user name, password) of a credential set, None without a stored password or when it cannot be read."""
-    cur.execute("SELECT username, secret FROM sqa_cred WHERE label = %s", (label,))
+def cred_login(cur, label, key, domain):
+    """(user name, password) of a credential set of this website, None without a stored password or when it cannot be read."""
+    if not domain:
+        return None
+    cur.execute("SELECT username, secret FROM sqa_cred WHERE label = %s AND domain = %s", (label, domain))
     rec = cur.fetchone()
     try:
         password = open_secret(key, rec[1], cred_aad(label)) if rec else ""
@@ -483,17 +486,17 @@ def cred_login(cur, label, key):
     return (rec[0], password) if password else None
 
 
-def put_cred(conn, label, username, target_app="", password="", key=None, by=""):
-    """Upsert one credential set. An empty password keeps the stored one; a new one needs the key."""
+def put_cred(conn, label, username, target_app="", password="", key=None, by="", domain=""):
+    """Upsert one credential set for the website `domain`. An empty password keeps the stored one; a new one needs the key."""
     if not valid_label(label):
         raise ConfigError("bad_label")
     secret = seal(key, password, cred_aad(label)) if password else None
     with conn.cursor() as cur:
         cur.execute(
-            "INSERT INTO sqa_cred (label, username, target_app, secret, updated_by) VALUES (%s, %s, %s, %s, %s) "
-            "ON CONFLICT (label) DO UPDATE SET username = EXCLUDED.username, target_app = EXCLUDED.target_app, "
+            "INSERT INTO sqa_cred (label, username, target_app, domain, secret, updated_by) VALUES (%s, %s, %s, %s, %s, %s) "
+            "ON CONFLICT (label) DO UPDATE SET username = EXCLUDED.username, target_app = EXCLUDED.target_app, domain = EXCLUDED.domain, "
             "secret = COALESCE(%s, sqa_cred.secret), updated_by = EXCLUDED.updated_by, updated_at = now()",
-            (label, str(username).strip()[:TEXT_MAX], str(target_app or "")[:64], secret or "", str(by)[:TEXT_MAX], secret),
+            (label, str(username).strip()[:TEXT_MAX], str(target_app or "")[:64], domain, secret or "", str(by)[:TEXT_MAX], secret),
         )
     conn.commit()
 

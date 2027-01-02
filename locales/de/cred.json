@@ -3,6 +3,8 @@
   "cred.empty": "Noch keine Anmeldedaten hinterlegt.",
   "cred.add": "Hinzufügen",
   "cred.label": "Name",
+  "cred.domain": "Website",
+  "cred.noDomain": "Website fehlt",
   "cred.username": "Benutzername",
   "cred.password": "Kennwort",
   "cred.targetApp": "Ziel-App",

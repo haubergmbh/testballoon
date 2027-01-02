@@ -30,6 +30,7 @@
   "help.dims.label": "A name for you, so you recognise the row. It changes nothing in the gallery.",
   "help.timezone": "Applies to all times in this dashboard, for all users. “Automatic” uses the time zone of your profile or browser.",
   "help.cred.label": "You pick the account by this name when you set up a test. Letters, digits, hyphen and underscore are allowed.\nExample: teacher-test",
+  "help.cred.domain": "A test signs in with this account on this website only. Enter it exactly as it is listed under “Domains”, for example with www. If you change the website, enter the password again.",
   "help.cred.username": "The user name the test signs in with on your website. Best create a separate test account for it.",
   "help.cred.password": "The password of this account. It is stored encrypted and never shown again.",
   "help.cred.targetApp": "Tells the test what the sign-in page looks like. Choose the system of your website or keep the default.",

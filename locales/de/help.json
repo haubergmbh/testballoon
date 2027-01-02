@@ -30,6 +30,7 @@
   "help.dims.label": "Ein Name für dich, damit du die Zeile wiedererkennst. Er ändert nichts an der Galerie.",
   "help.timezone": "Gilt für alle Uhrzeiten in diesem Dashboard, für alle Nutzer. „Automatisch“ nimmt die Zeitzone deines Profils oder Browsers.",
   "help.cred.label": "Unter diesem Namen wählst du das Konto später bei einem Test aus. Erlaubt sind Buchstaben, Ziffern, Bindestrich und Unterstrich.\nBeispiel: lehrer-test",
+  "help.cred.domain": "Nur auf dieser Website meldet sich ein Test mit dem Konto an. Gib sie genau so ein, wie sie unter „Domains“ steht, zum Beispiel mit www. Wechselst du die Website, gib das Kennwort neu ein.",
   "help.cred.username": "Der Benutzername, mit dem sich der Test auf deiner Website anmeldet. Lege dafür am besten ein eigenes Testkonto an.",
   "help.cred.password": "Das Kennwort dieses Kontos. Es wird verschlüsselt gespeichert und nie wieder angezeigt.",
   "help.cred.targetApp": "Damit der Test weiß, wie die Anmeldeseite aussieht. Wähle das System deiner Website oder lass die Voreinstellung stehen.",
