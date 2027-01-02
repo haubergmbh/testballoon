@@ -65,6 +65,7 @@ export default function LocalRunModal({
   const [agreed, setAgreed] = useState('') // the values the user confirmed; any change asks again
   const setValue = (k, v) => setLoad((l) => ({ ...l, [k]: v }))
   const [step, setStep] = useState(0)
+  const [placed, setPlaced] = useState(!!pending.again) // a test that runs again has its locations already
   const [domains, setDomains] = useState(null) // null = loading
   const [specs, setSpecs] = useState(null)
   const [url, setUrl] = useState(pending.again ? `https://${targetHost(pending.target)}${pending.again.path || '/'}` : asUrl(pending.target))
@@ -148,7 +149,10 @@ export default function LocalRunModal({
   const submit = (e) => {
     e.preventDefault()
     if (blocked) return
-    if (!last) return setStep(step + 1)
+    if (!last) {
+      if (steps[step + 1] === 'Places') setPlaced(true)
+      return setStep(step + 1)
+    }
     const values = cloud ? loadPayload({ ...load, path: pathOf(url.trim()), plan }) : { threads: Number(load.threads), duration: Number(load.duration) }
     onConfirm(
       url.trim(),
@@ -325,6 +329,7 @@ export default function LocalRunModal({
             choice={choice}
             errors={errors}
             cloud={cloud}
+            placed={placed || !cloud}
           />
         }
       >
