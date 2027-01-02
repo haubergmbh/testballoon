@@ -3096,10 +3096,13 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
     for (let i = 0; i < 2; i++) await dialog.getByRole('button', { name: `One source more in ${zone}` }).click()
   }
   await more('Nuremberg')
-  await expect(dialog.getByText('Hetzner (EU): more than 3 sources per test')).toBeVisible()
+  await expect(dialog.getByText('Hetzner: more than 3 sources per test')).toBeVisible()
   await expect(dialog.getByRole('checkbox', { name: /Ashburn/ })).toBeDisabled() // no more servers at Hetzner
-  await expect(dialog.getByRole('checkbox', { name: /Frankfurt/ })).toHaveCount(0) // closed at first
-  await dialog.getByRole('button', { name: /bunny\.net \(worldwide\)/ }).click()
+  const germany = dialog.getByRole('button', { name: 'Germany', exact: true })
+  await germany.click()
+  await expect(dialog.getByRole('checkbox', { name: /Frankfurt/ })).toHaveCount(0) // closed
+  await germany.click()
+  await expect(dialog.getByRole('group', { name: 'EU outside Germany' }).getByRole('checkbox')).toHaveCount(2)
   await dialog.getByRole('checkbox', { name: /Frankfurt/ }).check()
   await more('Frankfurt')
   await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click() // on the map

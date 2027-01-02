@@ -49,13 +49,19 @@ def test_start_values():
         {"plan": "../x"},
     ):
         refused(lambda b=bad: L.start_params({**START, **b}), "bad_load")
-    for bad in ([], ["mars"], ["nbg1", "nbg1"], "nbg1"):
+    for bad in ([], ["Mars"], ["../x"], [7], ["nbg1", "nbg1"], "nbg1"):
         refused(lambda b=bad: L.start_params({**START, "zones": b}), "bad_zone")
     refused(lambda: L.start_params({**START, "threads": 1}), "few_users")
     refused(lambda: L.start_params({**START, "threads": 1001}), "many_users")
     refused(lambda: L.start_params({**START, "zones": ["nbg1", "ash", "bfra", "btyo"]}), "many_zones")
     p = L.start_params({**START, "threads": 4500, "zones": ["btyo", "bfra", "nbg1"], "sources": {"nbg1": 3, "bfra": 3, "btyo": 3}})
     assert p["zones"] == ["nbg1", "bfra", "btyo"] and L.sources_by_cloud(p) == {"hetzner": 3, "bunny": 6}
+    p = L.start_params({**START, "threads": 10, "zones": ["atyo", "btyo"], "sources": {"atyo": 2}})
+    assert p["zones"] == ["btyo", "atyo"] and L.sources_by_cloud(p) == {"bunny": 1, "aws": 2}
+    # Zones of a new provider: the engine says whose they are. They come after the known ones.
+    p = L.start_params({**START, "zones": ["xosl", "swaw", "fsn1"], "sources": {"xosl": 2}})
+    assert p["zones"] == ["fsn1", "swaw", "xosl"] and p["sources"] == {"xosl": 2}
+    assert L.sources_by_cloud(p, {"xosl": "newcloud"}) == {"hetzner": 1, "scaleway": 1, "newcloud": 2}
 
 
 def entry(url, at="2026-12-26T10:00:00Z", method="GET", ctype="text/html", headers=(), body=None):

@@ -1,7 +1,6 @@
 // Live values of a load test: adds up what the zones report every 2 seconds. No React, unit-tested in
 // test/loadlive.test.mjs. A sample: { zone, t, span_ms, users, requests, errors, avg_ms, p95_ms, connect_ms, codes }.
-import { unproject, ZONE_POINTS } from './worldmap.js'
-import { zoneOf } from './zones.js'
+import { whereIs, zoneOf } from './zones.js'
 
 export const STEP_S = 2
 const WINDOW = 5 // samples per zone that make up "now" (10 s): single samples jump too much to read
@@ -147,8 +146,8 @@ export function targetPlace(zones) {
   const known = zones.filter((z) => z.connect_ms != null)
   if (!known.length) return { kind: '' }
   const near = known.filter((z) => z.connect_ms <= NEAR_MS).sort((a, b) => a.connect_ms - b.connect_ms)
-  const place = (z) => unproject(...ZONE_POINTS[z.zone])
-  const mapped = near.filter((z) => Object.hasOwn(ZONE_POINTS, z.zone))
+  const place = (z) => whereIs(z.zone)
+  const mapped = near.filter(place)
   if (mapped.some((a) => mapped.some((b) => km(place(a), place(b)) > (a.connect_ms + b.connect_ms + 2) * KM_PER_MS))) return { kind: 'spread' }
   return near.length ? { kind: 'near', zone: near[0].zone } : { kind: 'unknown' }
 }
@@ -164,8 +163,7 @@ function km(a, b) {
 // near every zone, so its address says nothing: seen by several fast zones or by an answer faster than the way allows.
 export function shownPlace(own, found, estimate, zones = []) {
   if (own) return { kind: 'set', ...own }
-  const tooFast = (z) =>
-    z.connect_ms != null && Object.hasOwn(ZONE_POINTS, z.zone) && km(found, unproject(...ZONE_POINTS[z.zone])) > (z.connect_ms + 1) * KM_PER_MS
+  const tooFast = (z) => z.connect_ms != null && whereIs(z.zone) && km(found, whereIs(z.zone)) > (z.connect_ms + 1) * KM_PER_MS
   return found && estimate.kind !== 'spread' && !zones.some(tooFast) ? { kind: 'found', ...found } : estimate
 }
 

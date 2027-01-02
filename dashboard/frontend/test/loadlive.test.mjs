@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addSamples, byZone, clock, looksBlocked, nextAfter, overview, series, shownPlace, targetPlace, trend } from '../src/loadlive.js'
 import { loadErrors, loadPayload, minutesNote, usersText } from '../src/loadtest.js'
-import { LOCAL_ZONE, sourcesOf, ZONES, zoneColors, zoneNames } from '../src/zones.js'
-import { project, unproject, ZONE_POINTS } from '../src/worldmap.js'
+import { cloudOf, learnZones, levelOf, LEVELS, LOCAL_ZONE, pointOf, sourcesOf, ZONES, zoneColors, zoneName, zoneNames } from '../src/zones.js'
+import { project, unproject } from '../src/worldmap.js'
 import { CITIES } from '../src/cities.js'
 import { findCities, nearestCity, parseCities } from '../src/citysearch.js'
 
@@ -177,7 +177,7 @@ test('start with several zones', () => {
 })
 
 test('every zone of the engine has a colour and a place on the map', () => {
-  assert.deepEqual([...ZONES].sort(), Object.keys(ZONE_POINTS).sort())
+  for (const z of ZONES) assert.ok(pointOf(z) && LEVELS.includes(levelOf(z)), z)
   for (const a of ZONES)
     for (const b of ZONES)
       for (const c of ZONES) {
@@ -190,6 +190,18 @@ test('every zone of the engine has a colour and a place on the map', () => {
   assert.equal(clock(75.4), '1:15')
 })
 
+test('a zone this version does not know takes name, cloud, level and place from the engine', () => {
+  assert.equal(pointOf('xosl'), null)
+  learnZones([
+    { zone: 'xosl', provider: 'newcloud', level: 'world', lat: 59.9, lon: 10.7, names: { en: 'Oslo' } },
+    { zone: 'nbg1', provider: 'newcloud', names: { en: 'wrong' } },
+  ])
+  assert.deepEqual([cloudOf('xosl'), levelOf('xosl'), zoneName((k) => k, 'xosl')], ['newcloud', 'world', 'Oslo'])
+  assert.ok(pointOf('xosl')[1] < pointOf('nbg1')[1])
+  assert.deepEqual([cloudOf('nbg1'), zoneName((k) => k, 'nbg1')], ['hetzner', 'zone.nbg1'])
+  assert.equal(new Set(Object.values(zoneColors(['xosl', 'spar', 'nbg1']))).size, 3)
+})
+
 test('map coordinates: the zones are where the land areas say, and back again', () => {
   for (const [zone, lon, lat] of [
     ['nbg1', 11.08, 49.45],
@@ -197,9 +209,14 @@ test('map coordinates: the zones are where the land areas say, and back again', 
     ['sin', 103.85, 1.29],
     ['bfra', 8.68, 50.11],
     ['bsyd', 151.21, -33.87],
+    ['asao', -46.63, -23.55],
+    ['acpt', 18.42, -33.92],
+    ['abom', 72.88, 19.08],
+    ['atyo', 139.69, 35.69],
+    ['asyd', 151.21, -33.87],
   ]) {
     const [x, y] = project(lon, lat)
-    assert.ok(Math.hypot(x - ZONE_POINTS[zone][0], y - ZONE_POINTS[zone][1]) < 1, zone)
+    assert.ok(Math.hypot(x - pointOf(zone)[0], y - pointOf(zone)[1]) < 1, zone)
     const back = unproject(x, y)
     assert.ok(Math.abs(back.lon - lon) < 0.02 && Math.abs(back.lat - lat) < 0.02)
   }
