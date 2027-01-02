@@ -80,6 +80,7 @@ export function register(ui) {
     h('button', { type: 'button', className: 'btn btn-sm btn-outline-secondary', disabled, onClick: open }, 'Example report ' + type),
   )
   ui.slot('pages-bar', (props) => h('p', null, 'Example pages', ' ', props.domain, ' ', props.targetUuid))
+  ui.slot('result-cover', ({ area, state, headline, first }) => h('p', { hidden: true }, `Example cover ${area} ${state}: ${headline}, ${first.length} first`))
   ui.slot('section-head', ({ section }) => h('p', null, 'Example section head ' + section))
   ui.slot('settings', () => h('p', null, 'Example settings'))
   ui.slot('run-head', ({ run }) => h('p', null, 'Example head ' + run.run_uuid))

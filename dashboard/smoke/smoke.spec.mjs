@@ -2643,6 +2643,7 @@ test('plugins: dialog from the menu, buttons and head of a section', async ({ pa
   await pinEnglish(page)
   await page.goto(BASE + 'accessibility/runs/run-aaa', { waitUntil: 'load' })
   await expect(page.getByText('Example section head accessibility')).toBeVisible()
+  await expect(page.getByText('Example cover accessibility down: Some people cannot use your page properly, 1 first')).toBeAttached()
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Example download' }).click()])
   expect(download.suggestedFilename()).toBe('example-accessibility.csv')
   await page.getByRole('button', { name: 'Export', exact: true }).click()

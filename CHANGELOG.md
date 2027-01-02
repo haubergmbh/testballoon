@@ -58,6 +58,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   and leads to "Domains". Earlier results stay readable.
 - The start dialog says already when you choose a website that it does not answer at the moment, and how a website without a proof can be
   chosen.
+- Enterprise, PDF reports: a clear first page on white paper with the verdict, the values with their traffic light and scale, what to do first and
+  what was tested. Symbols and states also print when the browser leaves out backgrounds.
 
 ## 0.1.81
 
