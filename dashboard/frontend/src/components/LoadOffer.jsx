@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLang } from '../i18n.js'
 import { api } from '../api.js'
 import { requestErrText, runErrText } from '../runerror.js'
-import { loadMinutes, missingSources } from '../loadtest.js'
+import { minutesAgreed, missingSources } from '../loadtest.js'
 import { zoneName } from '../zones.js'
 
 // Not every source of a load test started: go on with the others for fewer minutes, or stop for free.
@@ -28,7 +28,8 @@ export default function LoadOffer({ live, onStop, onAnswered }) {
     <div className="alert alert-warning mb-3" role="alert" data-part="load-offer">
       <strong className="d-block mb-1">{t('live.ask.title')}</strong>
       <p className="mb-2">
-        {t('live.ask.missing', { zones: missing.join(', ') })} {t('live.ask.rest', { users: offer.threads, n: offer.minutes, before: loadMinutes(params) })}
+        {t('live.ask.missing', { zones: missing.join(', ') })}{' '}
+        {t('live.ask.rest', { users: offer.threads, n: offer.minutes, before: minutesAgreed(params, offer) })}
       </p>
       {onStop && (
         <div className="d-flex flex-wrap gap-2 mb-2">

@@ -263,6 +263,27 @@ def test_limit_of_the_account():
     assert begin() == "load_limit"  # TestBalloon refuses it with the same reason
 
 
+def test_users_go_along_when_the_account_counts_by_them():
+    """What a minute uses comes from TestBalloon, never from here; an older account does not know the field."""
+    engine, answers, _ = start((200, {"status": "ok"}))
+    answers["/v1/zones"] = (200, {"zones": [{"zone": z, "ready": True, "load": True} for z in ("nbg1", "ash")], "users_per_source": 500})
+    asked, rates = [], [{"users": 100, "minutes": 1}, {"users": 500, "minutes": 2}]
+
+    def ticket(_kind, _domain, ask):
+        asked.append(ask)
+        return {"reason": "no_credit"}
+
+    for said, known in ((None, []), ("x", []), ([{"users": 100}], []), ([{"users": True, "minutes": 1}], []), (rates[::-1], rates)):
+        answers["/v1/account"] = (200, {"status": "ok", "load_rates": said})
+        save(engine)
+        assert engine.start_choice()["rates"] == known, said
+        try:
+            engine.start_load("7", {"threads": 201, "rampup": 0, "duration": 60, "zones": ["nbg1", "ash"], "path": "/"}, "app.example.com", ticket)
+        except loadlib.LoadError as exc:
+            assert str(exc) == "no_credit"
+        assert asked.pop() == {"minutes": 3, "zones": 2, **({"users": 101} if known else {})}
+
+
 def test_zone_of_a_new_provider():
     """The engine names a zone this version does not know: it is offered with its place and can be started."""
     engine, answers, calls = start((200, {"status": "ok"}))

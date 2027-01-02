@@ -7,7 +7,7 @@
   "help.qa.preset": "Womit deine Website gebaut ist. Bei Moodle und WordPress kennt der Test die Anmeldeseite. Für alle anderen Websites passt Generisch.",
   "help.qa.role": "Ist dein Moodle über das Plugin gekoppelt, meldet sich der Test mit einem vorübergehenden Konto dieser Rolle an. Ohne Auswahl nimmt er Teilnehmer.",
   "help.qa.crawlerUrls": "Seiten, die der Test zusätzlich aufruft, höchstens {n}. Schreibe jede vollständige Adresse in eine eigene Zeile. Sie muss zur Domain deiner Website gehören.\nBeispiel: https://www.example.com/kontakt",
-  "help.load.threads": "So viele Besucher rufen deine Website gleichzeitig auf. Fang klein an, etwa mit 10, und steigere dich von Lauf zu Lauf.",
+  "help.load.threads": "So viele Besucher rufen deine Website gleichzeitig auf. Fang klein an, etwa mit 10, und steigere dich von Lauf zu Lauf. Viele Besucher je Quelle verbrauchen mehr Lasttest-Minuten. Wie viele, steht vor dem Start dabei.",
   "help.load.rampup": "In dieser Zeit kommen die Besucher nach und nach dazu, bis alle da sind. 0 heißt: alle auf einmal.\nBeispiel: 10 Besucher in 10 Sekunden ergibt jede Sekunde einen mehr.",
   "help.load.duration": "So lange läuft der Test insgesamt. 60 Sekunden reichen für einen ersten Eindruck. Für ein verlässliches Ergebnis nimm mehrere Minuten, wo das möglich ist. 600 Sekunden sind 10 Minuten. Ein langer Test verbraucht entsprechend viele Lasttest-Minuten.",
   "help.acc.preset": "Die Regeln für barrierefreie Websites, gegen die geprüft wird. WCAG 2.1 AA ist der übliche Maßstab und die Voreinstellung. A prüft weniger, WCAG 2.2 AA ist die neuere Fassung mit zusätzlichen Regeln.",

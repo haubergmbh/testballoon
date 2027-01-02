@@ -188,6 +188,20 @@ def limit(said):
     return {k: said[k] for k in LIMIT} if all(type(said.get(k)) is int and said[k] > 0 for k in LIMIT) else dict(LIMIT)
 
 
+def rates(said):
+    """[{"users", "minutes"}]: up to so many users of each source a minute of the test uses these minutes of the account, the
+    smallest step first. TestBalloon says it; [] = it does not, every minute counts once."""
+    rows = said if isinstance(said, list) else []
+    if not all(isinstance(r, dict) and all(type(r.get(k)) is int and r[k] > 0 for k in ("users", "minutes")) for r in rows):
+        return []
+    return sorted(({k: r[k] for k in ("users", "minutes")} for r in rows), key=lambda r: r["users"])
+
+
+def users_each(params):
+    """Users of the source with the most."""
+    return math.ceil(params["threads"] / len(sources(params)))
+
+
 def minutes(params):
     """Minutes one source may need: the test itself plus start and upload."""
     return math.ceil(params["duration"] / 60) + 2
@@ -196,7 +210,7 @@ def minutes(params):
 def check_size(params, work):
     """work: {"steps"} or {"plan"} of the job. Above the limit the generator itself would slow down and the times be wrong."""
     steps = len(work["steps"]) if "steps" in work else work["plan"]["jmx"].count('testclass="HTTPSamplerProxy"')
-    if math.ceil(params["threads"] / len(sources(params))) * steps > LOAD_PER_SOURCE:
+    if users_each(params) * steps > LOAD_PER_SOURCE:
         raise LoadError("load_too_large")
 
 

@@ -236,6 +236,7 @@ class Engine:
             "minutes": None,
             "topup": None,
             "limit": None,
+            "rates": None,
             "result": "",
         }  # last answer; zones this account may use, None = all
         self._collected = {}  # job uuid -> number of the last item; after a restart all come again, the ingest replaces them
@@ -304,6 +305,7 @@ class Engine:
         left = out.get("minutes")
         self._account["minutes"] = left if type(left) is int and left >= 0 else None
         self._account["limit"] = out.get("load_limit")
+        self._account["rates"] = out.get("load_rates")
         topup = out.get("topup")
         self._account["topup"] = topup if isinstance(topup, str) and _TOPUP_RE.fullmatch(topup) else None
         return "ok"
@@ -362,7 +364,8 @@ class Engine:
 
     def _reset(self):
         """The connection changed or is checked again: nothing of before counts any more."""
-        self._zones["at"], self._account = 0.0, {"at": 0.0, "next": 0.0, "zones": None, "minutes": None, "topup": None, "limit": None, "result": ""}
+        self._zones["at"] = 0.0
+        self._account = {"at": 0.0, "next": 0.0, "zones": None, "minutes": None, "topup": None, "limit": None, "rates": None, "result": ""}
 
     def zones(self, now=None):
         """[{"zone", "ready", "on_demand", "plans", "max_sources", "sources_now"}] that can run load tests, now or once a server is
@@ -449,12 +452,17 @@ class Engine:
             **{k: self._zones[k] for k in ("max_sources", "max_sources_zone", "max_zones", "providers")},
             "max_users": min(self._zones["max_users"], limit["users"]),
             "max_minutes": limit["minutes"],
+            "rates": self._rates(),
             **cost,
         }
 
     def _limit(self):
         """What one load test may have at most. The engine and TestBalloon check it again."""
         return loadlib.limit(self._account["limit"])
+
+    def _rates(self):
+        """What a minute of a load test uses, by the users of each source (loadlib.rates)."""
+        return loadlib.rates(self._account["rates"])
 
     def _cost(self):
         """The minutes left, or a plugin's {"free": {users, minutes, …}}: tests up to this size cost nothing."""
@@ -569,6 +577,8 @@ class Engine:
         if kind == "loadtest":  # credit for every source: a load test takes as long as the user chose
             per_source = loadlib.minutes(params)
             ask = {"minutes": per_source, "zones": len(loadlib.sources(params))}
+            if self._rates():  # TestBalloon reserves by the users; one that does not count them does not know the field
+                ask["users"] = loadlib.users_each(params)
             if params.get("name"):  # the list of used minutes shows it
                 ask["name"] = str(params["name"])[:255]
         else:  # a long list of pages needs more than the usual time

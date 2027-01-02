@@ -67,6 +67,7 @@
   "trig.loadTotal": "Insgesamt sind zurzeit höchstens {total} Quellen möglich.",
   "trig.needSources": "{users} Nutzer brauchen mindestens {need} Quellen, denn jede schafft höchstens {each}.",
   "trig.loadSum": "{minutes} min × {sources} Quellen.",
+  "trig.loadRate": "Mehr als {users} Nutzer je Quelle, jede Minute zählt {rate}-fach.",
   "trig.loadFree": "Ohne Lasttest-Minuten starten",
   "trig.loadFreeHint": "Kleine Lasttests verbrauchen hier keine Minuten: bis {users} Nutzer, bis {minutes} Minuten, eine Quelle, {tests} Tests in {hours} Stunden.",
   "trig.loadMinutes": "Der Lauf verbraucht höchstens {n} Lasttest-Minuten.",

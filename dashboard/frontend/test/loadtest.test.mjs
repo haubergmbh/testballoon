@@ -9,6 +9,9 @@ import {
   loadBounds,
   loadErrors,
   loadMinutes,
+  minutesAgreed,
+  rateOf,
+  minutesNote,
   loadPayload,
   loadVerdict,
   outOfBounds,
@@ -229,4 +232,23 @@ test('state of each source while a load test waits', async () => {
   const { sourceStates } = await import('../src/loadtest.js')
   assert.deepEqual(sourceStates({ need: 3, ready: 1, state: 'start', sources: ['ready', 'created'] }), ['ready', 'created', 'start'])
   assert.deepEqual(sourceStates({ need: 2, ready: 1, state: 'busy' }), ['ready', 'busy']) // an older engine
+})
+
+test('many users per source use more minutes, as TestBalloon says it', () => {
+  const rates = [
+    { users: 100, minutes: 1 },
+    { users: 500, minutes: 2 },
+  ]
+  const form = { threads: 100, rampup: 0, duration: 600, zones: ['nbg1'] }
+  assert.deepEqual(
+    [100, 101, 500].map((threads) => loadMinutes({ ...form, threads }, rates)),
+    [10, 20, 20],
+  )
+  // The source with the most counts for all of them.
+  assert.deepEqual([rateOf({ ...form, threads: 200, zones: ['nbg1', 'ash'] }, rates), rateOf({ ...form, threads: 201, zones: ['nbg1', 'ash'] }, rates)], [1, 2])
+  assert.deepEqual([rateOf({ ...form, threads: 500 }), rateOf({ ...form, threads: 500 }, [])], [1, 1]) // an older account
+  assert.deepEqual(minutesNote({ ...form, threads: 101 }, 15, rates), { key: 'trig.loadMissing', n: 20, left: 15, missing: 5 })
+  // One of two locations is missing: the rest costs 20 minutes, both would have cost 40.
+  const params = { threads: 400, duration: 600, zones: ['nbg1', 'ash'] }
+  assert.deepEqual([minutesAgreed(params, { sources: { nbg1: 1 }, minutes: 20 }), minutesAgreed(params, { sources: { nbg1: 1 }, minutes: 10 })], [40, 20])
 })

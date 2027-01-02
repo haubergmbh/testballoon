@@ -1,5 +1,5 @@
 import { useLang } from '../i18n.js'
-import { isSmall, minutesNote, sourceCount } from '../loadtest.js'
+import { isSmall, minutesNote, rateOf, sourceCount } from '../loadtest.js'
 
 const LONG_MIN = 10 // from here on a test costs enough to say it louder
 
@@ -9,11 +9,13 @@ export function LoadCost({ form, choice = {}, errors, credit, planKind, cloud = 
   const { t } = useLang()
   if (!cloud || (form.free && isSmall(form, choice.free, planKind))) return <p className="mb-2">{t('trig.loadNoCost')}</p>
   if (errors.length) return null
-  const note = minutesNote(form, credit?.balance ?? choice.minutes)
+  const note = minutesNote(form, credit?.balance ?? choice.minutes, choice.rates)
   const count = sourceCount(form)
+  const rate = rateOf(form, choice.rates)
   return (
     <p className={'mb-2' + (note.missing ? ' text-danger' : '') + (note.n >= LONG_MIN ? ' fw-semibold' : '')}>
-      {count > 1 && t('trig.loadSum', { minutes: note.n / count, sources: count }) + ' '}
+      {count > 1 && t('trig.loadSum', { minutes: note.n / count / rate, sources: count }) + ' '}
+      {rate > 1 && t('trig.loadRate', { users: choice.rates[0].users, rate }) + ' '}
       {t(note.key, { ...note, after: note.left - note.n })}
       {note.missing && credit?.topup && (
         <>
