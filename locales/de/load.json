@@ -20,7 +20,7 @@
   "load.a.errorsTodo": "Sieh im Server-Protokoll zur Zeit des Laufs nach der Ursache. Oft fehlen Arbeitsspeicher, Prozesse oder Datenbankverbindungen, oder eine Schutzregel blockt die vielen Anfragen.",
   "load.a.blocked": "Deine Seite sperrt vermutlich die Adresse des Lasttests",
   "load.a.blockedWhy": "Viele Antworten waren „verboten“ (403) oder „zu viele Anfragen“ (429). Die Messwerte zeigen dann die Schutzregel, nicht deine Seite.",
-  "load.a.blockedTodo": "Erlaube den Test in deiner Firewall oder deinem CDN. In unseren Zonen kannst du die Last auch auf mehrere Quellen verteilen, jede hat eine eigene IP-Adresse.",
+  "load.a.blockedTodo": "Erlaube den Test in deiner Firewall oder deinem CDN. Mit der TestBalloon Turbine kannst du die Last auch auf mehrere Quellen verteilen, jede hat eine eigene IP-Adresse.",
   "load.a.few": "Der Lauf war zu klein",
   "load.a.fewWhy": "Mit weniger als 20 Anfragen sagt das Ergebnis nichts darüber, ob deine Seite Last aushält.",
   "load.a.fewTodo": "Starte den Lasttest noch einmal mit mehr Nutzern oder einer längeren Dauer.",

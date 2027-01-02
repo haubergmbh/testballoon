@@ -20,7 +20,7 @@
   "load.a.errorsTodo": "Check the server log at the time of the run for the cause. Often memory, processes or database connections run out, or a protection rule blocks the many requests.",
   "load.a.blocked": "Your site probably blocks the address of the load test",
   "load.a.blockedWhy": "Many answers were \"forbidden\" (403) or \"too many requests\" (429). The values then show the protection rule, not your site.",
-  "load.a.blockedTodo": "Allow the test in your firewall or CDN. In our zones you can also spread the load over several sources, each has its own IP address.",
+  "load.a.blockedTodo": "Allow the test in your firewall or CDN. With TestBalloon Turbine you can also spread the load over several sources, each has its own IP address.",
   "load.a.few": "The run was too small",
   "load.a.fewWhy": "With fewer than 20 requests the result does not show whether your page can handle load.",
   "load.a.fewTodo": "Run the load test again with more users or a longer duration.",

@@ -4,9 +4,11 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 
 ## 0.1.82
 
-- Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
+- Our service for large load tests is now called TestBalloon Turbine, with its own symbol. Before, it was named "Load tests from our zones" or
+  "load test engine". Your license key, settings and minutes stay as they are. Your own runner keeps its name.
+- Load tests with TestBalloon Turbine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the
   EU, and combine them in one test. New: Falkenstein, Frankfurt, Paris, Milan, Stockholm, Northern Virginia, Singapore, São Paulo,
-  Cape Town, Mumbai, Tokyo and Sydney, as far as your engine offers them. Every location shows its provider.
+  Cape Town, Mumbai, Tokyo and Sydney, as far as they are open to your account. Every location shows its provider.
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
 - The start dialog of a load test has a new look: three steps, and next to them always what is about to start, when the result is expected and
@@ -14,11 +16,11 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
 - The maps have the same light colours in the dark appearance, so countries and names are easy to read.
-- The engine now names the locations, so new ones appear without an update of the dashboard.
+- TestBalloon Turbine now names the locations, so new ones appear without an update of the dashboard.
 - While a load test waits, a source without a server says "Waits for a free slot" instead of "being prepared".
-- Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
+- Load tests with TestBalloon Turbine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
   start names long times in minutes.
-- Load tests with the TestBalloon engine run for 5 to 120 minutes in steps of 5. As soon as the new rule starts, they run for at least
+- Load tests with TestBalloon Turbine run for 5 to 120 minutes in steps of 5. As soon as the new rule starts, they run for at least
   5 minutes, from 301 users per source for at least 10. Saved durations in between are not changed, the start dialog offers the next step.
   The local load generator stays as it is, and so do small tests that use no minutes.
 - A load test that you stop says how long it ran ("Stopped after 2:10 of 10:00 minutes") and keeps the values measured until then.
@@ -26,7 +28,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The live view of a load test shows clearly when the load begins: a box says "No load yet" and changes to "Here we go: the load test is
   running", with the time of the start. The browser tab says it too.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
-- Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
+- Start dialog of a load test: choose between "Local load generator" and "TestBalloon Turbine". Below TestBalloon Turbine you see that it
   costs load test minutes and how many you have left.
 - "Pages for the tests" moved from the settings to "Domains" in the menu at the top right: one list per website, each page with a switch. Pages that tests found are in the same list. A search,
   filters and actions for several pages (switch on, switch off, remove) help with long lists. A removed page stays away until you enter it again. The start page always belongs to the list, and the accounts moved to

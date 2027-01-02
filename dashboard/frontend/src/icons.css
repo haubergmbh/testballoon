@@ -97,6 +97,7 @@
 .bi-square::before,
 .bi-dash-circle::before,
 .bi-cpu::before,
+.bi-fan::before,
 .bi-pc-display::before,
 .bi-activity::before,
 .bi-translate::before,
@@ -369,6 +370,13 @@
 }
 .bi-cpu::before {
   --icon: url('../brand/icons/runner.svg');
+}
+.bi-fan::before {
+  --icon: url('../brand/icons/turbine.svg');
+}
+/* TestBalloon Turbine always has the brown of the logo, lighter in the dark appearance. */
+.bi-fan {
+  color: var(--tb-primary);
 }
 .bi-pc-display::before {
   --icon: url('../brand/icons/computer.svg');

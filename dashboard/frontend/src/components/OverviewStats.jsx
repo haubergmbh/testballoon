@@ -51,7 +51,7 @@ export function SystemStat({ onOpen }) {
   )
 }
 
-// The cloud engine: minutes left, or the way to its card in the settings. Only for administrators, like its settings.
+// TestBalloon Turbine, our cloud engine: minutes left, or the way to its card in the settings. Only for administrators, like its settings.
 export function EngineStat({ onSetup, onLoad }) {
   const { t } = useLang()
   const [data, setData] = useState(null)
@@ -68,7 +68,12 @@ export function EngineStat({ onSetup, onLoad }) {
     }
   }, [])
   if (!data || !data.available) return null
-  const box = (value, note, go) => <Stat label={t('ov.engine')} value={value} note={note} {...go} />
+  const label = (
+    <>
+      <i className="bi bi-fan" aria-hidden="true"></i> {t('ov.engine')}
+    </>
+  )
+  const box = (value, note, go) => <Stat label={label} value={value} note={note} {...go} />
   if (!data.connected && !data.unreadable) return box(t('ov.engineRequest'), t('ov.engineNote'), { onOpen: onSetup })
   if (data.result !== 'ok') return box(t('conn.failed'), t('ov.engineCheck'), { onOpen: onSetup })
   return data.minutes == null

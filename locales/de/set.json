@@ -11,7 +11,7 @@
   "set.hint.pairing": "Verbindet deine Website über das TestBalloon-Plugin",
   "set.hint.credentials": "Für Tests, die sich auf deiner Website anmelden",
   "set.hint.weekly": "Ein Test, der einmal pro Woche von selbst startet",
-  "set.hint.engine": "Für Lasttests von unseren Servern aus",
+  "set.hint.engine": "Lasttests aus Deutschland, der EU und aller Welt",
   "set.hint.notices": "Mail bei Ausfällen und fertigen Tests",
   "set.hint.ai": "Für Auswertungen und Empfehlungen",
   "set.hint.timezone": "Gilt für alle Zeiten im Dashboard",

@@ -1,5 +1,5 @@
 {
-  "tests.engine": "Eigene Lasttests und JMeter-Pläne laufen in unseren Zonen. Den Zugang beantragst und verbindest du in den Einstellungen. Der normale Lasttest läuft auf deinem eigenen Runner.",
+  "tests.engine": "Eigene Lasttests und JMeter-Pläne laufen mit der TestBalloon Turbine. Den Zugang beantragst und verbindest du in den Einstellungen. Der normale Lasttest läuft auf deinem eigenen Runner.",
   "tests.others": "{n} weitere für andere Websites",
   "tests.showAll": "Alle zeigen",
   "tests.back": "Alle Tests"
