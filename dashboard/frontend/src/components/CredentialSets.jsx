@@ -9,6 +9,7 @@ import { ActionMenu } from './tablekit.jsx'
 
 // Stored logins for the tests, and the only way to test as an administrator. The server seals the password and never returns
 // it. target_app names the login form.
+const EMPTY = { label: '', username: '', password: '', target_app: '', domain: null } // domain null = not touched: the only website
 const TARGET_APPS = ['', 'moodle', 'wordpress']
 
 function targetLabel(t, v) {
@@ -21,7 +22,8 @@ export default function CredentialSets({ onSets }) {
   const { t } = useLang()
   const id = useId()
   const [sets, setSets] = useState(null) // null = loading
-  const [form, setForm] = useState({ label: '', username: '', password: '', target_app: '' })
+  const [form, setForm] = useState(EMPTY)
+  const [sites, setSites] = useState([]) // the websites of this dashboard
   const [waiting, setWaiting] = useState(false)
   const stop = useRef(null)
   const [limit, setLimit] = useState(null) // accounts this edition stores; null = any number
@@ -39,6 +41,7 @@ export default function CredentialSets({ onSets }) {
         const list = Array.isArray(r.sets) ? r.sets : []
         setSets(list)
         setLimit(r.limit ?? null)
+        setSites(Array.isArray(r.sites) ? r.sites : [])
         if (onSets) onSets(list)
       },
       onWait: () => setWaiting(true),
@@ -53,6 +56,8 @@ export default function CredentialSets({ onSets }) {
     return () => stop.current?.()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once
 
+  const domain = form.domain ?? (sites.length === 1 ? sites[0] : '')
+
   const save = () => {
     const label = (form.label || '').trim()
     if (!label || !/^[A-Za-z0-9_-]+$/.test(label)) {
@@ -63,10 +68,10 @@ export default function CredentialSets({ onSets }) {
     setErrors({})
     setFormError('')
     api
-      .sqaCredWrite(label, form.username, form.password, form.target_app)
+      .sqaCredWrite(label, form.username, form.password, form.target_app, domain.trim())
       .then((r) => {
         if (r.status === 'ok') {
-          setForm({ label: '', username: '', password: '', target_app: '' })
+          setForm(EMPTY)
           load()
           accessChanged()
         } else if (r.status === 'invalid') {
@@ -92,7 +97,7 @@ export default function CredentialSets({ onSets }) {
   }
 
   // Prefill the add-form from an existing set (edit = re-save the same label; password blank keeps the stored one).
-  const edit = (set) => setForm({ label: set.label, username: set.username || '', password: '', target_app: set.target_app || '' })
+  const edit = (set) => setForm({ label: set.label, username: set.username || '', password: '', target_app: set.target_app || '', domain: set.domain || null })
 
   const errLine = (f) => (errors[f] ? <div className="text-danger small mt-1">{optionalText(t, 'cred.err.' + errors[f], t('rs.errInvalid'))}</div> : null)
 
@@ -116,6 +121,7 @@ export default function CredentialSets({ onSets }) {
           <thead>
             <tr>
               <th scope="col">{t('cred.label')}</th>
+              <th scope="col">{t('cred.domain')}</th>
               <th scope="col">{t('cred.username')}</th>
               <th scope="col">{t('cred.targetApp')}</th>
               <th scope="col">{t('cred.password')}</th>
@@ -128,6 +134,7 @@ export default function CredentialSets({ onSets }) {
                 <td>
                   <strong>{s.label}</strong>
                 </td>
+                <td>{s.domain === '' ? <span className="text-danger">{t('cred.noDomain')}</span> : s.domain || '—'}</td>
                 <td>{s.username}</td>
                 <td>{targetLabel(t, s.target_app || '')}</td>
                 <td className="sqa-wide">{t(s.has_password ? 'cred.stored' : 'cred.missing')}</td>
@@ -149,7 +156,7 @@ export default function CredentialSets({ onSets }) {
 
       <h3 className="h6 sqa-muted text-uppercase small">{t('cred.add')}</h3>
       <div className="row g-2">
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <FieldLabel htmlFor={id + 'label'} help={t('help.cred.label')}>
             {t('cred.label')}
           </FieldLabel>
@@ -163,7 +170,27 @@ export default function CredentialSets({ onSets }) {
           />
           {errLine('label')}
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
+          <FieldLabel htmlFor={id + 'domain'} help={t('help.cred.domain')}>
+            {t('cred.domain')}
+          </FieldLabel>
+          <input
+            id={id + 'domain'}
+            type="text"
+            className="form-control"
+            list={id + 'sites'}
+            value={domain}
+            placeholder="www.example.com"
+            onChange={(e) => setForm({ ...form, domain: e.target.value })}
+          />
+          <datalist id={id + 'sites'}>
+            {sites.map((d) => (
+              <option key={d} value={d} />
+            ))}
+          </datalist>
+          {errLine('domain')}
+        </div>
+        <div className="col-sm-4">
           <FieldLabel htmlFor={id + 'username'} help={t('help.cred.username')}>
             {t('cred.username')}
           </FieldLabel>
@@ -176,7 +203,7 @@ export default function CredentialSets({ onSets }) {
           />
           {errLine('username')}
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <FieldLabel htmlFor={id + 'password'} help={t('help.cred.password')}>
             {t('cred.password')}
           </FieldLabel>
@@ -189,8 +216,9 @@ export default function CredentialSets({ onSets }) {
             placeholder={t('cred.pwKeep')}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
+          {errLine('password')}
         </div>
-        <div className="col-sm-3">
+        <div className="col-sm-4">
           <FieldLabel htmlFor={id + 'targetApp'} help={t('help.cred.targetApp')}>
             {t('cred.targetApp')}
           </FieldLabel>

@@ -393,7 +393,7 @@ def test_07b_qa_claim_carries_identity_not_stored():
     server.DASH_CRED_KEY = bytes(32)
     try:
         with db() as c:
-            configlib.put_cred(c, "shopper", "s@x", "", "pw-123", server.DASH_CRED_KEY, "1")
+            configlib.put_cred(c, "shopper", "s@x", "", "pw-123", server.DASH_CRED_KEY, "1", "app.example.com")
             spec = speclib.save(
                 c,
                 "Login",
@@ -680,7 +680,7 @@ def test_07d2_entered_pages_in_every_section():
         # One account signs in by itself, open source stores no second one.
         job = claimed({"kind": "qa", "suite": "pages"})
         assert (job["params"]["suite"], job["params"]["urls"], job.get("identity")) == ("scope", [home, course, shop], None)
-        account = {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle"}
+        account = {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle", "domain": "app.example.com"}
         assert ADMIN.api("/api/sqa-cred/write", account)[1]["status"] == "ok"
         assert ADMIN.api("/api/sqa-cred/write", {**account, "username": "t2@x"})[1]["status"] == "ok"  # editing stays possible
         assert ADMIN.api("/api/sqa-cred/write", {**account, "label": "second"})[1]["reason"] == "cred_limit"
@@ -791,7 +791,7 @@ def test_07d5_saved_test_once_per_identity():
     try:
         drain()
         with db() as c:
-            configlib.put_cred(c, "anna", "a@x", "moodle", "pw-789", server.DASH_CRED_KEY)
+            configlib.put_cred(c, "anna", "a@x", "moodle", "pw-789", server.DASH_CRED_KEY, domain="app.example.com")
             spec = speclib.save(
                 c, "Who", "import { test } from '@playwright/test';\ntest('w', async () => {});\n", "custom", "local:1", target="app.example.com"
             )
@@ -887,7 +887,12 @@ def test_07d5_crawl_with_a_stored_account():
     try:
         drain()
         assert start("tester") == {"runs": [], "reason": "no_login"}
-        assert ADMIN.api("/api/sqa-cred/write", {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle"})[1]["status"] == "ok"
+        assert (
+            ADMIN.api("/api/sqa-cred/write", {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle", "domain": "app.example.com"})[
+                1
+            ]["status"]
+            == "ok"
+        )
         assert start("other")["reason"] == "no_login" and start("")["reason"] == "no_login"
         assert len(start("tester")["runs"]) == 1
         job = runner("/internal/runner/claim")[1]["job"]
@@ -902,6 +907,68 @@ def test_07d5_crawl_with_a_stored_account():
         server.PLUGINS, server.DASH_CRED_KEY = prev, saved
         with db() as c, c.cursor() as cur:
             cur.execute("DELETE FROM sqa_cred")
+        drain()
+
+
+def test_07d6_an_account_signs_in_on_its_own_website_only():
+    import configlib
+
+    prev, saved = server.PLUGINS, server.DASH_CRED_KEY
+
+    class _Ent(server._NoPlugins):
+        edition = "enterprise"
+
+        def limit(self, name):
+            return None if name in ("domains", "accounts") else super().limit(name)
+
+    own, other = "app.example.com", "shop.example.com"
+    server.PLUGINS, server.DASH_CRED_KEY = _Ent(), bytes(32)
+
+    def start(domain, **body):
+        res = ADMIN.api("/api/runner/start", {"target_url": f"https://{domain}/", **body})[1]
+        if res.get("status") != "queued":
+            return res.get("error") or res.get("reason")
+        job = runner("/internal/runner/claim")[1]["job"]
+        runner("/internal/runner/finish", {"uuid": job["uuid"], "ok": True})
+        return "pw-456" in json.dumps(job), "app" in job["params"]
+
+    try:
+        drain()
+        with db() as c, c.cursor() as cur:
+            cur.execute("DELETE FROM sqa_cred")
+            cur.execute("INSERT INTO dash_target (domain, verified_at, checked_at) VALUES (%s, now(), now()) ON CONFLICT (domain) DO NOTHING", (other,))
+            for domain in (own, other):
+                cur.execute("INSERT INTO site_page (domain, url) VALUES (%s, %s)", (domain, f"https://{domain}/page"))
+        account = {"label": "tester", "username": "t@x", "password": "pw-456", "target_app": "moodle", "domain": own}
+        assert ADMIN.api("/api/sqa-cred/write", account)[1]["status"] == "ok"
+        with db() as c:
+            code = "import { test } from '@playwright/test';\ntest('w', async () => {});\n"
+            spec = speclib.save(c, "Any site", code, "custom", "local:1", source_meta={"default_identities": ["cred:tester"]})
+        for body in ({"kind": "qa", "suite": "pages"}, {"kind": "a11y"}):
+            assert start(own, **body) == (True, True) and start(other, **body) == (False, False), body
+        assert start(own, kind="lighthouse") == start(other, kind="lighthouse") == (False, False)
+        assert start(own, kind="qa", suite="pages", cred="tester")[0] and start(other, kind="qa", suite="pages", cred="tester") == "account_other_site"
+        assert start(own, kind="qa", spec_uuid=spec)[0] and start(other, kind="qa", spec_uuid=spec) == "account_other_site"
+        crawl = {"urls": [f"https://{other}/"], "crawl": {"max_urls": 9, "cred": "tester"}}
+        assert server.start_unattended("qa", f"https://{other}", "manual", **crawl) == {"runs": [], "reason": "account_other_site"}
+        crawl["crawl"]["cred"] = None
+        assert server.start_unattended("qa", f"https://{other}", "manual", **crawl) == {"runs": [], "reason": "no_login"}
+        # A job that waited while the account changed hands over nothing either.
+        with db() as c:
+            for params in ({"cred": "tester", "app": "moodle"}, {"spec_uuid": spec}):
+                assert "pw-456" not in json.dumps(server.job_identity(c, "qa", params, f"https://{other}/"))
+                assert "pw-456" in json.dumps(server.job_identity(c, "qa", params, f"https://{own}/"))
+                for kind in ("load", "lighthouse"):  # these never sign in with a stored account
+                    assert server.job_identity(c, kind, params, f"https://{own}/") is None
+            configlib.put_cred(c, "tester", "t@x", "moodle", "", None, "", "")  # its website is not known
+        assert start(own, kind="qa", suite="pages") == (False, False) and start(own, kind="qa", spec_uuid=spec) == "account_other_site"
+    finally:
+        server.PLUGINS, server.DASH_CRED_KEY = prev, saved
+        with db() as c, c.cursor() as cur:
+            cur.execute("DELETE FROM sqa_cred")
+            cur.execute("DELETE FROM site_page")
+            cur.execute("DELETE FROM sqa_spec WHERE name = 'Any site'")
+            cur.execute("DELETE FROM dash_target WHERE domain = %s", (other,))
         drain()
 
 

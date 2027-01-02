@@ -203,6 +203,8 @@ def _rows(conn, table, run_uuids=None, spec_domain=None, order=None, secret=None
                 row["spec_content"] = ""  # sealed with the key of this installation; travels in secrets.json.enc
             if spec_domain is not None and table == "sqa_setting" and row.get("target"):
                 continue  # 'for OS': only the settings of the primary target
+            if spec_domain is not None and table == "sqa_cred" and row.get("domain") not in ("", spec_domain):
+                continue  # 'for OS': the accounts of this domain
             if spec_domain is not None and table == "sqa_spec" and domain_of(row.get("target")) not in ("", spec_domain):
                 continue  # 'for OS': specs of this domain plus specs without a target
             if spec_domain is not None and table == "run_deleted" and domain_of(row.get("target")) != spec_domain:

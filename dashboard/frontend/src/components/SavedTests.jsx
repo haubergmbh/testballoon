@@ -186,6 +186,11 @@ export default function SavedTests({
     }
   }
 
+  // An account signs in only on its own website. One that is chosen already stays visible, so that it can be taken out.
+  const credsHere = editIds
+    ? credsets.filter((c) => !testSite(editIds.spec) || c.domain == null || c.domain === testSite(editIds.spec) || editIds.selected.includes('cred:' + c.label))
+    : []
+
   // Accounts the runner may not be able to sign in with: it knows the sign-in pages of these apps only, any other test has to do it itself.
   const noLogin =
     editIds && editIds.spec.signs_in === false
@@ -719,10 +724,10 @@ export default function SavedTests({
           </div>
           <div className="mb-3">
             <div className="small text-uppercase sqa-muted mb-1">{t('lib.idsCreds')}</div>
-            {credsets.length === 0 ? (
+            {credsHere.length === 0 ? (
               <p className="small sqa-muted mb-0">{t('lib.idsNoCreds')}</p>
             ) : (
-              credsets.map((c) => (
+              credsHere.map((c) => (
                 <div className="form-check" key={c.label}>
                   <input
                     className="form-check-input"
@@ -733,7 +738,7 @@ export default function SavedTests({
                   />
                   <label className="form-check-label small" htmlFor={'id-cred-' + c.label}>
                     <code>{c.label}</code>
-                    {c.username ? <span className="sqa-muted"> — {c.username}</span> : null}
+                    <span className="sqa-muted"> — {[c.username, c.domain === '' ? t('cred.noDomain') : c.domain].filter(Boolean).join(' · ')}</span>
                   </label>
                 </div>
               ))

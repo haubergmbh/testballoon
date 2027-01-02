@@ -97,7 +97,7 @@ export function pluginApi(entry, host) {
     },
     // Browser side of api.monitor_kind, texts as { language: text }, en required: label and hint of the choice in the form, resting = why the check
     // rests, reasons and errors by code, contains and slow = other texts for these two fields, minInterval in seconds.
-    // Fields (inside the form) and Below (after it, for forms of its own) get { config, setConfig, path, setPath, extra, setExtra }.
+    // Fields (inside the form) and Below (after it, for forms of its own) get { config, setConfig, domain, path, setPath, extra, setExtra }.
     monitorKind({ kind, label, Fields, ...more }) {
       if (!kind || own.monitorKinds[kind] || !label || !label.en || !Fields) throw new Error('bad monitor kind')
       own.monitorKinds[kind] = { minInterval: 0, reasons: {}, errors: {}, ...more, label, Fields }

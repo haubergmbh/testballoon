@@ -74,6 +74,7 @@
   "run.err.invalid_url": "Please enter an https URL.",
   "run.err.invalid_kind": "This test type is not available here.",
   "run.err.invalid_params": "The runner cannot carry out this run. If it is older than the dashboard, update it or choose fewer pages per run.",
+  "run.err.account_other_site": "The stored account does not belong to this website. Enter its website in the settings under “Test accounts” or choose another account.",
   "run.err.test_other_site": "The saved test belongs to another website. Choose a test of this website.",
   "run.err.sqaspec_notfound": "The saved test was not found.",
   "run.err.no_right": "Your account does not have this right.",

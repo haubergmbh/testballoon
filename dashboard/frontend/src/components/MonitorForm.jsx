@@ -34,6 +34,7 @@ export default function MonitorForm({ check, domains, intervals, onSaved, onCanc
   const own = {
     config: f.config,
     setConfig: (config) => setF((old) => ({ ...old, config })),
+    domain: f.domain, // an account belongs to one website
     path: f.path,
     setPath: (path) => setF((old) => ({ ...old, path })),
     extra,
@@ -88,7 +89,13 @@ export default function MonitorForm({ check, domains, intervals, onSaved, onCanc
                   <FieldLabel htmlFor="mon-domain" help={t('help.monitor.domain')}>
                     {t('mon.f.domain')}
                   </FieldLabel>
-                  <select id="mon-domain" className="form-select" value={f.domain} onChange={set('domain')} disabled={!!check}>
+                  <select
+                    id="mon-domain"
+                    className="form-select"
+                    value={f.domain}
+                    onChange={(e) => setF({ ...f, domain: e.target.value, config: {} })}
+                    disabled={!!check}
+                  >
                     {(check ? [check.domain] : domains).map((d) => (
                       <SiteOption key={d} site={d} locked />
                     ))}

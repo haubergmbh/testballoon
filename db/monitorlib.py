@@ -59,7 +59,12 @@ def _text(value, limit):
 # --- what the user changes --------------------------------------------------------------------------------
 
 
-def _clean(cur, data, limits, kinds):
+def _with_domain(check):
+    """The settings of a check for its kind, with the website it asks."""
+    return {**check["config"], "domain": check["domain"]}
+
+
+def _clean(cur, data, limits, kinds, domain):
     path = str(data.get("path") or "/")
     if not _PATH_RE.fullmatch(path) or "#" in path:
         raise MonitorError("monitor_bad_path")
@@ -73,7 +78,7 @@ def _clean(cur, data, limits, kinds):
         raise MonitorError("monitor_bad_kind")
     if kind and interval < kinds[kind].min_interval_s:
         raise MonitorError("monitor_kind_interval")
-    config = kinds[kind].clean(cur, config if isinstance(config, dict) else {}) if kind else {}
+    config = kinds[kind].clean(cur, {**(config if isinstance(config, dict) else {}), "domain": domain}) if kind else {}
     return {
         "path": path,
         "name": _text(data.get("name"), 80),
@@ -111,7 +116,7 @@ def add(conn, domain, data, limits, user, prove, kinds={}):  # noqa: B006 — ne
         return most is not None and cur.fetchone()[0] >= most
 
     with conn, conn.cursor() as cur:
-        values = _clean(cur, data, limits, kinds)
+        values = _clean(cur, data, limits, kinds, domain)
         if full(cur):
             raise MonitorError("monitor_limit")
     prove(domain)
@@ -158,7 +163,7 @@ def change(conn, uuid, data, limits, kinds={}):  # noqa: B006
         old = _find(cur, uuid)
         if old["kind"] == SELF:  # only when it runs and what is slow
             data = {"interval_s": data.get("interval_s"), "slow_ms": data.get("slow_ms")}
-        values = _clean(cur, data, limits, kinds)
+        values = _clean(cur, data, limits, kinds, old["domain"])
         cur.execute(
             "UPDATE monitor_check SET name = %s, interval_s = %s, slow_ms = %s, slow = 0, cert_check = %s, next_at = LEAST(next_at, now()) WHERE id = %s",
             (values["name"], values["interval_s"], values["slow_ms"], values["cert_check"], old["id"]),
@@ -289,7 +294,7 @@ def overview(conn, limits, kinds={}):  # noqa: B006
                 "interval_s": max(c["interval_s"], shortest(limits)),
                 "wait_s": _wait(kinds, c, max(c["interval_s"], shortest(limits)), c["last_reason"], c["fails"]),
                 "limited": limited(c),
-                "resting": c["kind"] in kinds and kinds[c["kind"]].prepare(cur, c["config"]) is None,
+                "resting": c["kind"] in kinds and kinds[c["kind"]].prepare(cur, _with_domain(c)) is None,
                 **{k: _epoch(c[k]) for k in ("last_at", "cert_from", "cert_until", "down_since", "created_at")},
             }
             for c in rows
@@ -466,7 +471,7 @@ class Monitor:
             for c in checks:
                 cur.execute("UPDATE monitor_check SET next_at = to_timestamp(%s) WHERE id = %s", (now + c["interval_s"], c["id"]))
                 if c["kind"]:
-                    c.update(ask=kinds[c["kind"]].ask, prepared=kinds[c["kind"]].prepare(cur, c["config"]))
+                    c.update(ask=kinds[c["kind"]].ask, prepared=kinds[c["kind"]].prepare(cur, _with_domain(c)))
         return [c for c in checks if not c["kind"] or c["prepared"] is not None]
 
     def collect(self, conn):

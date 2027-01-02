@@ -253,7 +253,7 @@ export const api = {
     post('api/sqa-config/write', { kind, config: config || {}, ...(targetUuid ? { target_uuid: targetUuid } : {}) }),
   // Stored logins for the tests. A password is only ever sent, never read back.
   sqaCredList: () => post('api/sqa-cred/list', {}),
-  sqaCredWrite: (label, username, password, targetApp) =>
-    post('api/sqa-cred/write', { label, username: username || '', password: password || '', target_app: targetApp || '' }),
+  sqaCredWrite: (label, username, password, targetApp, domain) =>
+    post('api/sqa-cred/write', { label, username: username || '', password: password || '', target_app: targetApp || '', domain: domain || '' }),
   sqaCredDelete: (label) => post('api/sqa-cred/delete', { label }),
 }

@@ -174,18 +174,23 @@ def test_external_paramdimensions():
 
 def test_external_creds():
     wipe()
-    st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "admin", "username": "a@x", "password": "cred-secret-pw", "target_app": "moodle"})
+    st, body, _ = ADMIN.api(
+        "/api/sqa-cred/write", {"label": "admin", "username": "a@x", "password": "cred-secret-pw", "target_app": "moodle", "domain": "App.example.com"}
+    )
     assert body == {"status": "ok"}, body
     st, body, raw = ADMIN.api("/api/sqa-cred/list")
     no_secret(raw)
-    assert body["sets"] == [{"label": "admin", "username": "a@x", "target_app": "moodle", "has_password": True}]
+    assert body["sets"] == [{"label": "admin", "username": "a@x", "target_app": "moodle", "has_password": True, "domain": "app.example.com"}]
+    moved = {"label": "admin", "username": "a@x", "target_app": "moodle", "domain": "other.example.com"}
+    assert ADMIN.api("/api/sqa-cred/write", moved)[1] == {"status": "invalid", "errors": {"password": "required"}}  # it never moves by itself
+    assert ADMIN.api("/api/sqa-cred/write", {**moved, "domain": "http://x"})[1]["errors"] == {"domain": "invalid"}
     st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "x y", "username": "", "target_app": "joomla"})
-    assert body["status"] == "invalid" and set(body["errors"]) == {"label", "username", "target_app"}
+    assert body["status"] == "invalid" and set(body["errors"]) == {"label", "username", "target_app", "domain"}
     st, body, _ = ADMIN.api("/api/sqa-cred/delete", {"label": "admin"})
     assert body == {"status": "ok"}
     assert ADMIN.api("/api/sqa-cred/list")[1]["sets"] == []
     # the stored ciphertext opens only with the key and only on its row
-    ADMIN.api("/api/sqa-cred/write", {"label": "b", "username": "b", "password": "cred-secret-pw"})
+    ADMIN.api("/api/sqa-cred/write", {"label": "b", "username": "b", "password": "cred-secret-pw", "domain": "app.example.com"})
     with db() as c, c.cursor() as cur:
         cur.execute("SELECT secret FROM sqa_cred WHERE label = 'b'")
         blob = cur.fetchone()[0]
@@ -215,9 +220,9 @@ def test_key_missing_refuses_passwords():
     saved = server.DASH_CRED_KEY
     server.DASH_CRED_KEY = None
     try:
-        st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "a", "username": "a", "password": "cred-secret-pw"})
+        st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "a", "username": "a", "password": "cred-secret-pw", "domain": "app.example.com"})
         assert body == {"status": "rejected", "reason": "cred_key_missing"}, body
-        st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "a", "username": "a"})
+        st, body, _ = ADMIN.api("/api/sqa-cred/write", {"label": "a", "username": "a", "domain": "app.example.com"})
         assert body == {"status": "ok"}  # without a password it still works
         st, body, _ = ADMIN.api("/api/sqa-config/write", {"kind": "qa", "config": {"preset": "generic", "password": "qa-secret-pw"}})
         assert body["reason"] == "cred_key_missing"
@@ -272,14 +277,18 @@ def test_second_copy_is_asked_first():
     with fakecontrol.managed(server, Outside()):
         copy.refuse = (200, {"status": "rejected", "reason": "ownership_unverified"})
         assert owner.api("/api/sqa-config/write", qa)[1] == copy.refuse[1] and configlib.get_setting(db(), "", "qa") is None
-        assert owner.api("/api/sqa-cred/write", {"label": "a", "username": "x"})[1] == copy.refuse[1] and configlib.list_creds(db()) == []
+        assert (
+            owner.api("/api/sqa-cred/write", {"label": "a", "username": "x", "domain": "app.example.com"})[1] == copy.refuse[1]
+            and configlib.list_creds(db()) == []
+        )
         assert owner.api("/api/sqa-config/read", {"kind": "qa"})[1]["config"]["username"] == "remote-u"
         copy.refuse = None
         assert owner.api("/api/sqa-config/write", qa)[1] == {"status": "ok"}
         got = owner.api("/api/sqa-config/read", {"kind": "qa"})[1]
         assert got["config"]["username"] == "h" and got["config"]["target_domain"] == "app.example" and got["meta"] == {"zones": ["z"]}
-        assert owner.api("/api/sqa-cred/write", {"label": "a", "username": "x"})[1] == {"status": "ok"}
+        assert owner.api("/api/sqa-cred/write", {"label": "a", "username": "x", "domain": "app.example.com"})[1] == {"status": "ok"}
         assert [c["label"] for c in owner.api("/api/sqa-cred/list")[1]["sets"]] == ["a", "old"]
+        assert [c["domain"] for c in owner.api("/api/sqa-cred/list")[1]["sets"]] == ["app.example.com", None]  # no website is missing there
         copy.away = True  # Moodle installs an update: what is stored here can still be read
         got = owner.api("/api/sqa-config/read", {"kind": "qa"})[1]
         assert got["offline"] is True and got["config"]["username"] == "h", got

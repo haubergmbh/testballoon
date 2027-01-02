@@ -912,13 +912,13 @@ def job_identity(conn, kind, params, target=""):
         return None
     try:
         if params.get("cred"):
-            cred = configlib.get_cred(conn, str(params["cred"]), DASH_CRED_KEY)
+            cred = configlib.get_cred(conn, str(params["cred"]), DASH_CRED_KEY, domain)
             if not cred or not cred["password"]:
                 return None
             rights = {"rights_endpoint": rights_endpoint(domain)} if params.get("crawl") else {}
             return {"identities": [{"label": str(params["cred"]), **cred, **rights}]}
         rec = speclib.get_spec(conn, str(params["spec_uuid"]))
-        people = configlib.run_identities(conn, (rec or {}).get("default_identities"), DASH_CRED_KEY, lambda roles: role_logins(domain, roles))
+        people = configlib.run_identities(conn, (rec or {}).get("default_identities"), DASH_CRED_KEY, lambda roles: role_logins(domain, roles), domain)
         first = next(({k: p[k] for k in ("username", "password")} for p in people if p.get("password")), {})  # all an older runner knows
         return {**first, "identities": people} if people else None
     except Exception:  # noqa: BLE001 — no identity: the spec runs with its placeholders unfilled
@@ -1123,13 +1123,23 @@ def excluded_pages(domain):
     return _speclib(pagelib.excluded, domain) if domain else []
 
 
-def page_login(label=None):
-    """{"app", "cred"} of the account that opens the entered pages: the named one, else the only one that can sign in."""
+def page_login(domain, label=None):
+    """{"app", "cred"} of the account that opens the entered pages: the named one, else the only one of this website that can
+    sign in. Raises JobError for the account of another website."""
     if label == "":
         return {}
     able = [c for c in _speclib(configlib.list_creds) if c["target_app"] in configlib.LOGIN_APPS and c["has_password"]]
-    found = [c for c in able if c["label"] == label] if label else able if len(able) == 1 else []
+    here = [c for c in able if domain and c["domain"] == domain]
+    if label and any(c["label"] == label for c in able) and not any(c["label"] == label for c in here):
+        raise runnerq.JobError("account_other_site")
+    found = [c for c in here if c["label"] == label] if label else here if len(here) == 1 else []
     return {"app": found[0]["target_app"], "cred": found[0]["label"]} if found else {}
+
+
+def foreign_accounts(rec, domain):
+    """The stored accounts a saved test signs in with that do not belong to this website."""
+    wanted = {r[5:] for r in rec["default_identities"] if r.startswith("cred:")}
+    return [c["label"] for c in _speclib(configlib.list_creds) if c["label"] in wanted and c["domain"] != domain] if wanted else []
 
 
 def area_params(kind, target, area):
@@ -1147,7 +1157,7 @@ def area_params(kind, target, area):
         params = {**configlib.runner_params("accessibility", stored[0] if stored else {}), "urls": urls, "roles": roles}
         return {**params, "limit_s": min(36000, max(RUNNER_TIMEOUT_S, 120 + len(urls) * pagelib.PAGE_S["a11y"] * len(roles)))}
     if crawl:
-        login = {"roles": roles} if roles else page_login(crawl.get("cred"))
+        login = {"roles": roles} if roles else page_login(domain, crawl.get("cred"))
         if not login:
             raise runnerq.JobError("no_login")
         most = int(crawl["max_urls"])
@@ -1217,7 +1227,7 @@ def queue_run(body, userid, verified=None, area=None):
         if managed() or not domain:
             raise runnerq.JobError("no_pages")
         pages = list(dict.fromkeys([f"https://{domain}/", *pages]))[: pagelib.MAX_PAGES]  # the start page always belongs to the list
-        params = {"suite": "scope", "urls": pages, "max_urls": len(pages), "capture": body.get("shots") is not False, **page_login(body.get("cred"))}
+        params = {"suite": "scope", "urls": pages, "max_urls": len(pages), "capture": body.get("shots") is not False, **page_login(domain, body.get("cred"))}
         params["limit_s"] = min(36000, pagelib.timeout("qa", params, RUNNER_TIMEOUT_S))
     elif kind == "qa":
         rec = _speclib(speclib.get_spec, str(body.get("spec_uuid") or ""))
@@ -1227,6 +1237,8 @@ def queue_run(body, userid, verified=None, area=None):
         domain = runnerq.domain_of(target if "://" in target else "https://" + target)
         if domain and not speclib.fits(rec, domain):
             raise runnerq.JobError("test_other_site")
+        if not managed() and foreign_accounts(rec, domain):
+            raise runnerq.JobError("account_other_site")
         params = {
             "spec_uuid": rec["uuid"],
             "name": rec["name"],
@@ -1255,7 +1267,7 @@ def queue_run(body, userid, verified=None, area=None):
     if pages and not area and (own or kind in ("a11y", "lighthouse", "basecheck")):
         params["urls"] = pages
         if kind == "a11y":  # the start page stays public, the entered pages open with the account
-            params.update(page_login())
+            params.update(page_login(runnerq.domain_of(target if "://" in target else "https://" + target)))
     if kind in pagelib.FIND_KINDS and not area and (pages or params.get("max_urls", 1) > 1):
         params["limit_s"] = pagelib.timeout(kind, params, RUNNER_TIMEOUT_S)  # it stops in time to upload what it has
     if target and "://" not in target:
@@ -1326,6 +1338,7 @@ UNATTENDED_REASONS = {
     "no_target",
     "sqaspec_notfound",
     "test_other_site",
+    "account_other_site",
     "customspec_invalid",
     "duplicate",
     "invalid_url",
@@ -2727,7 +2740,7 @@ def load_plugins():
                 "excluded_pages": excluded_pages,
                 "has_login_provider": lambda: bool(PLUGINS.login_providers),
                 "setting_password": lambda target, kind: _speclib(configlib.setting_password, target, kind, DASH_CRED_KEY),
-                "cred_login": lambda cur, label: configlib.cred_login(cur, label, DASH_CRED_KEY),
+                "cred_login": lambda cur, label, domain="": configlib.cred_login(cur, label, DASH_CRED_KEY, domain),
                 # AI evaluation of a saved comparison: provider, lock, secrets and storage stay in the core.
                 # Contract v3: runs without a session and sealed secrets, bound to plugin and purpose.
                 "start_unattended": start_unattended,
