@@ -330,9 +330,15 @@ export function LoadLiveView({ live, onView, onPlace, onStop, onAnswered, onAgai
         </div>
         <div className="d-flex flex-wrap align-items-center gap-2 mb-1" role="status">
           {open && <span className="spinner-border spinner-border-sm" aria-hidden="true"></span>}
-          <strong>{t('live.phase.' + phase)}</strong>
+          <strong>
+            {phase === 'cancelled' && at > 0
+              ? t('end.stoppedOf', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })
+              : t('live.phase.' + phase)}
+          </strong>
           {!began && !own && <span className="sqa-muted">{t('live.startHint')}</span>}
-          {samples.length > 0 && <span className="sqa-muted">{t('live.time', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })}</span>}
+          {samples.length > 0 && phase !== 'cancelled' && (
+            <span className="sqa-muted">{t('live.time', { at: clock(Math.min(at, params.duration)), of: clock(params.duration) })}</span>
+          )}
           {open && onStop && (
             <span className="ms-auto">
               <StopRun strong onStop={onStop} stopping={live.cancelling} />

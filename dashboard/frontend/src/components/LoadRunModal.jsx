@@ -3,8 +3,9 @@ import { api } from '../api.js'
 import { isAway } from '../whenback.js'
 import { useLang } from '../i18n.js'
 import { againTarget } from '../again.js'
-import { againForm, atPlaces, atValues, fitsTarget, isSmall, loadBounds, loadErrors, loadPayload, startZones } from '../loadtest.js'
+import { againForm, atPlaces, atValues, fitDuration, fitsTarget, isSmall, loadBounds, loadErrors, loadPayload, startZones } from '../loadtest.js'
 import LoadConfirm from './LoadConfirm.jsx'
+import { LoadDuration, LoadLeast } from './LoadDuration.jsx'
 import LoadLimit from './LoadLimit.jsx'
 import LoadSummary from './LoadSummary.jsx'
 import LoadTimes from './LoadTimes.jsx'
@@ -21,7 +22,7 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
   const { t } = useLang()
   const [chosen, setChosen] = useState((pending.again && againTarget(targets, pending.target)) || targetUuid || '')
   const target = (targets.find((x) => x.uuid === chosen) || {}).domain || pending.target || ''
-  const [form, setForm] = useState(null) // null = loading
+  const [wanted, setForm] = useState(null) // null = loading
   const [choice, setChoice] = useState({ zones: [] }) // what the runner engine offers
   const [recordings, setRecordings] = useState([])
   const [failed, setFailed] = useState('') // key of the message
@@ -64,9 +65,10 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
     }
   }, [chosen, target, pending])
 
-  const plan = form && recordings.some((s) => s.uuid === form.plan) ? form.plan : '' // a saved test runs against its own site only
-  const errors = form ? loadErrors(form, choice) : []
-  const planKind = form && recordings.find((s) => s.uuid === plan)?.kind
+  const plan = wanted && recordings.some((s) => s.uuid === wanted.plan) ? wanted.plan : '' // a saved test runs against its own site only
+  const planKind = recordings.find((s) => s.uuid === plan)?.kind
+  const form = wanted && fitDuration(wanted, choice, planKind)
+  const errors = form ? loadErrors(form, choice, planKind) : []
   const values = JSON.stringify([form, plan, chosen])
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const noZones = !!form && !choice.zones.length
@@ -130,24 +132,31 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
                   </div>
                 )}
                 <div className="row g-2 mb-3 align-items-end">
-                  {Object.entries(loadBounds(choice)).map(([k, [min, max]]) => (
-                    <div className="col-sm-4" key={k}>
-                      <FieldLabel htmlFor={'load-' + k} className="small" help={t('help.load.' + k)}>
-                        {t('rs.' + k, { min, max })}
-                      </FieldLabel>
-                      <input
-                        id={'load-' + k}
-                        type="number"
-                        className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
-                        min={min}
-                        max={max}
-                        value={form[k]}
-                        onChange={(e) => set(k, e.target.value)}
-                      />
-                      {errors.includes(k) && <div className="invalid-feedback">{t('rs.errRange')}</div>}
-                    </div>
-                  ))}
+                  {['threads', 'rampup'].map((k) => {
+                    const [min, max] = loadBounds(choice)[k]
+                    return (
+                      <div className="col-sm-4" key={k}>
+                        <FieldLabel htmlFor={'load-' + k} className="small" help={t('help.load.' + k)}>
+                          {t('rs.' + k, { min, max })}
+                        </FieldLabel>
+                        <input
+                          id={'load-' + k}
+                          type="number"
+                          className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
+                          min={min}
+                          max={max}
+                          value={form[k]}
+                          onChange={(e) => set(k, e.target.value)}
+                        />
+                        {errors.includes(k) && <div className="invalid-feedback">{t('rs.errRange')}</div>}
+                      </div>
+                    )
+                  })}
+                  <div className="col-sm-4">
+                    <LoadDuration id="load-duration" form={form} choice={choice} planKind={planKind} onChange={(v) => set('duration', v)} />
+                  </div>
                 </div>
+                <LoadLeast rates={choice.rates} form={form} />
                 <LoadLimit choice={choice} />
                 <p className="small sqa-muted mb-0">{t('trig.loadOnce')}</p>
                 {noZones && (

@@ -11,6 +11,9 @@ import {
   loadMinutes,
   minutesAgreed,
   rateOf,
+  durations,
+  fitDuration,
+  leastNote,
   minutesNote,
   loadPayload,
   loadVerdict,
@@ -27,6 +30,7 @@ import {
   chargedText,
   missingSources,
   usedText,
+  stopNote,
   timeText,
 } from '../src/loadtest.js'
 
@@ -92,6 +96,17 @@ test('long tests read as minutes', () => {
     ['60 s', '90 s', '2 min', '2:30 min', '120 min'],
   )
   assert.deepEqual(runTimes({ duration: 7200 }).test, 120)
+})
+
+test('what stopping costs, before the start', () => {
+  const rates = [
+    { users: 100, minutes: 1, least: 1 },
+    { users: 500, minutes: 1, least: 9 },
+  ]
+  const note = (threads, zones, r = rates) => stopNote({ threads, duration: 600, zones }, r)
+  assert.deepEqual(note(500, ['nbg1']), { key: 'trig.loadStop', minutes: 9 })
+  assert.deepEqual(note(200, ['nbg1', 'ash']), { key: 'trig.loadStopEach1', minutes: 1 })
+  assert.deepEqual(note(500, ['nbg1'], null), { key: 'trig.loadStop1', minutes: 1 })
 })
 
 test('lead time and end of the test', () => {
@@ -251,4 +266,41 @@ test('many users per source use more minutes, as TestBalloon says it', () => {
   // One of two locations is missing: the rest costs 20 minutes, both would have cost 40.
   const params = { threads: 400, duration: 600, zones: ['nbg1', 'ash'] }
   assert.deepEqual([minutesAgreed(params, { sources: { nbg1: 1 }, minutes: 20 }), minutesAgreed(params, { sources: { nbg1: 1 }, minutes: 10 })], [40, 20])
+})
+
+test('durations come in steps of five minutes, as long as the users need', () => {
+  const rates = [
+    { users: 300, minutes: 1, least: 5 },
+    { users: 500, minutes: 1, least: 10 },
+  ]
+  const choice = { zones: [{ zone: 'nbg1', ready: true }], max_users: 500, max_minutes: 120, rates }
+  const start = { threads: 300, rampup: 0, duration: 300, zones: ['nbg1'], sources: {} }
+  assert.deepEqual([durations(start, choice).length, durations(start, choice)[0], durations(start, choice).at(-1)], [24, 5, 120])
+  assert.deepEqual(durations({ ...start, threads: 301 }, { ...choice, max_minutes: 22 }), [10, 15, 20])
+  assert.deepEqual(durations(start, { ...choice, rates: null, max_minutes: 15 }), [5, 10, 15]) // an older account
+  const fit = (more, c = choice) => fitDuration({ ...start, ...more }, c)
+  // The next step, and what was wanted stays known.
+  assert.deepEqual([fit({ duration: 90 }).duration, fit({ duration: 90 }).own, fit({ duration: 301 }).duration], [300, 90, 600])
+  assert.deepEqual([fit({ threads: 500 }).duration, fit({ threads: 500, sources: { nbg1: 2 } }).duration], [600, 300])
+  assert.deepEqual([fit({ duration: 7200 }, { ...choice, max_minutes: 15 }).duration, fit({ duration: 'x' }).duration], [900, 7200])
+  assert.equal('own' in loadPayload(fit({})), false)
+  assert.deepEqual(loadErrors({ ...start, threads: 301 }, choice), ['short'])
+  assert.deepEqual(atValues(['short']), ['short'])
+  // Small tests without minutes have limits of their own.
+  const free = { ...choice, free: { users: 100, minutes: 10 } }
+  const small = { ...start, threads: 10, duration: 60, free: true }
+  assert.deepEqual([fitDuration(small, free).duration, loadErrors(small, free)], [60, []])
+  assert.equal(fitDuration({ ...small, free: false }, free).duration, 300)
+  assert.equal(fitDuration({ ...small, threads: 101 }, free).duration, 300)
+  assert.equal(fitDuration(small, free, 'jmx').duration, 300)
+})
+
+test('the minimum duration in one sentence', () => {
+  const rates = [
+    { users: 300, least: 5 },
+    { users: 500, least: 10 },
+  ]
+  assert.deepEqual(leastNote(rates), { key: 'trig.loadLeastFrom', least: 5, from: 301, most: 10 })
+  assert.deepEqual(leastNote(rates.slice(0, 1)), { key: 'trig.loadLeast', least: 5 })
+  assert.deepEqual([leastNote([]), leastNote(null), leastNote([{ users: 500, least: 1 }])], [null, null, null])
 })

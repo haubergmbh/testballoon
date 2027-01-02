@@ -7,7 +7,7 @@ export const LH_SCORES = ['performance', 'seo', 'best-practices']
 const COMMON = { target_path: '/', zone: '' }
 const DEFAULTS = {
   qa: { ...COMMON, preset: 'generic', role: '', crawler_urls: [], schedule: 'off', schedule_time: '' },
-  performance: { target_path: '/', threads: 10, rampup: 10, duration: 60 },
+  performance: { target_path: '/', threads: 10, rampup: 10, duration: 300 },
   security: { ...COMMON, preset: 'baseline' },
   accessibility: { ...COMMON, preset: 'wcag21aa', max_pages: 20, max_depth: 0 },
   lighthouse: { ...COMMON, max_pages: 10, max_depth: 0, form_factor: 'mobile', categories: LH_SCORES, budgets: {} },

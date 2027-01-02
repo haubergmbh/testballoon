@@ -27,7 +27,7 @@ DURATION_MIN_S = 60
 DURATION_MAX_S = 7200  # the same in the engine
 BOUNDS = {"threads": (USERS_MIN, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, DURATION_MAX_S), "duration": (DURATION_MIN_S, DURATION_MAX_S)}
 LIMIT = {"users": USERS_PER_SOURCE, "minutes": DURATION_MAX_S // 60}  # of one load test in our engine; the support raises it per account
-DEFAULTS = {"threads": 10, "rampup": 10, "duration": 60}  # without stored settings, as in settingsdefaults.js
+DEFAULTS = {"threads": 10, "rampup": 10, "duration": 300}  # without stored settings, as in settingsdefaults.js
 ZONE_PLACES_KEY = "zone_places"  # dash_kv: {zone: place} as the engine named them last
 RUNNER_PLACE_KEY = "runner_place"  # dash_kv: belongs to this installation, never exported
 # Preview on the dashboard's own runner, also in the open source edition. The runner checks the upper limits too.
@@ -189,12 +189,22 @@ def limit(said):
 
 
 def rates(said):
-    """[{"users", "minutes"}]: up to so many users of each source a minute of the test uses these minutes of the account, the
-    smallest step first. TestBalloon says it; [] = it does not, every minute counts once."""
+    """[{"users", "minutes", "least"}]: up to so many users of each source a minute of the test uses these minutes of the account
+    and the test takes at least so many minutes, the smallest step first. TestBalloon says it; [] = it does not."""
     rows = said if isinstance(said, list) else []
     if not all(isinstance(r, dict) and all(type(r.get(k)) is int and r[k] > 0 for k in ("users", "minutes")) for r in rows):
         return []
-    return sorted(({k: r[k] for k in ("users", "minutes")} for r in rows), key=lambda r: r["users"])
+    return sorted(
+        ({"users": r["users"], "minutes": r["minutes"], "least": r["least"] if type(r.get("least")) is int and r["least"] > 0 else 1} for r in rows),
+        key=lambda r: r["users"],
+    )
+
+
+def check_least(params, steps):
+    """Many users for only a short time are not wanted. steps: rates(); the engine checks it again with its ticket."""
+    least = next((s["least"] for s in steps if users_each(params) <= s["users"]), 1)
+    if params["duration"] < least * 60:
+        raise LoadError("load_short")
 
 
 def users_each(params):
@@ -342,6 +352,14 @@ def read_live(conn, run_uuid, after=-1):
             (str(run_uuid), int(after)),
         )
         return thin([dict(zip(cols, r)) for r in cur.fetchall()])
+
+
+def measured(conn, run_uuid, params):
+    """[seconds, of seconds] a load test ran until its last live value; None = it has none."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT max(t) FROM load_live WHERE run_uuid = %s", (str(run_uuid),))
+        last = cur.fetchone()[0]
+    return [min(last, params["duration"]), params["duration"]] if last else None
 
 
 def thin(rows):

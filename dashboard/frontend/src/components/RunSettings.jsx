@@ -3,6 +3,7 @@ import { api } from '../api.js'
 import { isAway, loadWhenBack } from '../whenback.js'
 import { useLang } from '../i18n.js'
 import { LOAD_BOUNDS, USERS_PER_SOURCE } from '../loadtest.js'
+import { LoadSettingDuration } from './LoadDuration.jsx'
 import { LH_SCORES, applySettings, defaultsFor, hasDefaults, resetConfig, settingsOf, withDefaults } from '../settingsdefaults.js'
 import { PluginSlot } from './PluginView.jsx'
 import { FieldLabel } from './Help.jsx'
@@ -304,7 +305,7 @@ export default function RunSettings({ kinds, local = false, targetUuid, readOnly
 
         {kind === 'performance' && (
           <div className="row g-2 mb-3">
-            {['threads', 'rampup', 'duration'].map((f) => (
+            {['threads', 'rampup'].map((f) => (
               <div className="col-sm-4" key={f}>
                 <FieldLabel htmlFor={'load-set-' + f} help={t('help.load.' + f)}>
                   {t('rs.' + f, { min: LOAD_BOUNDS[f][0], max: f === 'threads' ? USERS_PER_SOURCE : LOAD_BOUNDS[f][1] })}
@@ -319,6 +320,7 @@ export default function RunSettings({ kinds, local = false, targetUuid, readOnly
                 {errLine(kind, f)}
               </div>
             ))}
+            <LoadSettingDuration value={cfg.duration} onChange={(v) => setField(kind, 'duration', v)} error={errLine(kind, 'duration')} />
           </div>
         )}
 

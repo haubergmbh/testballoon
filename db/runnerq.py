@@ -51,6 +51,7 @@ ERROR_CODES = (
     "zones_mismatch",
     "zone_unavailable",
     "load_limit",
+    "load_short",
     "terms_missing",
     "part_missing",
     "no_credit",

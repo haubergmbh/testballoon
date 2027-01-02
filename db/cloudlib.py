@@ -461,7 +461,7 @@ class Engine:
         return loadlib.limit(self._account["limit"])
 
     def _rates(self):
-        """What a minute of a load test uses, by the users of each source (loadlib.rates)."""
+        """What a minute of a load test uses and how long it takes at least, by the users of each source (loadlib.rates)."""
         return loadlib.rates(self._account["rates"])
 
     def _cost(self):
@@ -512,6 +512,8 @@ class Engine:
         limit = self._limit()
         if params["threads"] > limit["users"] or params["duration"] > limit["minutes"] * 60:
             raise loadlib.LoadError("load_limit")
+        if not (extra or {}).get("free"):  # a small test without minutes has limits of its own
+            loadlib.check_least(params, self._rates())
         params["ask"] = True  # someone is there to answer when a part of the servers does not start
         params.update(extra or {})
         new = {z["zone"]: {k: z[k] for k in PLACE_KEYS if k in z} for z in zones if z["zone"] in params["zones"]}
@@ -624,7 +626,7 @@ class Engine:
         status, out = self.call("POST", "/v1/runs", {"ticket": res["ticket"], "job": sealed})
         if status != 202 or not out.get("run_token"):
             dlog("runs", "warn", "engine refused job", job=job_uuid, status=status, error=str(out.get("error", ""))[:32])
-            if out.get("error") in ("zone_unavailable", "load_limit"):
+            if out.get("error") in ("zone_unavailable", "load_limit", "load_short"):
                 return failed(out["error"])
             return failed("engine_unavailable" if status in (0, 502, 503) else "engine_rejected")
         runnerq.set_engine_token(conn, job_uuid, out["run_token"])
@@ -730,7 +732,9 @@ class Engine:
             elif state == "running" or (state == "done" and not collected):  # done, but the result is still to come
                 self._db(runnerq.heartbeat, job["uuid"])
             elif state in ("done", "failed", "cancelled"):
-                code = "cancelled" if state == "cancelled" else str(out.get("error_code") or "")
+                code = str(out.get("error_code") or "")
+                if state == "cancelled":  # only the user stops a test; what TestBalloon ended never began
+                    code = "cancelled" if job["cancel"] else "not_started"
                 self._db(runnerq.finish, job["uuid"], state == "done", code, out.get("minutes"))
                 self._collected.pop(job["uuid"], None)
                 self._ctx["dlog"]("runs", "info", "engine job finished", job=job["uuid"], status=state, error_code=code[:32])

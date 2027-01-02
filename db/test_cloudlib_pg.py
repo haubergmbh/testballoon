@@ -267,7 +267,7 @@ def test_users_go_along_when_the_account_counts_by_them():
     """What a minute uses comes from TestBalloon, never from here; an older account does not know the field."""
     engine, answers, _ = start((200, {"status": "ok"}))
     answers["/v1/zones"] = (200, {"zones": [{"zone": z, "ready": True, "load": True} for z in ("nbg1", "ash")], "users_per_source": 500})
-    asked, rates = [], [{"users": 100, "minutes": 1}, {"users": 500, "minutes": 2}]
+    asked, rates = [], [{"users": 100, "minutes": 1, "least": 1}, {"users": 500, "minutes": 2, "least": 1}]
 
     def ticket(_kind, _domain, ask):
         asked.append(ask)
@@ -282,6 +282,34 @@ def test_users_go_along_when_the_account_counts_by_them():
         except loadlib.LoadError as exc:
             assert str(exc) == "no_credit"
         assert asked.pop() == {"minutes": 3, "zones": 2, **({"users": 101} if known else {})}
+
+
+def test_many_users_need_a_minimum_duration():
+    """By the users of each source, as TestBalloon says it; nothing is reserved for a test that is too short."""
+    engine, answers, calls = start((200, {"status": "ok"}))
+    answers["/v1/zones"] = (200, {"zones": [{"zone": z, "ready": True, "load": True} for z in ("nbg1", "ash")], "users_per_source": 500})
+    save(engine)
+    rates = [{"users": 300, "minutes": 1, "least": 5}, {"users": 500, "minutes": 1, "least": 10}]
+    asked = []
+
+    def begin(threads, duration, zones=("nbg1",), **extra):
+        try:
+            load = {"threads": threads, "rampup": 0, "duration": duration, "zones": list(zones), "path": "/"}
+            engine.start_load("7", load, "app.example.com", lambda *a: asked.append(a) or {"reason": "no_credit"}, extra=extra)
+        except loadlib.LoadError as exc:
+            return str(exc)
+
+    assert begin(500, 60) == "no_credit"  # an account that names no steps
+    answers["/v1/account"] = (200, {"status": "ok", "load_rates": rates})
+    save(engine)
+    asked.clear()
+    short = [(3, 60), (300, 299), (301, 300), (500, 599)]
+    assert [begin(*s) for s in short] == ["load_short"] * 4 and asked == []
+    assert [begin(*s) for s in ((3, 300), (300, 300), (500, 600), (500, 300, ("nbg1", "ash")))] == ["no_credit"] * 4
+    assert begin(10, 60, free=True) == "no_credit"  # a small test without minutes has limits of its own
+    answers["/v1/account"] = (200, {"status": "ok", "load_rates": [{"users": 500, "minutes": 1, "least": "9"}]})
+    save(engine)
+    assert begin(500, 60) == "no_credit"  # not a number: the engine still checks it with its ticket
 
 
 def test_zone_of_a_new_provider():

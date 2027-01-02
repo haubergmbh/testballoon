@@ -270,7 +270,7 @@ def normalize(kind, config, managed=False, max_urls=MAX_CRAWLER_URLS):
         "target_path": str(config.get("target_path", "/") if config.get("target_path") is not None else "/"),
         "threads": max(loadlib.USERS_MIN, min(500, _int(config.get("threads"), 10))),
         "rampup": max(0, min(loadlib.DURATION_MAX_S, _int(config.get("rampup"), 10))),
-        "duration": max(loadlib.DURATION_MIN_S, min(loadlib.DURATION_MAX_S, _int(config.get("duration"), 60))),
+        "duration": max(loadlib.DURATION_MIN_S, min(loadlib.DURATION_MAX_S, _int(config.get("duration"), loadlib.DEFAULTS["duration"]))),
         "form_factor": str(config.get("form_factor") or ""),
         "categories": _cats(config.get("categories")),
         "budgets": budgets,
@@ -320,7 +320,7 @@ def shape(entry, has_password):
         "target_path": str(e.get("target_path") if e.get("target_path") is not None else "/"),
         "threads": max(loadlib.USERS_MIN, _int(e.get("threads"), 10)),  # stored before there was a minimum
         "rampup": _int(e.get("rampup"), 10),
-        "duration": max(loadlib.DURATION_MIN_S, _int(e.get("duration"), 60)),
+        "duration": max(loadlib.DURATION_MIN_S, _int(e.get("duration"), loadlib.DEFAULTS["duration"])),
         "form_factor": str(e.get("form_factor") or "mobile"),
         "categories": [c for c in (e.get("categories") or []) if c],
         "budgets": e.get("budgets") if isinstance(e.get("budgets"), dict) else {},
