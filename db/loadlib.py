@@ -24,8 +24,9 @@ SOURCES_MAX = 3  # per zone; how many the engine really offers it says itself
 USERS_PER_SOURCE = 500
 USERS_MIN = 3  # of one load test, all sources together
 DURATION_MIN_S = 60
-BOUNDS = {"threads": (USERS_MIN, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, 3600), "duration": (DURATION_MIN_S, 3600)}
-LIMIT = {"users": USERS_PER_SOURCE, "minutes": 15}  # of one load test in our engine; the support raises it per account
+DURATION_MAX_S = 7200  # the same in the engine
+BOUNDS = {"threads": (USERS_MIN, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, DURATION_MAX_S), "duration": (DURATION_MIN_S, DURATION_MAX_S)}
+LIMIT = {"users": USERS_PER_SOURCE, "minutes": DURATION_MAX_S // 60}  # of one load test in our engine; the support raises it per account
 DEFAULTS = {"threads": 10, "rampup": 10, "duration": 60}  # without stored settings, as in settingsdefaults.js
 ZONE_PLACES_KEY = "zone_places"  # dash_kv: {zone: place} as the engine named them last
 RUNNER_PLACE_KEY = "runner_place"  # dash_kv: belongs to this installation, never exported
@@ -39,7 +40,9 @@ STEPS_MAX_BYTES = 1024 * 1024  # what the engine and the runner accept with room
 STEPS_MAX = 100  # requests of a plan with values of their own
 THINK_MAX_MS = 5000
 SAMPLES_MAX = 1000
-LIVE_ROWS_MAX = 3 * 3600  # one zone needs a row every 2 s for at most an hour
+LIVE_ROWS_MAX = 3 * 3600  # one source needs a row every 2 s for at most two hours
+LIVE_POINTS = 900  # rows per source when a whole run is read
+LIVE_FRESH_S = 120  # the newest values always come one by one
 CODES = ("2xx", "3xx", "4xx", "5xx", "none", "blocked")  # blocked: 403 and 429, they count as 4xx too
 _HIST_BASE = 1.05  # same rule as runner/lib/load-stats.mjs
 
@@ -316,14 +319,55 @@ def save_live(conn, run_uuid, zone, samples, params):
 
 
 def read_live(conn, run_uuid, after=-1):
-    """Live values of all sources later than second `after`, oldest first."""
+    """Live values of all sources later than second `after`, oldest first. Nine sources over two hours are 32,000 rows,
+    so a long run that is read from its start comes thinned out."""
     cols = ("zone", "t", "span_ms", "users", "requests", "errors", "avg_ms", "p95_ms", "connect_ms", "codes")
     with conn.cursor() as cur:
         cur.execute(
             f"SELECT {', '.join(cols)} FROM load_live WHERE run_uuid = %s AND t > %s ORDER BY t, zone",  # noqa: S608
             (str(run_uuid), int(after)),
         )
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        return thin([dict(zip(cols, r)) for r in cur.fetchall()])
+
+
+def thin(rows):
+    """Merge neighbouring live values of each source to about LIVE_POINTS; what they count stays the same in total."""
+    last = rows[-1]["t"] if rows else 0
+    step = 2 * math.ceil((last - rows[0]["t"]) / (2 * LIVE_POINTS)) if rows else 0
+    if step <= 2:
+        return rows
+    fresh = last - LIVE_FRESH_S
+    fresh -= fresh % step
+    slots, out = {}, []
+    for r in rows:
+        if r["t"] >= fresh:
+            out.append(r)
+            continue
+        slots.setdefault((r["t"] // step * step, r["zone"]), []).append(r)
+    merged = []
+    for (t, zone), part in slots.items():
+        requests = sum(r["requests"] for r in part)
+        connects = [r["connect_ms"] for r in part if r["connect_ms"] is not None]
+        slowest = [r["p95_ms"] for r in part if r["p95_ms"] is not None]
+        codes = {}
+        for r in part:
+            for c, n in (r["codes"] or {}).items():
+                codes[c] = codes.get(c, 0) + n
+        merged.append(
+            {
+                "zone": zone,
+                "t": t,
+                "span_ms": sum(r["span_ms"] for r in part),
+                "users": part[-1]["users"],
+                "requests": requests,
+                "errors": sum(r["errors"] for r in part),
+                "avg_ms": round(sum((r["avg_ms"] or 0) * r["requests"] for r in part) / requests) if requests else None,
+                "p95_ms": max(slowest) if slowest else None,
+                "connect_ms": min(connects) if connects else None,
+                "codes": codes,
+            }
+        )
+    return merged + out
 
 
 def read_place(conn, domain):

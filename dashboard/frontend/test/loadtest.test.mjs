@@ -24,6 +24,7 @@ import {
   chargedText,
   missingSources,
   usedText,
+  timeText,
 } from '../src/loadtest.js'
 
 test('start values: bounds, whole numbers and a zone', () => {
@@ -71,7 +72,7 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
     [
       [3, 500],
       [60, 900],
-      [60, 3600],
+      [60, 7200],
       [0, 900],
     ],
   )
@@ -79,6 +80,15 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   // An engine from before takes 500 users from all sources together, free accounts have one source.
   assert.deepEqual(loadBounds({ zones, max_sources: 9 }).threads, [3, 500])
   assert.deepEqual(loadBounds({ ...choice, zones: [{ zone: 'nbg1', max_sources: 1 }] }).threads, [3, 500])
+})
+
+test('long tests read as minutes', () => {
+  const t = (key, { n }) => n + (key === 'trig.sumMinutes' ? ' min' : ' s')
+  assert.deepEqual(
+    [60, 90, 120, 150, 7200].map((s) => timeText(t, s)),
+    ['60 s', '90 s', '2 min', '2:30 min', '120 min'],
+  )
+  assert.deepEqual(runTimes({ duration: 7200 }).test, 120)
 })
 
 test('lead time and end of the test', () => {

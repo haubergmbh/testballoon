@@ -1,10 +1,11 @@
 // Values of a load test: bounds of the start dialog (same as the settings, the server checks them again) and why a run
 // passed or failed. No React, unit-tested in test/loadtest.test.mjs.
 import { targetHost } from './errors.js'
+import { clock } from './loadlive.js'
 import { cloudOf } from './zones.js'
 
 export const USERS_PER_SOURCE = 500
-export const LOAD_BOUNDS = { threads: [3, 4500], rampup: [0, 3600], duration: [60, 3600] }
+export const LOAD_BOUNDS = { threads: [3, 4500], rampup: [0, 7200], duration: [60, 7200] }
 
 // The small load test of the own runner: same limits as PREVIEW_BOUNDS in db/loadlib.py.
 export const PREVIEW_BOUNDS = { threads: [3, 100], duration: [60, 600] }
@@ -170,6 +171,13 @@ export function minutesNote(form, balance) {
   const n = loadMinutes(form)
   if (balance == null) return { key: 'trig.loadMinutes', n }
   return n > balance ? { key: 'trig.loadMissing', n, left: balance, missing: n - balance } : { key: 'trig.loadLeft', n, left: balance }
+}
+
+// "90 seconds", "5 minutes", "2:30 minutes"
+export function timeText(t, seconds) {
+  const s = Number(seconds)
+  if (s < 120) return t('trig.sumSeconds', { n: s })
+  return t('trig.sumMinutes', { n: s % 60 ? clock(s) : s / 60 })
 }
 
 export function loadPayload(form) {

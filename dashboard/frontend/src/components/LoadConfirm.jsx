@@ -1,6 +1,8 @@
 import { useLang } from '../i18n.js'
 import { isSmall, minutesNote, sourceCount } from '../loadtest.js'
 
+const LONG_MIN = 10 // from here on a test costs enough to say it louder
+
 // What a load test costs. credit: { balance, topup } as far as known; it may be a few minutes old, so it never blocks the
 // start; without it the engine says what is left (choice.minutes). cloud: from the servers of our engine, else from the own runner.
 export function LoadCost({ form, choice = {}, errors, credit, planKind, cloud = true }) {
@@ -10,7 +12,7 @@ export function LoadCost({ form, choice = {}, errors, credit, planKind, cloud = 
   const note = minutesNote(form, credit?.balance ?? choice.minutes)
   const count = sourceCount(form)
   return (
-    <p className={'mb-2' + (note.missing ? ' text-danger' : '')}>
+    <p className={'mb-2' + (note.missing ? ' text-danger' : '') + (note.n >= LONG_MIN ? ' fw-semibold' : '')}>
       {count > 1 && t('trig.loadSum', { minutes: note.n / count, sources: count }) + ' '}
       {t(note.key, { ...note, after: note.left - note.n })}
       {note.missing && credit?.topup && (
