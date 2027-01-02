@@ -34,7 +34,8 @@ const isV6 = (cidr) => cidr.includes(':')
 const port = (url, fallback) => Number(new URL(url || fallback).port) || 80
 
 // own: networks the container is part of, gateways: their routers, which are the server itself.
-export function rules({ own, gateways, allowed, ports }) {
+// dns: the name servers in use, null if unknown.
+export function rules({ own, gateways, allowed, ports, dns }) {
   const out = []
   const each = (list, verdict) => {
     const [v4, v6] = [list.filter((c) => !isV6(c)), list.filter(isV6)]
@@ -44,7 +45,8 @@ export function rules({ own, gateways, allowed, ports }) {
   }
   out.push('oif "lo" accept', 'ct state established,related accept')
   out.push('icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept')
-  out.push('udp dport 53 accept', 'tcp dport 53 accept')
+  if (dns) each(dns, 'meta l4proto { tcp, udp } th dport 53 accept')
+  else out.push('meta l4proto { tcp, udp } th dport 53 accept')
   each(gateways, 'reject')
   each(own, `tcp dport { ${[...new Set(ports)].join(', ')} } accept`)
   each([...own, ...NEVER, ...NEVER6], 'reject')
@@ -75,6 +77,16 @@ export function gatewaysOf(route, route6) {
     .filter((h) => h && !/^0+$/.test(h))
     .map((h) => h.match(/..../g).join(':') + '/128')
   return [...new Set([...v4, ...v6])]
+}
+
+// The name servers from /etc/resolv.conf. Docker puts its own one on the loopback there, which asks the servers named in the comment
+// "ExtServers" from this container, or from the server itself for host(…). Older versions of Docker write no such comment: null.
+export function nameServers(text) {
+  const listed = [...text.matchAll(/^\s*nameserver\s+(\S+)/gm)].map((m) => m[1])
+  const asked = text.match(/^#\s*ExtServers:\s*\[(.*)\]/m)
+  if (listed.includes('127.0.0.11') && !asked) return null
+  const all = [...listed, ...(asked ? asked[1].split(/\s+/) : [])].map((a) => a.split('%')[0])
+  return [...new Set(all.filter(isIP).map((a) => `${a}/${isIP(a) === 6 ? 128 : 32}`))]
 }
 
 const ownNetworks = () =>
@@ -124,6 +136,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       own: OWN,
       gateways: gatewaysOf(read('/proc/net/route'), read('/proc/net/ipv6_route')),
       allowed: networks(process.env.TEST_NETWORKS),
+      dns: nameServers(read('/etc/resolv.conf')),
       ports: [port(process.env.DASHBOARD_RUNNER_URL, 'http://dashboard:8091'), port(process.env.INGEST_URL, 'http://ingest:8080')],
     })
     execFileSync('nft', [text], { stdio: ['ignore', 'ignore', 'inherit'] })

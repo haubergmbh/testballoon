@@ -71,7 +71,12 @@ for to in "dashboard 8090" "web 8081" "$site 5000" "169.254.169.254 80"; do
   [ "$(reach ${to% *} ${to#* })" = ECONNREFUSED ] || fail "the runner reaches $to"
 done
 docker compose exec -T -u pwuser runner nft flush ruleset 2>/dev/null && fail "a test can remove the network filter"
-echo "TEST_NETWORKS=${site%.*}.0/24" >>.env
+before=$(docker compose ps -q runner)
+echo "TEST_NETWORKS=192.168.1.0/240" >>.env
+./testballoon.sh install >"$WORK/out" 2>&1 && fail "a wrong network was accepted"
+grep -q '"192.168.1.0/240" is not a network' "$WORK/out" || { cat "$WORK/out"; fail "no reason for the wrong network"; }
+[ "$(docker compose ps -q runner)" = "$before" ] || fail "a wrong network stopped the runner"
+sed -i "s#^TEST_NETWORKS=.*#TEST_NETWORKS=${site%.*}.0/24#" .env
 ./testballoon.sh install >"$WORK/out" 2>&1 || { cat "$WORK/out"; fail "private network"; }
 docker network connect tb-test-registry "$(docker compose ps -q runner)"
 [ "$(reach "$site" 5000) $(reach dashboard 8090)" = "open ECONNREFUSED" ] || fail "TEST_NETWORKS does not work"

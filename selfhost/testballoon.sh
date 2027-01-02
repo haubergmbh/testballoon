@@ -90,6 +90,14 @@ login() { # login REGISTRY
     { say "The registry did not accept the key. Is the license active, and is it the newest key?"; return 1; }
 }
 
+# A typing error in TEST_NETWORKS would only show up in the log of the runner. Read by the same code that sets its network filter.
+check_networks() {
+  [ "$(value TEST_NETWORKS "$DIR/.env")" ] || return 0
+  dc run --rm --no-deps -T --entrypoint node runner -e 'import("/runner/src/netfilter.mjs")
+    .then((m) => m.networks(process.env.TEST_NETWORKS)).catch((e) => { console.error(e.message); process.exit(1) })' ||
+    die "Correct TEST_NETWORKS in .env, for example TEST_NETWORKS=192.168.1.0/24, and run the same command again. Nothing was changed."
+}
+
 # Everything but the database. Removed, not only stopped: a new container reads the replaced web server files.
 stop() {
   local services
@@ -160,6 +168,7 @@ install() {
   pin_versions
   say "Fetching the images, this takes a few minutes."
   fetch "$DIR/versions.env" || die "The images could not be fetched. Run the same command again, your answers are kept."
+  check_networks
   start || die "Not every service started. Look at: docker compose logs"
   local domain
   domain=$(value DOMAIN "$DIR/.env")
