@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n.js'
-import { EUROPE } from '../europemap.js'
+import { EUROPE, WIDE } from '../europemap.js'
 import { moved, MOST, onView, STEP, viewBox, whole, zoomed } from '../mapview.js'
 import { useMedia } from '../usemedia.js'
 import { WORLD } from '../worldmap.js'
@@ -18,8 +18,8 @@ const gap = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
 // tip(text): props of a mark that shows its name at once; named: value of data-zone of the mark that shows it now (keyboard).
 export default function MapFrame({ europe, onEurope, className = '', label, onClick, named, focus, children }) {
   const { t } = useLang()
-  const map = europe ? EUROPE : WORLD
   const phone = useMedia('(max-width: 575.98px)')
+  const map = !europe ? WORLD : phone ? EUROPE : WIDE
   const [view, setView] = useState({ map, ...whole(map.view) })
   const [tip, setTip] = useState(null)
   const [drag, setDrag] = useState(false)
@@ -172,14 +172,7 @@ export default function MapFrame({ europe, onEurope, className = '', label, onCl
           {button('map.all', 'arrows-fullscreen', shown.z <= 1, () => show(whole(map.view)))}
         </div>
       </div>
-      <div
-        className={'sqa-mapframe-box' + (europe ? ' sqa-mapframe-box--europe' : '')}
-        ref={box}
-        role="group"
-        tabIndex={0}
-        aria-label={t('map.keys')}
-        onKeyDown={onKeyDown}
-      >
+      <div className="sqa-mapframe-box" ref={box} role="group" tabIndex={0} aria-label={t('map.keys')} onKeyDown={onKeyDown}>
         <svg
           ref={svg}
           className={`sqa-map ${className}${europe ? ' sqa-map--europe' : ''}${shown.z > 1 ? ' sqa-map--near' : ''}${drag ? ' sqa-map--drag' : ''}`}

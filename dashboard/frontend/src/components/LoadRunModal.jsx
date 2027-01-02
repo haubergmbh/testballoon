@@ -6,11 +6,10 @@ import { againTarget } from '../again.js'
 import { againForm, atPlaces, atValues, fitDuration, fitsTarget, isSmall, loadBounds, loadErrors, loadPayload, startZones } from '../loadtest.js'
 import LoadConfirm from './LoadConfirm.jsx'
 import { LoadDuration, LoadLeast } from './LoadDuration.jsx'
+import LoadFrame from './LoadFrame.jsx'
 import LoadLimit from './LoadLimit.jsx'
 import LoadSummary from './LoadSummary.jsx'
-import LoadTimes from './LoadTimes.jsx'
 import PagePick from './PagePick.jsx'
-import { StepsFoot, StepsHead } from './Steps.jsx'
 import TargetField from './TargetField.jsx'
 import ZoneChoice from './ZoneChoice.jsx'
 import { withDefaults } from '../settingsdefaults.js'
@@ -80,112 +79,91 @@ export default function LoadRunModal({ pending, chooser = null, targets, targetU
     else if (agreed === values)
       onConfirm({ ...loadPayload({ ...form, plan }), ...(form.free && isSmall(form, choice.free, planKind) ? { free: true } : {}) }, chosen)
   }
-  const title = t('trig.confirmLoadTitle')
+  const shown = plan ? recordings.find((s) => s.uuid === plan).name : form && t('trig.loadPath', { path: form.path })
 
   return (
-    <div className="sqa-modal-backdrop" onClick={onCancel} role="presentation">
-      <div
-        className={'sqa-card sqa-modal sqa-modal--steps' + (step === 1 ? ' sqa-modal--wide' : '')}
-        onClick={(e) => e.stopPropagation()}
-
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-      >
-        <form onSubmit={submit} noValidate>
-          <div className="sqa-card-header">
-            <h2 className="h6 mb-0">{title}</h2>
+    <LoadFrame
+      title={t('trig.confirmLoadTitle')}
+      names={[t('trig.stepTest'), t('trig.stepPlaces'), t('trig.stepStart')]}
+      step={step}
+      blocked={blocked}
+      onStep={setStep}
+      onSubmit={submit}
+      onCancel={onCancel}
+      side={form && <LoadSummary target={target} what={shown} form={form} choice={choice} errors={errors} credit={credit} planKind={planKind} />}
+    >
+      {step === 0 && (
+        <>
+          <TargetField id="load" targets={targets} domain={target} value={chosen} onChange={setChosen} />
+          {chooser}
+        </>
+      )}
+      {failed && <p className="text-danger small">{t(failed)}</p>}
+      {!form && !failed && <p className="sqa-muted">{t('runs.loading')}</p>}
+      {form && step === 0 && (
+        <>
+          <div className="mb-3">
+            <FieldLabel htmlFor="load-plan" className="small" help={t('help.load.plan')}>
+              {t('trig.loadPlan')}
+            </FieldLabel>
+            <select id="load-plan" className="form-select" value={plan} onChange={(e) => set('plan', e.target.value)}>
+              <option value="">{t('trig.loadPath', { path: form.path })}</option>
+              {recordings.map((s) => (
+                <option key={s.uuid} value={s.uuid}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
           </div>
-          <div className="sqa-card-body">
-            <StepsHead names={[t('trig.stepTest'), t('trig.stepPlaces'), t('trig.stepStart')]} step={step} onStep={setStep} />
-            {step === 0 && (
-              <>
-                <TargetField id="load" targets={targets} domain={target} value={chosen} onChange={setChosen} />
-                {chooser}
-              </>
-            )}
-            {failed && <p className="text-danger small">{t(failed)}</p>}
-            {!form && !failed && <p className="sqa-muted">{t('runs.loading')}</p>}
-            {form && step === 0 && (
-              <>
-                <div className="mb-3">
-                  <FieldLabel htmlFor="load-plan" className="small" help={t('help.load.plan')}>
-                    {t('trig.loadPlan')}
+          {pending.again?.plan && !plan && (
+            <p className="small text-danger" role="status">
+              {t('again.planGone')}
+            </p>
+          )}
+          {!plan && (
+            <div className="mb-3">
+              <PagePick key={chosen} id="load-pick" domain={target} path={form.path} onPick={(path) => set('path', path)} />
+            </div>
+          )}
+          <div className="row g-2 mb-3 align-items-end">
+            {['threads', 'rampup'].map((k) => {
+              const [min, max] = loadBounds(choice)[k]
+              return (
+                <div className="col-sm-4" key={k}>
+                  <FieldLabel htmlFor={'load-' + k} className="small" help={t('help.load.' + k)}>
+                    {t('rs.' + k, { min, max })}
                   </FieldLabel>
-                  <select id="load-plan" className="form-select" value={plan} onChange={(e) => set('plan', e.target.value)}>
-                    <option value="">{t('trig.loadPath', { path: form.path })}</option>
-                    {recordings.map((s) => (
-                      <option key={s.uuid} value={s.uuid}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                  <input
+                    id={'load-' + k}
+                    type="number"
+                    className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
+                    min={min}
+                    max={max}
+                    value={form[k]}
+                    onChange={(e) => set(k, e.target.value)}
+                  />
+                  {errors.includes(k) && <div className="invalid-feedback">{t('rs.errRange')}</div>}
                 </div>
-                {pending.again?.plan && !plan && (
-                  <p className="small text-danger" role="status">
-                    {t('again.planGone')}
-                  </p>
-                )}
-                {!plan && (
-                  <div className="mb-3">
-                    <PagePick key={chosen} id="load-pick" domain={target} path={form.path} onPick={(path) => set('path', path)} />
-                  </div>
-                )}
-                <div className="row g-2 mb-3 align-items-end">
-                  {['threads', 'rampup'].map((k) => {
-                    const [min, max] = loadBounds(choice)[k]
-                    return (
-                      <div className="col-sm-4" key={k}>
-                        <FieldLabel htmlFor={'load-' + k} className="small" help={t('help.load.' + k)}>
-                          {t('rs.' + k, { min, max })}
-                        </FieldLabel>
-                        <input
-                          id={'load-' + k}
-                          type="number"
-                          className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
-                          min={min}
-                          max={max}
-                          value={form[k]}
-                          onChange={(e) => set(k, e.target.value)}
-                        />
-                        {errors.includes(k) && <div className="invalid-feedback">{t('rs.errRange')}</div>}
-                      </div>
-                    )
-                  })}
-                  <div className="col-sm-4">
-                    <LoadDuration id="load-duration" form={form} choice={choice} planKind={planKind} onChange={(v) => set('duration', v)} />
-                  </div>
-                </div>
-                <LoadLeast rates={choice.rates} form={form} />
-                <LoadLimit choice={choice} />
-                <p className="small sqa-muted mb-0">{t('trig.loadOnce')}</p>
-                {noZones && (
-                  <p className="text-danger small mt-2 mb-0" role="alert">
-                    {t('run.err.engine_unavailable')}
-                  </p>
-                )}
-              </>
-            )}
-            {form && step === 1 && <ZoneChoice choice={choice} form={form} errors={errors} onChange={set} planKind={planKind} credit={credit} />}
-            {form && step === 2 && (
-              <>
-                <LoadSummary target={target} what={plan ? recordings.find((s) => s.uuid === plan).name : t('trig.loadPath', { path: form.path })} form={form} />
-                <LoadTimes form={form} choice={choice} />
-                <LoadConfirm
-                  form={form}
-                  choice={choice}
-                  errors={errors}
-                  credit={credit}
-                  planKind={planKind}
-                  checked={agreed === values}
-                  onChange={(on) => setAgreed(on ? values : '')}
-                />
-              </>
-            )}
+              )
+            })}
+            <div className="col-sm-4">
+              <LoadDuration id="load-duration" form={form} choice={choice} planKind={planKind} onChange={(v) => set('duration', v)} />
+            </div>
           </div>
-          <StepsFoot step={step} last={step === 2} blocked={blocked} startLabel={t('trig.loadStart')} onBack={() => setStep(step - 1)} onCancel={onCancel} />
-        </form>
-      </div>
-    </div>
+          <LoadLeast rates={choice.rates} form={form} />
+          <LoadLimit choice={choice} />
+          <p className="small sqa-muted mb-0">{t('trig.loadOnce')}</p>
+          {noZones && (
+            <p className="text-danger small mt-2 mb-0" role="alert">
+              {t('run.err.engine_unavailable')}
+            </p>
+          )}
+        </>
+      )}
+      {form && step === 1 && <ZoneChoice choice={choice} form={form} errors={errors} onChange={set} planKind={planKind} />}
+      {form && step === 2 && (
+        <LoadConfirm form={form} choice={choice} planKind={planKind} checked={agreed === values} onChange={(on) => setAgreed(on ? values : '')} />
+      )}
+    </LoadFrame>
   )
 }

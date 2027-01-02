@@ -24,6 +24,7 @@ const OWN = {
   afra: ['aws', 'de', 50.11, 8.68, 'DE'],
   apar: ['aws', 'eu', 48.86, 2.35, 'FR'],
   amil: ['aws', 'eu', 45.46, 9.19, 'IT'],
+  aspa: ['aws', 'eu', 41.65, -0.89, 'ES'],
   asto: ['aws', 'eu', 59.33, 18.07, 'SE'],
   aiad: ['aws', 'world', 39.04, -77.49, 'US'],
   asin: ['aws', 'world', 1.29, 103.85, 'SG'],

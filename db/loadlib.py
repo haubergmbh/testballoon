@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 HETZNER_ZONES = ("nbg1", "fsn1", "hel1", "ash", "sin")  # ash and sin only in earlier runs
 SCALEWAY_ZONES = ("spar", "sams", "swaw")
 BUNNY_ZONES = ("bfra", "bmad", "bsto", "blax", "bsao", "bjnb", "btyo", "bsyd")  # our names of the Bunny locations
-AWS_ZONES = ("afra", "apar", "amil", "asto", "aiad", "asin", "asao", "acpt", "abom", "atyo", "asyd")
+AWS_ZONES = ("afra", "apar", "amil", "aspa", "asto", "aiad", "asin", "asao", "acpt", "abom", "atyo", "asyd")
 CLOUDS = {"hetzner": HETZNER_ZONES, "scaleway": SCALEWAY_ZONES, "bunny": BUNNY_ZONES, "aws": AWS_ZONES}
 ZONES = HETZNER_ZONES + SCALEWAY_ZONES + BUNNY_ZONES + AWS_ZONES
 _ZONE_RE = re.compile(r"[a-z0-9]{2,12}")
