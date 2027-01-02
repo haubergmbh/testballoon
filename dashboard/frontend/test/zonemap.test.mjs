@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { EUROPE } from '../src/europemap.js'
 import { MAP_VIEW } from '../src/worldmap.js'
-import { nameSpots, spread } from '../src/zonemap.js'
-import { pointOf, ZONES } from '../src/zones.js'
+import { inEurope, nameSpots, spread } from '../src/zonemap.js'
+import { countryName, learnZones, pointOf, zoneFits, ZONES } from '../src/zones.js'
 
 const NOW = ZONES.filter((z) => z !== 'ash' && z !== 'sin')
 
@@ -32,4 +33,27 @@ test('names of the chosen zones do not cover each other and stay on the map', ()
   const [[dx, , anchor]] = Object.values(nameSpots(spread(['asyd'], 1.8), { asyd: 'Sydney, a long name' }, 1.8))
   const half = (19 * 12.5 * 1.8) / 2
   assert.ok(anchor === 'middle' && pointOf('asyd')[0] + dx * 1.8 + half <= MAP_VIEW[0] + MAP_VIEW[2] + 0.01)
+})
+
+test('the map of Europe shows all of it, from Portugal to Finland and Italy', () => {
+  learnZones([
+    { zone: 'xlis', lat: 38.72, lon: -9.14, country: 'PT' },
+    { zone: 'xhel', lat: 60.17, lon: 24.94, country: 'FI' },
+    { zone: 'xpal', lat: 38.12, lon: 13.36, country: 'IT', provider: 'aws', names: { en: 'Palérmo' } },
+  ])
+  for (const z of ['xlis', 'xhel', 'xpal', 'nbg1', 'fsn1', 'afra', 'spar', 'sams', 'swaw', 'bmad', 'bsto']) assert.ok(inEurope(z), z)
+  for (const z of ['aiad', 'asin', 'asao', 'acpt', 'abom', 'atyo', 'nowhere']) assert.ok(!inEurope(z), z)
+  const own = ['nbg1', 'fsn1', 'afra', 'bfra', 'spar', 'sams', 'swaw']
+  for (const k of [1, 1.8]) {
+    const points = spread(own, k, EUROPE)
+    for (const a of own) for (const b of own) if (a < b) assert.ok(Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) > 26 * k, `${a} ${b}`)
+  }
+})
+
+test('the search finds a zone by place, country and provider, without accents', () => {
+  const t = (key) => key
+  assert.equal(countryName('xpal'), 'Italy')
+  assert.equal(countryName('nowhere'), '')
+  for (const q of ['', 'palermo', 'ITALY', 'aws ital']) assert.ok(zoneFits(t, 'xpal', q), q)
+  assert.ok(!zoneFits(t, 'xpal', 'finland'))
 })

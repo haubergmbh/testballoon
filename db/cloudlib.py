@@ -59,7 +59,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 LEVELS = ("de", "eu", "world")  # Germany, the EU outside Germany, everywhere else
-PLACE_KEYS = ("provider", "level", "lat", "lon", "names")
+PLACE_KEYS = ("provider", "level", "lat", "lon", "country", "names")
 _CLOUD_RE = re.compile(r"[a-z][a-z0-9]{1,19}")
 _LANG_RE = re.compile(r"[a-z]{2,3}")
 
@@ -81,13 +81,15 @@ def _keep_sources(places, before):
 
 
 def _place(row):
-    """Cloud and place of a zone, as far as the engine says it in a known form: {"provider", "level", "lat", "lon", "names"}."""
+    """Cloud and place of a zone, as far as the engine says it in a known form: {"provider", "level", "lat", "lon", "country", "names"}."""
     out = {"provider": row["provider"]} if isinstance(row.get("provider"), str) and _CLOUD_RE.fullmatch(row["provider"]) else {}
     if row.get("level") in LEVELS:
         out["level"] = row["level"]
     lat, lon = row.get("lat"), row.get("lon")
     if type(lat) in (int, float) and type(lon) in (int, float) and abs(lat) <= 90 and abs(lon) <= 180:
         out.update(lat=lat, lon=lon)
+    if isinstance(row.get("country"), str) and re.fullmatch(r"[A-Z]{2}", row["country"]):
+        out["country"] = row["country"]
     names = row.get("names") if isinstance(row.get("names"), dict) else {}
     names = {k: v[:60] for k, v in names.items() if _LANG_RE.fullmatch(k) and isinstance(v, str) and v.strip() and v.isprintable()}
     return {**out, "names": names} if names else out

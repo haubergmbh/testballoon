@@ -1351,6 +1351,9 @@ html {
 .sqa-modal--steps {
   max-width: 640px;
 }
+.sqa-modal--wide {
+  max-width: 1000px;
+}
 .sqa-steps-foot {
   position: sticky;
   bottom: 0;
@@ -1445,6 +1448,39 @@ html {
   .sqa-quick-actions .btn {
     width: 100%;
   }
+}
+.sqa-zonepick {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+}
+.sqa-zonepick > * {
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .sqa-zonepick {
+    grid-template-columns: 1.25fr 1fr;
+  }
+  .sqa-zonepick-list {
+    max-height: 28.5rem; /* the next group shows that there is more */
+    overflow-y: auto;
+    border: 1px solid var(--tb-line);
+    border-radius: 0.5rem;
+    padding: 0.25rem;
+  }
+}
+.sqa-zonemap-home {
+  fill: color-mix(in srgb, var(--tb-primary) 22%, var(--tb-surface));
+}
+.sqa-zonemap-border {
+  fill: none;
+  stroke: var(--tb-line);
+  stroke-width: 1.2;
+}
+.sqa-zonemap-frame {
+  fill: transparent;
+  stroke: var(--tb-muted);
+  stroke-dasharray: 5 4;
+  cursor: zoom-in;
 }
 .sqa-zonemap-zone:not(.away) {
   cursor: pointer;
@@ -1557,6 +1593,16 @@ html {
   min-width: 5.5rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.sqa-providers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.sqa-providers-one {
+  display: inline-flex;
+  align-items: center;
 }
 .sqa-times {
   display: flex;

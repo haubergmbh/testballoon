@@ -136,7 +136,7 @@ export default function LocalRunModal({ pending, only = '', chooser = null, labe
   return (
     <div className="sqa-modal-backdrop" onClick={onCancel} role="presentation">
       <div
-        className={'sqa-card sqa-modal' + (isLoad ? ' sqa-modal--steps' : '')}
+        className={'sqa-card sqa-modal' + (isLoad ? ' sqa-modal--steps' : '') + (at === 'Places' ? ' sqa-modal--wide' : '')}
         onClick={(e) => e.stopPropagation()}
 
         role="dialog"
