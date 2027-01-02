@@ -96,6 +96,9 @@ def test_normalize_tool_meta():
     # Real upstream tool_versions OVERRIDES any leaked ref (shows Playwright 1.55.0, not our v0.3.0 tag).
     m3 = app.normalize_tool_meta({"tool_versions": {"playwright": "1.55.0"}, "tool_version": "v0.3.0"})
     assert m3["tool"] == "Playwright" and m3["tool_version"] == "1.55.0"
+    # The runner sends both: the tool and the browser it used.
+    both = app.normalize_tool_meta({"tool_versions": {"axe_core": "4.14.1"}, "tool_meta": {"engine": "Chromium", "engine_version": "161.0.1"}})
+    assert both == {"tool": "axe-core", "tool_version": "4.14.1", "engine": "Chromium", "engine_version": "161.0.1"}
     # The runner's basic check is not ZAP.
     assert app.normalize_tool_meta({"tool_versions": {"basecheck": "1"}})["tool"] == "TestBalloon base check"
 

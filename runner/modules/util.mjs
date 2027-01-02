@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info']
@@ -15,6 +15,16 @@ export const MAX_CHECKS = 2000
 export function writeResult(outDir, result) {
   if (result.checks) result = { ...result, checks: result.checks.slice(0, MAX_CHECKS) }
   writeFileSync(join(outDir, 'result.json'), JSON.stringify(result))
+}
+
+// The browser of this image, as Playwright pins it. {} when Playwright is missing or keeps it elsewhere.
+export function browserMeta() {
+  try {
+    const { browsers } = JSON.parse(readFileSync(new URL('../node_modules/playwright-core/browsers.json', import.meta.url), 'utf8'))
+    return { engine: 'Chromium', engine_version: browsers.find((b) => b.name === 'chromium').browserVersion }
+  } catch {
+    return {}
+  }
 }
 
 export function httpsUrl(u) {
