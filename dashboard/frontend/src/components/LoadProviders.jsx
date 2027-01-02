@@ -1,8 +1,6 @@
 import { useLang } from '../i18n.js'
-import { cloudName, cloudOf, levelOf, zoneName } from '../zones.js'
+import { CLOUDS, cloudName, cloudOf, levelOf, zoneName } from '../zones.js'
 import Help from './Help.jsx'
-
-const KNOWN = ['hetzner', 'scaleway', 'bunny', 'aws']
 
 // The providers of the chosen locations, each with a bubble: company, locations and which data goes there.
 export default function LoadProviders({ zones }) {
@@ -14,7 +12,7 @@ export default function LoadProviders({ zones }) {
     const own = zones.filter((z) => cloudOf(z) === cloud)
     const outside = own.filter((z) => levelOf(z) === 'world')
     return [
-      KNOWN.includes(cloud) && t('trig.company', { company: t('trig.company.' + cloud) }),
+      CLOUDS.includes(cloud) && t('trig.company', { company: t('trig.company.' + cloud) }),
       t('trig.cloudPlaces', { places: names(own) }),
       t('trig.cloudData'),
       outside.length > 0 && t('trig.cloudOutside', { places: names(outside) }),

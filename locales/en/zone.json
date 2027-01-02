@@ -1,6 +1,7 @@
 {
   "zone.nbg1": "Nuremberg",
   "zone.fsn1": "Falkenstein",
+  "zone.hel1": "Helsinki",
   "zone.ash": "Ashburn, USA",
   "zone.sin": "Singapore",
   "zone.spar": "Paris",
@@ -15,6 +16,9 @@
   "zone.btyo": "Tokyo",
   "zone.bsyd": "Sydney",
   "zone.afra": "Frankfurt",
+  "zone.apar": "Paris",
+  "zone.amil": "Milan",
+  "zone.asto": "Stockholm",
   "zone.aiad": "Northern Virginia, USA",
   "zone.asin": "Singapore",
   "zone.asao": "São Paulo",

@@ -7,6 +7,7 @@ export const LOCAL_ZONE = 'local'
 const OWN = {
   nbg1: ['hetzner', 'de', 49.45, 11.08, 'DE'],
   fsn1: ['hetzner', 'de', 50.48, 12.37, 'DE'],
+  hel1: ['hetzner', 'eu', 60.17, 24.94, 'FI'],
   ash: ['hetzner', 'world', 39.04, -77.49, 'US'], // ash and sin only in earlier runs
   sin: ['hetzner', 'world', 1.29, 103.85, 'SG'],
   spar: ['scaleway', 'eu', 48.86, 2.35, 'FR'],
@@ -21,6 +22,9 @@ const OWN = {
   btyo: ['bunny', 'world', 35.69, 139.69, 'JP'],
   bsyd: ['bunny', 'world', -33.87, 151.21, 'AU'],
   afra: ['aws', 'de', 50.11, 8.68, 'DE'],
+  apar: ['aws', 'eu', 48.86, 2.35, 'FR'],
+  amil: ['aws', 'eu', 45.46, 9.19, 'IT'],
+  asto: ['aws', 'eu', 59.33, 18.07, 'SE'],
   aiad: ['aws', 'world', 39.04, -77.49, 'US'],
   asin: ['aws', 'world', 1.29, 103.85, 'SG'],
   asao: ['aws', 'world', -23.55, -46.63, 'BR'],
@@ -96,7 +100,8 @@ export function zoneFits(t, zone, query) {
 }
 
 // Name of a cloud; a new one under its own name.
-export const cloudName = (t, cloud) => (['hetzner', 'scaleway', 'bunny', 'aws'].includes(cloud) ? t('trig.cloud.' + cloud) : cloud)
+export const CLOUDS = ['hetzner', 'scaleway', 'bunny', 'aws', 'ionos', 'upcloud']
+export const cloudName = (t, cloud) => (CLOUDS.includes(cloud) ? t('trig.cloud.' + cloud) : cloud)
 
 // "nbg1, ash" of a stored run; anything else already is a name.
 // "nbg1 (2)" are two sources in that zone.
