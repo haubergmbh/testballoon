@@ -23,7 +23,7 @@
   "load.a.blockedTodo": "Erlaube den Test in deiner Firewall oder deinem CDN. Mit der TestBalloon Turbine kannst du die Last auch auf mehrere Quellen verteilen, jede hat eine eigene IP-Adresse.",
   "load.a.few": "Der Lauf war zu klein",
   "load.a.fewWhy": "Mit weniger als 20 Anfragen sagt das Ergebnis nichts darüber, ob deine Seite Last aushält.",
-  "load.a.fewTodo": "Starte den Lasttest noch einmal mit mehr Nutzern oder einer längeren Dauer.",
+  "load.a.fewTodo": "Starte den Lasttest noch einmal mit mehr virtuellen Nutzern (VU) oder einer längeren Dauer.",
   "load.a.response": "Antworten dauern unter Last zu lang",
   "load.a.responseWhy": "Viele Besucher brechen nach wenigen Sekunden Wartezeit ab.",
   "load.a.responseTodo": "Schalte einen Seiten-Cache ein und prüfe langsame Datenbankabfragen. Reicht das nicht, braucht der Server mehr Leistung.",
