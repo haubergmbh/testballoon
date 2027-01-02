@@ -23,6 +23,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   filters and switches for all matches help with long lists. The start page always belongs to the list, and the accounts moved to
   "Test accounts".
 - Function test with the page list: when only the start page is switched on for the chosen domain, the start dialog says so and leads to the list.
+- The button at the top of every area is called "Set up test", because it opens the settings first. The test starts with the last button there.
 
 ## 0.1.81
 

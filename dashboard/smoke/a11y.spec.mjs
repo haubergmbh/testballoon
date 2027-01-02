@@ -107,7 +107,7 @@ test('keyboard: skip the navigation, a new page starts at its heading', async ({
 
 test('keyboard: a dialog keeps the focus and gives it back', async ({ page }) => {
   await open(page, '/qa')
-  const start = page.getByRole('button', { name: 'Start test' })
+  const start = page.getByRole('button', { name: 'Set up test' })
   await start.press('Enter')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()

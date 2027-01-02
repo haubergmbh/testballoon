@@ -62,7 +62,7 @@ test('dashboard SPA mounts, tabs render, no JS errors', async ({ page }) => {
   // The QA section starts with its runs: the start button, the waiting test in the same list and the visible
   // timezone caption.
   await sidebar.getByRole('button', { name: 'QA', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Start test' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Set up test' })).toBeVisible()
   await expect(page.locator('.sqa-run-row')).toHaveCount(1)
   await expect(page.locator('.sqa-run-row').getByRole('button', { name: 'Stop' })).toBeVisible()
   await expect(page.getByText(/^Times in /)).toBeVisible()
@@ -70,7 +70,7 @@ test('dashboard SPA mounts, tabs render, no JS errors', async ({ page }) => {
   // Every product starts its own runs.
   for (const name of ['Load test', 'Security', 'Accessibility', 'SEO & Speed']) {
     await sidebar.getByRole('button', { name, exact: true }).click()
-    await expect(page.getByRole('button', { name: /^Start (test|the first test)$/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Set up test' })).toBeVisible()
   }
   await sidebar.getByRole('button', { name: 'QA', exact: true }).click()
 
@@ -233,11 +233,11 @@ test('last run: the result takes the place of the runs, an older run stands in t
 
   for (const path of ['accessibility', 'accessibility/runs/run-aaa', 'accessibility/compare', 'accessibility/reports', 'accessibility/settings', 'qa/tests']) {
     await page.goto(BASE + path, { waitUntil: 'load' })
-    await expect(page.locator('.sqa-area-head').getByRole('button', { name: 'Start test' })).toBeVisible()
+    await expect(page.locator('.sqa-area-head').getByRole('button', { name: 'Set up test' })).toBeVisible()
   }
   await page.goto(BASE + 'monitoring', { waitUntil: 'load' })
   await expect(page.locator('.sqa-area-head')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start test' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Set up test' })).toHaveCount(0)
 })
 
 // Every section and every run has its own address (routes.js): links, reload and the back button work.
@@ -318,7 +318,7 @@ test('without a proven domain every section shows one note and grey start button
   await page.route('**/api/runner/jobs*', (route) => route.fulfill({ json: { jobs: [] } }))
   await pinEnglish(page)
   const note = page.locator('.sqa-nodomain')
-  const start = page.locator('.sqa-area-head').getByRole('button', { name: 'Start test' })
+  const start = page.locator('.sqa-area-head').getByRole('button', { name: 'Set up test' })
   const none = page.getByRole('heading', { name: /No run yet/ })
   for (const path of ['qa', 'loadtest', 'security', 'accessibility', 'seo']) {
     targets = []
@@ -1315,7 +1315,7 @@ test('load test: values are chosen at the start and shown with the results', asy
   })
   await page.route('**/api/run/status', (route) => route.fulfill({ json: { task_status: 'queued', terminal: false, ok: false } }))
   await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   const start = dialog.getByRole('button', { name: 'Start load test' })
   const next = dialog.getByRole('button', { name: 'Next' })
@@ -1498,7 +1498,7 @@ test('own runner: a section starts its run on the local runner', async ({ page }
   await page.route('**/api/run/status', (route) => route.fulfill({ json: { task_status: 'running', terminal: false, ok: false } }))
   await pinEnglish(page)
   await page.goto(BASE + 'accessibility', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('Domain')).toHaveValue('app.example.com')
   await expect(dialog.getByLabel('Path')).toHaveValue('/')
@@ -1552,7 +1552,7 @@ test('own runner: a small load test with fixed limits, live curves, a map once t
     }),
   )
   await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('credit')).toHaveCount(0)
   await dialog.getByLabel('Users (3 to 100)').fill('101')
@@ -1596,7 +1596,7 @@ test('own runner: a run without domain proof opens the proof on the domains page
   await page.route('**/api/run/start', (route) => route.fulfill({ json: { status: 'rejected', reason: 'ownership_unverified' } }))
   await pinEnglish(page)
   await page.goto(BASE + 'seo', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   await page.getByRole('dialog').getByLabel('Domain').selectOption('Other address…')
   await page.getByRole('dialog').getByLabel('URL (https)').fill('https://new.example.com/')
   await page.getByRole('dialog').getByRole('button', { name: 'Start run' }).click()
@@ -1918,7 +1918,7 @@ test('start dialog: the tests of the core and of a plugin in one choice', async 
     await route.fulfill({ response, json: { ...(await response.json()), managed: true } })
   })
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
-  await page.getByRole('button', { name: /^Start (test|the first test)$/ }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('radio', { name: /^Standard test/ })).toBeChecked()
   await dialog.getByRole('radio', { name: /^Saved test/ }).check()
@@ -2033,7 +2033,7 @@ test('QA section: without saved tests the start dialog leads to the templates (O
   await pinEnglish(page)
   await page.route('**/api/spec/list', (route) => route.fulfill({ json: { specs: [] } }))
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('No saved tests yet. Create one first')
   await expect(dialog.getByRole('button', { name: 'Start', exact: true })).toHaveCount(0)
@@ -2074,7 +2074,7 @@ test('QA section: a test saved from a template is chosen at the next start witho
     return route.fulfill({ json: { status: 'ok' } })
   })
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
-  const start = page.getByRole('button', { name: 'Start test' })
+  const start = page.getByRole('button', { name: 'Set up test' })
   const dialog = page.getByRole('dialog')
   const choice = dialog.getByLabel('Saved test')
   await start.click()
@@ -3024,7 +3024,7 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   await expect(live.getByText('Each line stands for one source, at most 5 per location.')).toBeVisible()
 
   const dialog = page.getByRole('dialog')
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   await dialog.getByRole('button', { name: 'Next' }).click()
   await expect(dialog.getByLabel('Start without load test minutes')).toBeChecked()
   await expect(dialog.getByText(/uses at most/)).toHaveCount(0)
@@ -3033,7 +3033,7 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   await dialog.getByRole('button', { name: 'Start load test' }).click()
   await expect(page.getByText(/used up for now. The next one is possible from .*2026/)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   await dialog.getByRole('button', { name: 'Next' }).click()
   const more = dialog.getByRole('button', { name: 'One source more in Nuremberg' })
   await more.click()
@@ -3085,7 +3085,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
     return route.fulfill({ json: { status: 'rejected', reason: 'many_sources' } })
   })
   await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('Users (3–4500)')).toBeVisible()
   await expect(dialog.getByLabel('Duration (s, 60–1200)')).toBeVisible()
@@ -3360,7 +3360,7 @@ for (const [name, width] of [
     expect(places[1].place.lon).toBeLessThan(-40)
     expect(places[2].place).toBe(null)
 
-    await page.getByRole('button', { name: 'Start test' }).click()
+    await page.getByRole('button', { name: 'Set up test' }).click()
     const dialog = page.getByRole('dialog')
     const zone = (label) => dialog.getByRole('checkbox', { name: label })
     await dialog.getByRole('button', { name: 'Next' }).click()
@@ -3381,7 +3381,7 @@ for (const [name, width] of [
     let state = 'queued'
     await page.route('**/api/run/start', (route) => route.fulfill({ json: { status: 'queued', task_uuid: 'load-live', kind: 'performance' } }))
     await page.route('**/api/run/status', (route) => route.fulfill({ json: { task_status: state, terminal: false } }))
-    await page.getByRole('button', { name: 'Start test' }).click()
+    await page.getByRole('button', { name: 'Set up test' }).click()
     await toStart(dialog)
     await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()
     await dialog.getByRole('button', { name: 'Start load test' }).click()
@@ -3756,13 +3756,13 @@ test('an account with rights in two areas sees only those, and buttons only wher
   await expect(page.getByRole('button', { name: 'Run full suite' })).toHaveCount(0)
   await sidebar.getByRole('button', { name: 'Accessibility', exact: true }).click()
   await expect(page.locator('.sqa-run-row').first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start test' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Set up test' })).toHaveCount(0)
   await openRowMenu(page.locator('.sqa-run-row').first())
   await expect(page.getByRole('button', { name: 'Export CSV' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Hide', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await sidebar.getByRole('button', { name: 'QA', exact: true }).click()
-  await expect(page.getByRole('button', { name: /^Start (test|the first test)$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Set up test' })).toBeVisible()
   // Saved tests: start and export, changing them is for admins.
   await sidebar.getByRole('button', { name: 'Tests', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Run — Login flow' })).toBeVisible()
@@ -3812,14 +3812,14 @@ test('open source: pages and one account for the tests, and what the paired webs
   // The start dialogs offer the entered pages.
   await page.goto(BASE + 'accessibility', { waitUntil: 'load' })
   await expect(page.locator('.sqa-run-row').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Also check the entered pages (1)').uncheck() // on by default
   let start = page.waitForRequest('**/api/run/start')
   await dialog.getByRole('button', { name: 'Start', exact: false }).click()
   expect((await start).postDataJSON()).toEqual({ kind: 'accessibility', target_url: 'https://app.example.com/', pages: false })
   await page.goto(BASE + 'qa', { waitUntil: 'load' })
-  await page.getByRole('button', { name: /^Start (test|the first test)$/ }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   await dialog.getByRole('radio', { name: /^Page list/ }).check()
   start = page.waitForRequest('**/api/run/start')
   await dialog.getByRole('button', { name: 'Start', exact: false }).click()
@@ -3968,7 +3968,7 @@ test('with several domains: every start dialog offers them and the run goes to t
   const dialog = page.getByRole('dialog')
   for (const path of ['security', 'accessibility', 'seo', 'loadtest', 'qa']) {
     await page.goto(BASE + path, { waitUntil: 'load' })
-    await page.getByRole('button', { name: /^Start (test|the first test)$/ }).click()
+    await page.getByRole('button', { name: 'Set up test' }).click()
     await expect(dialog.getByLabel('Domain')).toHaveValue('t1')
     await dialog.getByLabel('Domain').selectOption('t2')
     if (path === 'loadtest') await toStart(dialog)
@@ -4074,7 +4074,7 @@ test('SEO & speed over several pages: the weakest page first, one item per cause
   await expect(page.locator('.sqa-result').getByText('Images are too large')).toHaveCount(1)
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/seo.png', fullPage: true })
   await page.getByRole('button', { name: 'All runs' }).click()
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   await expect(page.getByRole('dialog')).toContainText('Up to 10 pages are checked')
   await expect(page.getByRole('dialog')).toContainText('up to 5 min. The test goes 2 links deep at most. Left out: /old/*.')
   if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/start.png' })
@@ -4320,7 +4320,7 @@ for (const cloud of [true, false]) {
       return route.fulfill({ json: { status: 'rejected', reason: 'duplicate' } })
     })
     await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
-    await page.getByRole('button', { name: 'Start test' }).click()
+    await page.getByRole('button', { name: 'Set up test' }).click()
     const dialog = page.getByRole('dialog')
     const start = dialog.getByRole('button', { name: 'Start load test' })
     const agree = dialog.getByRole('checkbox', { name: /^I own this website/ })
@@ -4614,7 +4614,7 @@ test('page list without a page on the chosen domain: only the start page is chec
     route.fulfill({ json: { file: 'x.txt', targets: [proven('shop.example.com'), proven('app.example.com')] } }),
   )
   await page.goto(BASE + 'qa')
-  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Set up test' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('radio', { name: /^Page list/ }).check()
   const go = dialog.locator('button[type=submit]')
