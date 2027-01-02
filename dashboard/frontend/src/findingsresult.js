@@ -22,6 +22,17 @@ function axePlaces(detail) {
   return m ? m[1].split(' | ').filter(Boolean) : []
 }
 
+// The protective headers a finding names, as they are written in a server configuration.
+const HEADER =
+  /\b(?:referrer|permissions|content-security|cross-origin-(?:embedder|opener|resource))[- ]policy\b|\b(?:x-permitted-cross-domain-policies|strict-transport-security|x-frame-options|x-content-type-options)\b/gi
+const headerNames = (f) =>
+  (`${f.name} ${f.detail || ''}`.match(HEADER) || []).map((h) =>
+    h
+      .toLowerCase()
+      .replace(/ /g, '-')
+      .replace(/(^|-)[a-z]/g, (c) => c.toUpperCase()),
+  )
+
 // One item per cause: the same finding on many pages is one thing to fix.
 export function groupFindings(findings, texts) {
   const groups = new Map()
@@ -46,6 +57,7 @@ export function groupFindings(findings, texts) {
     g.ids.push(f.id)
     if (f.url) g.pages.add(f.url)
     if (f.tool === 'axe') for (const p of axePlaces(f.detail)) g.places.add(p)
+    if (text && text.namesHeaders) for (const h of headerNames(f)) g.places.add(h)
     g.tech.add([f.tool, f.name, ref].filter(Boolean).join(' · '))
     groups.set(key, g)
   }
@@ -60,7 +72,7 @@ export function groupFindings(findings, texts) {
         state: STATE[level],
         pages: pages.slice(0, MAX_PAGES),
         morePages: Math.max(0, pages.length - MAX_PAGES),
-        places: [...g.places].slice(0, MAX_PLACES),
+        places: g.text && g.text.namesHeaders ? [...g.places].sort() : [...g.places].slice(0, MAX_PLACES),
         tech: [...g.tech],
       }
     })

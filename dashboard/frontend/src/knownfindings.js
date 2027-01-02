@@ -140,6 +140,7 @@ export const SECURITY_FINDINGS = [
   {
     id: 'additional-protective-headers-are-missing',
     who: 'host',
+    namesHeaders: true, // the advice speaks of the headers, so the result lists them
     names: [
       'referrer-policy missing',
       'permissions-policy missing',
@@ -173,7 +174,7 @@ export const SECURITY_FINDINGS = [
   },
   { id: 'pages-may-be-cached', who: 'host', names: ['re-examine cache-control directives', 'retrieved from cache', 'storable*', 'non-storable content'] },
   // Nuclei also lists what it merely recognised. Without an own text that reads like a weakness.
-  { id: 'certificate-and-encryption-details', who: 'host', names: ['tls-version', 'ssl-dns-names', 'detect-ssl-issuer', 'wildcard-tls'] },
+  { id: 'certificate-and-encryption-details', who: 'host', names: ['tls-version', 'ssl-dns-names', 'ssl-issuer', 'wildcard-tls'] },
   {
     id: 'technology-can-be-recognised',
     who: 'dev',
