@@ -1,5 +1,5 @@
 {
-  "trig.start": "Start test",
+  "trig.start": "Set up test",
   "trig.needDomain": "Confirm a domain first, then you can start tests.",
   "trig.confirmTitle": "Start a test run",
   "trig.confirmLoadTitle": "Start a load test",

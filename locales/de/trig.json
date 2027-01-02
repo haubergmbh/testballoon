@@ -1,5 +1,5 @@
 {
-  "trig.start": "Test starten",
+  "trig.start": "Test einrichten",
   "trig.needDomain": "Bestätige zuerst eine Domain, dann kannst du Tests starten.",
   "trig.confirmTitle": "Testlauf starten",
   "trig.confirmLoadTitle": "Lasttest starten",
