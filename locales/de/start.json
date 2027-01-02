@@ -10,5 +10,10 @@
   "start.checkText": "Startseite und deine Seitenliste",
   "start.basecheck": "Basis-Check",
   "start.basecheckText": "Schonend, ohne Angriffsversuche",
-  "start.which": "Welcher Test?"
+  "start.which": "Welcher Test?",
+  "start.shots": "Mit Bildern",
+  "start.noShots": "Ohne Bilder",
+  "start.withShots": "Mit Screenshots",
+  "start.withShotsText": "Ein Bild je Seite.",
+  "start.onlyLoad": "Geprüft wird nur, ob die Seiten laden."
 }

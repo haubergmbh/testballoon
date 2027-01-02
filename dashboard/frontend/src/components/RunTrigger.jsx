@@ -232,9 +232,14 @@ export function useRunTrigger({
 
   const cancel = () => setPending(null)
   // option: what was chosen in a section with several things to start, null = only the kind of the button.
-  const site = pending?.targetUuid || targetUuid || '' // an earlier run started again keeps its website, not the one in view
+  // The website of a start: an earlier run started again and a saved test keep theirs, everything else runs on the one chosen on the page.
+  const kept = Boolean(pending && (pending.again || pending.pick || pending.spec))
+  const where = (kept && siteOf(pending.target)) || pending?.view || ''
+  const current = targets.find((x) => (pending?.targetUuid ? x.uuid === pending.targetUuid : x.domain === where))
+  const site = current?.uuid || pending?.targetUuid || targetUuid || ''
+  const offered = current ? [current] : targets // a choice only while no website is chosen
   const dialog = (option, chooser) => {
-    const p = { ...pending, targets, targetUuid: site, chooser, ...(option || {}), target: option?.domain || pending.target }
+    const p = { ...pending, view: where, targets: offered, targetUuid: site, chooser, ...(option || {}), target: option?.domain || pending.target }
     const confirm = (load, target) => confirmRun(load, target, option)
     if (p.Form) return <p.Form pending={p} onConfirm={confirm} onCancel={cancel} />
     if (local && !p.send) {
@@ -269,16 +274,9 @@ export function useRunTrigger({
       )
     }
     if (p.kind === 'performance')
-      return <LoadRunModal pending={p} chooser={chooser} targets={targets} targetUuid={targetUuid} credit={credit} onConfirm={confirm} onCancel={cancel} />
+      return <LoadRunModal pending={p} chooser={chooser} targets={offered} targetUuid={site} credit={credit} onConfirm={confirm} onCancel={cancel} />
     return (
-      <ConfirmModal
-        pending={p}
-        chooser={chooser}
-        targets={targets}
-        targetUuid={targetUuid}
-        onConfirm={(target) => confirm(undefined, target)}
-        onCancel={cancel}
-      />
+      <ConfirmModal pending={p} chooser={chooser} targets={offered} targetUuid={site} onConfirm={(target) => confirm(undefined, target)} onCancel={cancel} />
     )
   }
   const ui = (
@@ -290,7 +288,7 @@ export function useRunTrigger({
             local={local}
             targetUuid={site}
             domain={pending.target}
-            view={pending.pick ? siteOf(pending.target) : pending.view}
+            view={where}
             pick={pending.pick}
             lists={Boolean(onAddPages)}
           >

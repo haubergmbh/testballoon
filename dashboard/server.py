@@ -1217,7 +1217,7 @@ def queue_run(body, userid, verified=None, area=None):
         if managed() or not domain:
             raise runnerq.JobError("no_pages")
         pages = list(dict.fromkeys([f"https://{domain}/", *pages]))[: pagelib.MAX_PAGES]  # the start page always belongs to the list
-        params = {"suite": "scope", "urls": pages, "max_urls": len(pages), "capture": True, **page_login(body.get("cred"))}
+        params = {"suite": "scope", "urls": pages, "max_urls": len(pages), "capture": body.get("shots") is not False, **page_login(body.get("cred"))}
         params["limit_s"] = min(36000, pagelib.timeout("qa", params, RUNNER_TIMEOUT_S))
     elif kind == "qa":
         rec = _speclib(speclib.get_spec, str(body.get("spec_uuid") or ""))

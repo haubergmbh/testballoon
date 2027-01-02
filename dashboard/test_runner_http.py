@@ -689,6 +689,8 @@ def test_07d2_entered_pages_in_every_section():
         assert job["params"]["app"] == "moodle" and "pw-456" not in json.dumps(job["params"])
         assert (job["identity"]["identities"][0]["username"], job["identity"]["identities"][0]["password"]) == ("t2@x", "pw-456")
         assert "app" not in claimed({"kind": "qa", "suite": "pages", "cred": ""})["params"]
+        assert claimed({"kind": "qa", "suite": "pages"})["params"]["capture"] is True
+        assert claimed({"kind": "qa", "suite": "pages", "shots": False})["params"]["capture"] is False
         job = claimed({"kind": "accessibility"})  # opens the entered pages with the account too
         assert job["params"]["app"] == "moodle" and job["identity"]["identities"][0]["password"] == "pw-456"
         assert "identity" not in claimed({"kind": "accessibility", "pages": False}) and "identity" not in claimed({"kind": "lighthouse"})

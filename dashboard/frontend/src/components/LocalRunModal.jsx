@@ -75,9 +75,11 @@ export default function LocalRunModal({
   const others = (specs || []).length - fitting.length
   const fits = !qa || !specs || picked === PAGES || fitting.some((s) => s.uuid === picked)
   const spec = only === 'pages' ? PAGES : fits ? picked : ''
+  const saved = spec !== PAGES && fitting.find((s) => s.uuid === spec)
   const [pages, setPages] = useState([]) // entered by the user, of every domain
   const [pagesRead, setPagesRead] = useState(false)
   const [withPages, setWithPages] = useState(true)
+  const [withShots, setWithShots] = useState(pending.pick?.shots !== false)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -156,7 +158,7 @@ export default function LocalRunModal({
     const values = cloud ? loadPayload({ ...load, path: pathOf(url.trim()), plan }) : { threads: Number(load.threads), duration: Number(load.duration) }
     onConfirm(
       url.trim(),
-      !qa ? (isLoad || withPages ? {} : { pages: false }) : spec === PAGES ? { suite: PAGES } : { spec_uuid: spec },
+      !qa ? (isLoad || withPages ? {} : { pages: false }) : spec === PAGES ? { suite: PAGES, ...(withShots ? {} : { shots: false }) } : { spec_uuid: spec },
       isLoad ? values : undefined,
     )
   }
@@ -187,6 +189,25 @@ export default function LocalRunModal({
                 </select>
                 <div className="small sqa-muted mt-1" role="status">
                   {noFit ? t('run.noSpecsSite', { domain: site }) : others > 0 && t('tests.others', { n: others })}
+                </div>
+                {saved && <div className="small sqa-muted">{t(saved.screenshots === false ? 'start.noShots' : 'start.shots')}</div>}
+              </div>
+            )}
+            {qa && spec === PAGES && (
+              <div className="form-check mt-2">
+                <input
+                  id="lr-shots"
+                  type="checkbox"
+                  className="form-check-input"
+                  checked={withShots}
+                  aria-describedby="lr-shots-text"
+                  onChange={(e) => setWithShots(e.target.checked)}
+                />
+                <label className="form-check-label" htmlFor="lr-shots">
+                  {t('start.withShots')}
+                </label>
+                <div id="lr-shots-text" className="small sqa-muted">
+                  {t(withShots ? 'start.withShotsText' : 'start.onlyLoad')}
                 </div>
               </div>
             )}

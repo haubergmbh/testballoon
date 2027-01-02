@@ -84,8 +84,11 @@ export default function StartOptions({ section, local, targetUuid, domain, view,
     () =>
       data
         ? [
-            ...ownOptions({ section, local, lists, ...data, site: siteOf(domain || view), spec, setSpec, t }),
-            ...Object.entries(extra).flatMap(([plugin, list]) => list.map((o) => ({ ...o, key: `${plugin}-${o.key}` }))),
+            ...ownOptions({ section, local, lists, ...data, site: view || siteOf(domain), spec, setSpec, t }),
+            ...Object.entries(extra).flatMap(([plugin, list]) =>
+              // a test of another website never starts from here
+              list.filter((o) => !view || !o.domain || siteOf(o.domain) === view).map((o) => ({ ...o, key: `${plugin}-${o.key}` })),
+            ),
           ]
         : [],
     [data, section, local, lists, domain, view, spec, extra, t],

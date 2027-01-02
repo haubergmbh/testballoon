@@ -68,6 +68,7 @@ export function register(ui) {
                   label: 'Example run',
                   send: () => ui.api.post('/api/example/notes', { note: 'started' }),
                 },
+                { key: 'other', title: 'Example elsewhere', text: 'Of another website', domain: 'elsewhere.example.org', send: () => null },
               ]
             : [],
         ),
