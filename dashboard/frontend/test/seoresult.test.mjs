@@ -155,6 +155,16 @@ test('findings: sorted by effect; metrics are not repeated as findings', () => {
   )
 })
 
+test('general speed advice is only a note while the page is fast', () => {
+  const state = (performance, over) =>
+    seoResult(run({}, { scores: { performance }, pages: [{ url: 'https://x.example/b', scores: { performance: 40 } }] }), [
+      audit('document-latency-insight', over),
+    ]).items[0].state
+  assert.deepEqual([state(100), state(89)], ['info', 'warn'])
+  assert.equal(state(100, { detail: 'Latency (save ~900ms)' }), 'warn', 'a noticeable saving still counts')
+  assert.equal(state(100, { url: 'https://x.example/b' }), 'warn', 'the page it was found on decides')
+})
+
 test('own limits (budgets) stay apart from the light of the value', () => {
   const res = seoResult(run(), [{ id: 1, severity: 'medium', reference: 'score:performance', detail: 'x', name: 'x' }])
   assert.equal(res.items[0].kind, 'limit')

@@ -74,6 +74,18 @@ test('a scan is judged by the findings that still count', () => {
   )
 })
 
+test('a scan counts causes, like the list of its findings', () => {
+  const found = ['tls-version', 'ssl-dns-names', 'ssl-issuer', 'tech-detect'].map((reference) => ({
+    name: reference,
+    reference,
+    severity: 'info',
+    url: U,
+    tool: 'nuclei',
+  }))
+  const [row] = rows('security', [{ name: 'nuclei', state: 'ok' }], [...found, found[0]])
+  assert.equal(row.result, '2 Befunde')
+})
+
 test('one sentence says what was tested', () => {
   const text = (run, stored) => testedText(run, checksOf(run, stored, []), t)
   for (const suite of ['smoke', 'e2e', 'custom', 'scope', 'accessibility', 'basecheck', 'security'])

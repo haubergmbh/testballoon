@@ -1,5 +1,5 @@
 // The Lighthouse audits of the SEO & speed section that have a plain explanation: texts audit.<id>.title, .why, .todo.
-// who: self = in the CMS, dev = development, host = hosting. warn = worth doing, blocks = the part it turns red.
+// who: self = in the CMS, dev = development, host = hosting. warn = worth doing, speed = only while the page is not fast yet, blocks = the part it turns red.
 // An audit without an entry keeps Lighthouse's own title.
 export const AUDITS = {
   'is-crawlable': { who: 'self', blocks: 'seo' },
@@ -24,20 +24,20 @@ export const AUDITS = {
   'image-size-responsive': { who: 'self' },
   'geolocation-on-start': { who: 'dev', warn: true },
   'notification-on-start': { who: 'dev', warn: true },
-  'server-response-time': { who: 'host', warn: true },
-  'document-latency-insight': { who: 'host', warn: true },
-  redirects: { who: 'dev', warn: true },
-  'image-delivery-insight': { who: 'self', warn: true },
-  'total-byte-weight': { who: 'self', warn: true },
-  'render-blocking-insight': { who: 'dev', warn: true },
+  'server-response-time': { who: 'host', warn: true, speed: true },
+  'document-latency-insight': { who: 'host', warn: true, speed: true },
+  redirects: { who: 'dev', warn: true, speed: true },
+  'image-delivery-insight': { who: 'self', warn: true, speed: true },
+  'total-byte-weight': { who: 'self', warn: true, speed: true },
+  'render-blocking-insight': { who: 'dev', warn: true, speed: true },
   'unused-javascript': { who: 'dev' },
   'unused-css-rules': { who: 'dev' },
   'unminified-javascript': { who: 'dev' },
   'unminified-css': { who: 'dev' },
-  'bootup-time': { who: 'dev', warn: true },
+  'bootup-time': { who: 'dev', warn: true, speed: true },
   'mainthread-work-breakdown': { who: 'dev' },
   'unsized-images': { who: 'dev' },
-  'cls-culprits-insight': { who: 'dev', warn: true },
+  'cls-culprits-insight': { who: 'dev', warn: true, speed: true },
   'cache-insight': { who: 'host' },
   'modern-http-insight': { who: 'host' },
   'font-display-insight': { who: 'dev' },

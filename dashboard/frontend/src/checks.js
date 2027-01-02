@@ -1,6 +1,8 @@
 // What a run checked, one entry per check: stored by the ingest as {name, url, role, device, state, ms, found, rules,
 // note, steps}. Pure: turns them into the rows CheckList draws and into the sentence that says what was tested.
 import { PARTS, byNeed, pageStates } from './seoresult.js'
+import { groupFindings } from './findingsresult.js'
+import { A11Y_FINDINGS, SECURITY_FINDINGS } from './knownfindings.js'
 
 // How a state looks (Light) and which filter it belongs to, in the order of the filters.
 export const CHECK_STATES = { failed: 'down', flaky: 'warn', warn: 'warn', closed: 'info', skipped: 'unknown', ok: 'ok' }
@@ -86,7 +88,7 @@ function withFindings(check, suite, findings) {
     : mine.some((f) => f.severity === 'medium' || (check.finds && f.severity === 'low'))
       ? 'warn'
       : 'ok'
-  return { ...check, state, found: check.finds ? null : new Set(mine.map((f) => f.name)).size }
+  return { ...check, state, found: check.finds ? null : groupFindings(mine, suite === 'accessibility' ? A11Y_FINDINGS : SECURITY_FINDINGS).length } // causes, as listed below it
 }
 
 // null: this run brought no list, so nothing may be claimed about its checks.
