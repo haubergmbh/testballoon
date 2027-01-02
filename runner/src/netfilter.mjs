@@ -46,7 +46,7 @@ export function rules({ own, gateways, allowed, ports, dns }) {
   out.push('oif "lo" accept', 'ct state established,related accept')
   out.push('icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept')
   if (dns) each(dns, 'meta l4proto { tcp, udp } th dport 53 accept')
-  else out.push('meta l4proto { tcp, udp } th dport 53 accept')
+  out.push(`meta l4proto { tcp, udp } th dport 53 ${dns ? 'reject' : 'accept'}`)
   each(gateways, 'reject')
   each(own, `tcp dport { ${[...new Set(ports)].join(', ')} } accept`)
   each([...own, ...NEVER, ...NEVER6], 'reject')
