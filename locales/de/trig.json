@@ -49,8 +49,9 @@
   "trig.sourcesIn": "Quellen in {zone}",
   "trig.sourcesRange": "Möglich sind 1 bis {most} Quellen je Zone und zusammen höchstens {total}.",
   "trig.level.de": "Deutschland",
-  "trig.level.eu": "EU außerhalb von Deutschland",
+  "trig.level.eu": "EU (exkl. Deutschland)",
   "trig.level.world": "Weltweit außerhalb der EU",
+  "trig.zoneData": "Deine Einstellungen gehen nur an die von dir gewählten Standorte und an TestBalloon auf Servern von Hetzner in Deutschland.",
   "trig.cloud.hetzner": "Hetzner",
   "trig.cloud.scaleway": "Scaleway",
   "trig.cloud.bunny": "bunny.net",
@@ -83,10 +84,8 @@
   "trig.sumFrom": "Von",
   "trig.sumLoad": "{users}, {duration} Sekunden",
   "trig.sumLoadRamp": "{users}, {duration} Sekunden, Anlauf {rampup} Sekunden",
-  "trig.loadZoneNow": "startet gleich",
-  "trig.timeNow": "Startet gleich, Ergebnis nach etwa {n} min.",
   "trig.timeTotal": "Ergebnis voraussichtlich nach {least} bis {longest} min.",
-  "trig.timeLead": "In {zones} startet erst eine Quelle: {least} bis {longest} min Vorlauf ohne Kosten, danach {test} min Test. Alle Standorte beginnen gemeinsam.",
+  "trig.timeLead": "{least} bis {longest} min Vorlauf ohne Kosten, danach {test} min Test. Alle Standorte beginnen gemeinsam.",
   "trig.openRun": "Zum Lauf",
   "trig.topup": "Minuten kaufen"
 }

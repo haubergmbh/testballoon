@@ -2,7 +2,8 @@ import { project } from './worldmap.js'
 
 // The dashboard's own runner: always alone, on the map only where the user put it.
 export const LOCAL_ZONE = 'local'
-// Runner zones of a load test that have a name of our own, in their fixed order, same as ZONES in db/loadlib.py.
+// The engine says which zones there are and how they are called (learnZones), so a new one needs no new version. These are only
+// for an older engine and for earlier runs. In their fixed order, same as ZONES in db/loadlib.py.
 const OWN = {
   nbg1: ['hetzner', 'de', 49.45, 11.08],
   fsn1: ['hetzner', 'de', 50.48, 12.37],
@@ -19,6 +20,7 @@ const OWN = {
   bjnb: ['bunny', 'world', -26.2, 28.05],
   btyo: ['bunny', 'world', 35.69, 139.69],
   bsyd: ['bunny', 'world', -33.87, 151.21],
+  afra: ['aws', 'de', 50.11, 8.68],
   aiad: ['aws', 'world', 39.04, -77.49],
   asin: ['aws', 'world', 1.29, 103.85],
   asao: ['aws', 'world', -23.55, -46.63],
@@ -32,11 +34,17 @@ const PLACES = new Map(ZONES.map((z) => [z, { provider: OWN[z][0], level: OWN[z]
 // What a customer chooses by: Germany, the EU outside Germany, everywhere else.
 export const LEVELS = ['de', 'eu', 'world']
 
-// Zones this version does not know yet: the engine says cloud, level, place and names, a run keeps them (params.places).
-// rows: [{ zone, provider, level, lat, lon, names }].
-export function learnZones(rows) {
-  for (const { zone, provider, level, lat, lon, names } of rows || []) if (!Object.hasOwn(OWN, zone)) PLACES.set(zone, { provider, level, lat, lon, names })
+// What the engine says about zones; it goes before what this version knows. rows: [{ zone, provider, level, lat, lon, names }].
+// missing: only zones without a name so far, for what an earlier run kept (params.places).
+export function learnZones(rows, missing = false) {
+  for (const { zone, provider, level, lat, lon, names } of rows || []) {
+    if (missing && PLACES.has(zone)) continue
+    const said = Object.entries({ provider, level, names, ...(lat == null || lon == null ? {} : { lat, lon }) }).filter(([, v]) => v != null)
+    if (said.length) PLACES.set(zone, { ...PLACES.get(zone), ...Object.fromEntries(said) })
+  }
 }
+// { zone: place } as rows for learnZones().
+export const placeRows = (places) => Object.entries(places || {}).map(([zone, place]) => ({ zone, ...place }))
 const placeOf = (zone) => PLACES.get(zone) || {}
 export const cloudOf = (zone) => placeOf(zone).provider || 'hetzner'
 export const levelOf = (zone) => placeOf(zone).level || 'world'
@@ -63,14 +71,14 @@ export function zoneColors(zones) {
   return out
 }
 
+// Always with its provider: "Nuremberg (Hetzner)".
 export function zoneName(t, zone) {
-  if (zone === LOCAL_ZONE || ZONES.includes(zone)) return t('zone.' + zone)
-  const names = placeOf(zone).names || {}
-  return names[globalThis.document?.documentElement.lang] || names.en || zone
+  if (zone === LOCAL_ZONE) return t('zone.' + zone)
+  const { names = {}, provider } = placeOf(zone)
+  const name = names[globalThis.document?.documentElement.lang] || names.en || (ZONES.includes(zone) ? t('zone.' + zone) : zone)
+  return provider ? `${name} (${cloudName(t, provider)})` : name
 }
 
-// With country and provider, for the list of the chosen zones.
-export const zonePlace = (t, zone) => (ZONES.includes(zone) ? t('zone.place.' + zone) : zoneName(t, zone))
 // Name of a cloud; a new one under its own name.
 export const cloudName = (t, cloud) => (['hetzner', 'scaleway', 'bunny', 'aws'].includes(cloud) ? t('trig.cloud.' + cloud) : cloud)
 

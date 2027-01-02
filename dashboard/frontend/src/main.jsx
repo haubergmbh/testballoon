@@ -25,6 +25,7 @@ import { runAddress } from './site.js'
 import { sectionOf } from './routes.js'
 import { aiErrText } from './runerror.js'
 import { testLabel } from './runtests.js'
+import { learnZones, placeRows } from './zones.js'
 import AiProgress, { aiRunning } from './components/AiProgress.jsx'
 import Help, { FieldLabel } from './components/Help.jsx'
 import { AiSetup, AiText, AiVerdict } from './components/AiText.jsx'
@@ -36,6 +37,7 @@ async function bootPlugins() {
   if (!res.ok) return
   const config = await res.json()
   setTimezone(config.timezone)
+  learnZones(placeRows(config.places))
   await loadPlugins(config.plugins, {
     React,
     api: request,

@@ -1876,6 +1876,7 @@ class Handler(TimedRequests, LoginRequests, SettingsRequests, AiRequests, SiteRe
                         "runner": runner_enabled(),
                         "ai": self._ai_ready(),
                         "timezone": self._timezone(),
+                        "places": self._places(),
                         "password_url": "/password" if local else "",
                         "account_email": self._local_email() if local else "",
                         "login_url": "/login" if local else CONTROL.login_url(),

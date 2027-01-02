@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../i18n.js'
-import { cloudSources, isSmall, leadTime, mostSources, roomIn, sourceCount, sourcesIn, sourcesNeeded, USERS_PER_SOURCE, zoneUsable } from '../loadtest.js'
-import { cloudName, LEVELS, levelOf, zoneColors, zoneName, zonePlace } from '../zones.js'
+import { cloudSources, isSmall, LEAD_TIME, mostSources, roomIn, sourceCount, sourcesIn, sourcesNeeded, USERS_PER_SOURCE, zoneUsable } from '../loadtest.js'
+import { cloudName, LEVELS, levelOf, zoneColors, zoneName } from '../zones.js'
 import { FieldLabel } from './Help.jsx'
 import { LoadCost } from './LoadConfirm.jsx'
 import LoadTimes from './LoadTimes.jsx'
@@ -48,7 +48,6 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
             const max = mostSources(choice, zone)
             const n = sourcesIn(form, zone)
             const name = zoneName(t, zone)
-            const [least, longest] = leadTime(choice, zone, n)
             const step = (by, label, icon, blocked) => (
               <button
                 type="button"
@@ -64,8 +63,8 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
               <li className="sqa-zonelist-row on" key={zone}>
                 <div className="sqa-zonelist-name">
                   <span className="sqa-zone-key" style={{ background: colors[zone] }} aria-hidden="true" />
-                  {zonePlace(t, zone)}
-                  <span className="d-block small sqa-muted"> {longest ? t('trig.loadZoneLater', { least, longest }) : t('trig.loadZoneNow')}</span>
+                  {name}
+                  <span className="d-block small sqa-muted"> {t('trig.loadZoneLater', { least: LEAD_TIME[0], longest: LEAD_TIME[1] })}</span>
                 </div>
                 {max > 1 && (
                   <div className="sqa-stepper" role="group" aria-label={t('trig.sourcesIn', { zone: name })}>
@@ -87,6 +86,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
           {t('trig.cloudFull', { cloud: cloudName(t, cloud), most: choice.providers[cloud] })}
         </p>
       ))}
+      <p className="small sqa-muted mb-2">{t('trig.zoneData')}</p>
       <div className="sqa-zonelist mb-2">
         {levels.map(({ level, own }) => (
           <div key={level} className="sqa-zonelist sqa-zonelist--cloud" role="group" aria-labelledby={'load-level-' + level}>
@@ -139,7 +139,7 @@ export default function ZoneChoice({ choice, form, errors, onChange, planKind, c
               {t('trig.loadSplit', { users: form.threads, sources: count, each: Math.floor(Number(form.threads) / count) })}
             </p>
           )}
-          <LoadTimes form={form} choice={choice} />
+          <LoadTimes form={form} />
           {isSmall(form, free, planKind) && (
             <div className="form-check mb-2">
               <input id="load-free" type="checkbox" className="form-check-input" checked={form.free} onChange={(e) => onChange('free', e.target.checked)} />

@@ -89,7 +89,7 @@ def _place(row):
     if type(lat) in (int, float) and type(lon) in (int, float) and abs(lat) <= 90 and abs(lon) <= 180:
         out.update(lat=lat, lon=lon)
     names = row.get("names") if isinstance(row.get("names"), dict) else {}
-    names = {k: v[:60] for k, v in names.items() if _LANG_RE.fullmatch(k) and isinstance(v, str) and v.strip()}
+    names = {k: v[:60] for k, v in names.items() if _LANG_RE.fullmatch(k) and isinstance(v, str) and v.strip() and v.isprintable()}
     return {**out, "names": names} if names else out
 
 
@@ -216,6 +216,7 @@ class Engine:
         # Our own ingest inside the Docker network, for the results we fetch.
         self.own_ingest = env.get("INGEST_URL", "http://ingest:8080").rstrip("/")
         self._waits = {}  # job uuid → (zones without a free server, state of each zone, open question), of the last poll
+        self._places = {}  # what of it is stored
         self._zones = {
             "at": 0.0,
             "zones": [],
@@ -371,7 +372,7 @@ class Engine:
         if not self.connected():
             return []
         if not 0 <= now - self._zones["at"] < ZONES_CACHE_S:
-            status, out = self.call("GET", "/v1/zones", timeout=5)
+            status, out = self.call("GET", "/v1/zones", token=(self._cloud() or {}).get("token", ""), timeout=5)  # names and places only with the key
             rows = out.get("zones") if status == 200 and isinstance(out.get("zones"), list) else []
             allowed = self._allowed(now)
 
@@ -403,7 +404,19 @@ class Engine:
                     if isinstance(z, dict) and z.get("load") and loadlib.is_zone(z.get("zone")) and (allowed is None or z["zone"] in allowed)
                 ],
             )
+            self._keep_places()
         return self._zones["zones"]
+
+    def _keep_places(self):
+        """Names and places stay known while the engine is away and after a zone is gone."""
+        places = {z["zone"]: {k: z[k] for k in PLACE_KEYS if k in z} for z in self._zones["zones"]}
+        places = {z: place for z, place in places.items() if place.get("names")}
+        if places and places != self._places:
+            try:
+                self._db(loadlib.save_zone_places, places)
+                self._places = places
+            except Exception:  # noqa: BLE001 - only names; the zones themselves are there
+                pass
 
     @staticmethod
     def _most_users(said):
@@ -491,9 +504,10 @@ class Engine:
             raise loadlib.LoadError("load_limit")
         params["ask"] = True  # someone is there to answer when a part of the servers does not start
         params.update(extra or {})
-        new = {z["zone"]: {k: z[k] for k in PLACE_KEYS if k in z} for z in zones if z["zone"] in params["zones"] and z["zone"] not in loadlib.ZONES}
+        new = {z["zone"]: {k: z[k] for k in PLACE_KEYS if k in z} for z in zones if z["zone"] in params["zones"]}
+        new = {z: place for z, place in new.items() if place}
         if new:
-            params["places"] = new  # the live view needs name and place of a zone this version does not know
+            params["places"] = new  # names and places go with the run, the zone may be gone one day
         if params["plan"]:
             rec = self._db(speclib.get_spec, params["plan"])
             if not rec or rec["kind"] not in speclib.LOAD_KINDS:

@@ -841,7 +841,7 @@ test('a stopped test opens later: why it ended and its log', async ({ page }) =>
   await expect(lines).toHaveCount(5)
   await expect(ended).toContainText('Load test · Checkout')
   await expect(lines.first()).toContainText('Test stopped')
-  await expect(lines.nth(1)).toContainText('USA (Ashburn)')
+  await expect(lines.nth(1)).toContainText('Ashburn, USA (Hetzner)')
   await expect(page.getByText('Trainer')).toHaveCount(0)
   await page.setViewportSize({ width: 390, height: 800 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -1330,17 +1330,17 @@ test('load test: values are chosen at the start and shown with the results', asy
   const zone = (name) => dialog.getByRole('checkbox', { name })
   await expect(zone('Nuremberg')).toBeChecked()
   const chosen = dialog.getByRole('list', { name: 'Chosen locations' })
-  await expect(chosen).toContainText('Germany, Nuremberg (Hetzner) starts right away')
-  await expect(dialog.getByText('Starts right away, result after about 2 min.')).toBeVisible()
+  await expect(chosen).toContainText('Nuremberg (Hetzner) starts after 3 to 10 minutes')
+  await expect(dialog.getByText('Result expected after 5 to 12 min.')).toBeVisible()
   await zone(/Nuremberg/).uncheck()
   await expect(next).toBeDisabled()
   await dialog.locator('.sqa-zonemap-zone', { hasText: 'USA' }).click() // the map chooses as well
-  await expect(zone('USA (Ashburn)')).toBeChecked()
-  await expect(chosen).toContainText('USA, Ashburn (Hetzner) starts after 3 to 10 minutes')
+  await expect(zone('Ashburn, USA (Hetzner)')).toBeChecked()
+  await expect(chosen).toContainText('Ashburn, USA (Hetzner) starts after 3 to 10 minutes')
   await expect(dialog.getByText('Result expected after 5 to 12 min.')).toBeVisible()
   await next.click()
   await expect(dialog.getByText('25 users, 90 seconds, ramp-up 10 seconds')).toBeVisible()
-  await expect(dialog.getByText('A source has to start in USA (Ashburn) first')).toBeVisible()
+  await expect(dialog.getByText(/3 to 10 min lead time at no cost/)).toBeVisible()
   await expect(start).toBeDisabled() // not confirmed yet
   await dialog.getByRole('button', { name: 'Test', exact: true }).click() // back to a step, the values stay
   await expect(dialog.getByLabel('Duration')).toHaveValue('90')
@@ -3015,7 +3015,7 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   })
   await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
   const live = page.getByRole('region', { name: 'Live view' })
-  await expect(live.getByRole('row', { name: /Nuremberg \(2 sources\) 20 120 20/ })).toBeVisible()
+  await expect(live.getByRole('row', { name: /Nuremberg \(Hetzner\) \(2 sources\) 20 120 20/ })).toBeVisible()
   await expect(live.getByRole('alert')).toContainText('probably blocks the address')
   await expect(live.locator('.sqa-map-arc')).toHaveCount(2)
   await expect(live.getByText('Each line stands for one source, at most 5 per location.')).toBeVisible()
@@ -3036,8 +3036,8 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   await more.click()
   await expect(more).toBeDisabled() // two are the most here
   await expect(dialog.getByRole('group', { name: 'Sources in Nuremberg' })).toContainText('2 sources')
-  await expect(dialog.getByRole('list', { name: 'Chosen locations' })).toContainText('Germany, Nuremberg (Hetzner) starts after 3 to 10 minutes') // one server runs, two are needed
-  await expect(dialog.getByRole('img', { name: 'World map, chosen locations: Nuremberg × 2' })).toBeVisible()
+  await expect(dialog.getByRole('list', { name: 'Chosen locations' })).toContainText('Nuremberg (Hetzner) starts after 3 to 10 minutes')
+  await expect(dialog.getByRole('img', { name: 'World map, chosen locations: Nuremberg (Hetzner) × 2' })).toBeVisible()
   await expect(dialog.getByLabel('Start without load test minutes')).toHaveCount(0)
   await dialog.getByRole('checkbox', { name: /USA/ }).check()
   await expect(dialog.getByRole('group', { name: /Sources in/ })).toHaveCount(1) // only one server in the USA
@@ -3102,14 +3102,15 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await germany.click()
   await expect(dialog.getByRole('checkbox', { name: /Frankfurt/ })).toHaveCount(0) // closed
   await germany.click()
-  await expect(dialog.getByRole('group', { name: 'EU outside Germany' }).getByRole('checkbox')).toHaveCount(2)
+  await expect(dialog.getByRole('group', { name: 'EU (excl. Germany)' }).getByRole('checkbox')).toHaveCount(2)
+  await expect(dialog.getByText(/^Your settings only go to the locations you choose/)).toBeVisible()
   await dialog.getByRole('checkbox', { name: /Frankfurt/ }).check()
   await more('Frankfurt')
   await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click() // on the map
   await more('Tokyo')
   const chosen = dialog.getByRole('list', { name: 'Chosen locations' })
   await expect(chosen.getByRole('listitem')).toHaveCount(3)
-  await expect(chosen).toContainText('Japan, Tokyo (bunny.net)')
+  await expect(chosen).toContainText('Tokyo (bunny.net)')
   await chosen.getByRole('button', { name: 'Remove Tokyo' }).click()
   await expect(chosen.getByRole('listitem')).toHaveCount(2)
   await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click()
@@ -3166,12 +3167,12 @@ test('load test: a waiting run names its reason and has a stop button', async ({
   await expect(lights).toContainText([
     /Order.*Accepted/,
     /Nuremberg.*Ready/,
-    /USA \(Ashburn\).*1 of 2 sources ready.*Source 1.*Ready.*Source 2.*Started, being prepared/,
+    /Ashburn, USA \(Hetzner\).*1 of 2 sources ready.*Source 1.*Ready.*Source 2.*Started, being prepared/,
     /Singapore.*Ready/,
     /Begins as soon as all are ready/,
   ])
   if (process.env.SHOTS) await live.screenshot({ path: `${process.env.SHOTS}/wait.png` })
-  await expect(page.locator('.sqa-run-row').getByText('Queued, waiting for: USA (Ashburn)')).toBeVisible()
+  await expect(page.locator('.sqa-run-row').getByText('Queued, waiting for: Ashburn, USA (Hetzner)')).toBeVisible()
   await expect(page.locator('.sqa-run-row').getByRole('button', { name: 'Stop' })).toBeVisible()
   await live.getByRole('button', { name: 'Stop' }).click()
   await expect(live.getByText('The load test is being stopped')).toBeVisible()
@@ -3223,7 +3224,7 @@ for (const [name, width] of [
     await expect(live.getByText('https://app.example.com/kurse')).toBeVisible()
     const ask = page.locator('[data-part=load-offer]')
     await expect(ask).toContainText(
-      'Missing: USA (Ashburn) (1 of 2 sources). With the rest you test with 40 users for at most 4 instead of 6 load test minutes.',
+      'Missing: Ashburn, USA (Hetzner) (1 of 2 sources). With the rest you test with 40 users for at most 4 instead of 6 load test minutes.',
     )
     await expect(page.locator('.sqa-run-row').getByText('Not all locations are ready: continue or stop?')).toBeVisible()
     await ask.getByRole('button', { name: 'Continue with the rest' }).click()
@@ -3322,7 +3323,7 @@ for (const [name, width] of [
     await page.goto(BASE + 'loadtest', { waitUntil: 'load' })
     const live = page.getByRole('region', { name: 'Live view' })
     await expect(live.getByText('The load test is running')).toBeVisible()
-    await expect(live.getByRole('img', { name: /World map.*Nuremberg: 10 users.*Singapore: 10 users/ })).toBeVisible()
+    await expect(live.getByRole('img', { name: /World map.*Nuremberg \(Hetzner\): 10 users.*Singapore \(Hetzner\): 10 users/ })).toBeVisible()
     await expect(live.getByText(/closest to the zone Nuremberg/)).toBeVisible()
     await expect(live.locator('canvas')).toHaveCount(4)
     await expect(live.getByRole('row', { name: /All zones 30 720 30/ })).toBeVisible()
@@ -3365,7 +3366,7 @@ for (const [name, width] of [
     await zone('Nuremberg').uncheck()
     await expect(dialog.getByRole('button', { name: 'Next' })).toBeDisabled()
     await zone('Nuremberg').check()
-    await zone('USA (Ashburn)').check()
+    await zone('Ashburn, USA (Hetzner)').check()
     await expect(dialog.getByText('at most 4 of 120 load test minutes')).toBeVisible()
     await toStart(dialog)
     await dialog.getByRole('checkbox', { name: /^I own this website/ }).check()

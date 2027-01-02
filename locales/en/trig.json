@@ -49,8 +49,9 @@
   "trig.sourcesIn": "Sources in {zone}",
   "trig.sourcesRange": "You can use 1 to {most} sources per zone and at most {total} in total.",
   "trig.level.de": "Germany",
-  "trig.level.eu": "EU outside Germany",
+  "trig.level.eu": "EU (excl. Germany)",
   "trig.level.world": "Worldwide outside the EU",
+  "trig.zoneData": "Your settings only go to the locations you choose and to TestBalloon on servers of Hetzner in Germany.",
   "trig.cloud.hetzner": "Hetzner",
   "trig.cloud.scaleway": "Scaleway",
   "trig.cloud.bunny": "bunny.net",
@@ -83,10 +84,8 @@
   "trig.sumFrom": "From",
   "trig.sumLoad": "{users}, {duration} seconds",
   "trig.sumLoadRamp": "{users}, {duration} seconds, ramp-up {rampup} seconds",
-  "trig.loadZoneNow": "starts right away",
-  "trig.timeNow": "Starts right away, result after about {n} min.",
   "trig.timeTotal": "Result expected after {least} to {longest} min.",
-  "trig.timeLead": "A source has to start in {zones} first: {least} to {longest} min lead time at no cost, then {test} min of testing. All locations begin together.",
+  "trig.timeLead": "{least} to {longest} min lead time at no cost, then {test} min of testing. All locations begin together.",
   "trig.openRun": "Go to the run",
   "trig.topup": "Buy minutes"
 }

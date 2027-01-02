@@ -6,7 +6,6 @@ import {
   atValues,
   fitsTarget,
   isSmall,
-  leadTime,
   loadBounds,
   loadErrors,
   loadMinutes,
@@ -65,13 +64,6 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   assert.deepEqual(loadErrors({ ...form, threads: 10, zones: ['btyo', 'atyo'], sources: { btyo: 3, atyo: 2 } }, three), [])
   assert.deepEqual(loadErrors({ ...form, threads: 10, zones: ['btyo', 'atyo'], sources: { atyo: 3 } }, three), ['cloud'])
   assert.deepEqual([roomIn({ ...form, sources: { nbg1: 3 } }, choice, 'ash'), roomIn({ ...form, sources: { nbg1: 3 } }, choice, 'btyo')], [0, 4])
-  assert.deepEqual(
-    [leadTime(choice, 'nbg1'), leadTime(choice, 'bfra')],
-    [
-      [3, 10],
-      [3, 10],
-    ],
-  )
   // The limit of the account, as part of what the server says.
   const limited = { ...choice, max_users: 500, max_minutes: 15 }
   assert.deepEqual(
@@ -89,26 +81,8 @@ test('three zones with three sources each at Hetzner and Bunny, 500 users per so
   assert.deepEqual(loadBounds({ ...choice, zones: [{ zone: 'nbg1', max_sources: 1 }] }).threads, [3, 500])
 })
 
-test('lead time: a new server where none runs or too few, the slowest zone decides', () => {
-  const choice = {
-    zones: [
-      { zone: 'nbg1', ready: true, sources_now: 1 },
-      { zone: 'ash', ready: false, on_demand: true },
-      { zone: 'sin', ready: true },
-    ],
-  }
-  assert.deepEqual(
-    [leadTime(choice, 'nbg1', 1), leadTime(choice, 'nbg1', 2), leadTime(choice, 'ash'), leadTime(choice, 'sin', 3)],
-    [
-      [0, 0],
-      [3, 10],
-      [3, 10],
-      [0, 0],
-    ],
-  )
-  const form = { threads: 10, duration: 90, zones: ['nbg1', 'ash'], sources: {} }
-  assert.deepEqual(runTimes(form, choice), { lead: [3, 10], test: 2, total: [5, 12], waitFor: ['ash'] })
-  assert.deepEqual(runTimes({ ...form, zones: ['nbg1'] }, choice), { lead: [0, 0], test: 2, total: [2, 2], waitFor: [] })
+test('lead time and end of the test', () => {
+  assert.deepEqual(runTimes({ duration: 90 }), { test: 2, total: [5, 12] })
 })
 
 test('mistakes belong to a step of the dialog', () => {
