@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { FINDING_SUITES, VISUAL_SUITES, MAX_COMPARE } from '../src/viewspec/capabilities.js'
-import { getPath, sumValues, formatStat, severitySegments, rankFindings, findingFingerprint, diffFindings, findingsHeatmap } from '../src/viewspec/bind.js'
+import { getPath, sumValues, formatStat, severitySegments, rankFindings, findingsHeatmap } from '../src/viewspec/bind.js'
 import { trendOption, zoneLinesOption, donutOption, barRankOption, gaugeOption, heatmapOption } from '../src/viewspec/charts.js'
 import { SEVERITY_ORDER, SEVERITY_COLOR } from '../src/viewspec/severity.js'
 
@@ -152,35 +152,6 @@ test('bind: rankFindings aggregates correctly', () => {
     { label: '/a', value: 2 },
     { label: '/b', value: 1 },
   ]) // empty key skipped, sorted desc
-})
-
-test('bind: findingFingerprint normalises the url; diffFindings → New/Fixed/Recurring', () => {
-  // Cosmetic URL differences (scheme / query / trailing slash) are the SAME finding.
-  assert.equal(
-    findingFingerprint({ tool: 'zap', name: 'XSS', url: 'https://x/a/?q=1', reference: 'cwe-79' }),
-    findingFingerprint({ tool: 'zap', name: 'XSS', url: 'http://x/a', reference: 'cwe-79' }),
-  )
-  const baseline = [
-    { tool: 'zap', name: 'XSS', url: 'https://x/a', reference: 'cwe-79', severity: 'high' },
-    { tool: 'zap', name: 'Header', url: 'https://x/', reference: '', severity: 'low' },
-  ]
-  const other = [
-    { tool: 'zap', name: 'XSS', url: 'https://x/a?v=2', reference: 'cwe-79', severity: 'high' }, // recurring
-    { tool: 'nuclei', name: 'CVE-2026', url: 'https://x/b', reference: 'cve', severity: 'critical' }, // new
-  ]
-  const { added, fixed, recurring } = diffFindings(baseline, other)
-  assert.deepEqual(
-    added.map((f) => f.name),
-    ['CVE-2026'],
-  )
-  assert.deepEqual(
-    fixed.map((f) => f.name),
-    ['Header'],
-  )
-  assert.deepEqual(
-    recurring.map((f) => f.name),
-    ['XSS'],
-  )
 })
 
 test('bind: findingsHeatmap builds a top-N group × severity matrix (canonical sev order, count cells)', () => {

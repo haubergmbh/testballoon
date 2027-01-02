@@ -61,5 +61,18 @@
   "cmp.empty": "No comparison saved yet. Click “New comparison” and select two to five runs.",
   "cmp.show": "Open comparison",
   "cmp.filter": "Filter comparisons…",
-  "cmp.runCount": "{n} runs"
+  "cmp.runCount": "{n} runs",
+  "cmp.pages": "on {n} pages",
+  "cmp.pagesWere": "on {n} instead of {old} pages",
+  "cmp.o.title": "At a glance",
+  "cmp.o.up": "Improved from “{a}” to “{b}”:",
+  "cmp.o.down": "Worse, from “{a}” to “{b}”:",
+  "cmp.o.same": "Still “{b}”:",
+  "cmp.o.sumFindings": "Findings: {f} fixed, {n} new.",
+  "cmp.o.sumTests": "Tests: {f} fixed, {n} newly broken.",
+  "cmp.o.curves": "Response time during the test (ms)",
+  "cmp.o.test": "Test",
+  "cmp.o.change": "Change",
+  "cmp.o.fixed": "fixed",
+  "cmp.o.broken": "newly broken"
 }

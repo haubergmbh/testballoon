@@ -140,6 +140,7 @@ async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} 
             step(seen.states[visitor.label], about)
             continue
           }
+          await page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {}) // what scripts add belongs to the page
           const results = await new AxeBuilder({ page }).withTags(tags).analyze()
           scanned++
           const ver = axeVersion(results)

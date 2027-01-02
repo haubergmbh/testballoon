@@ -7,7 +7,15 @@ import { SECTION_KEYS } from '../sectionlights.js'
 import { sectionOf } from '../routes.js'
 import { Light } from './ResultBlocks.jsx'
 
-// What the result page of its section says about a run (resultsections.js); null while the findings load.
+// What the result page of its section says about a run with these findings (resultsections.js).
+export function runView(run, findings, { t, lang }) {
+  const spec = RESULT_SECTIONS[SECTION_KEYS[sectionOf(run.suite)]]
+  if (!spec) return { state: 'unknown', headline: '', parts: [] }
+  const number = (v, digits = 0) => Number(v).toLocaleString(localeFor(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return spec.view(run, findings, { t, lang, number })
+}
+
+// The same with the findings loaded here; null while they load.
 // run: null gives null. rev changes when findings were hidden or shown again.
 export function useRunView(run, rev) {
   const { t, lang } = useLang()
@@ -29,11 +37,9 @@ export function useRunView(run, rev) {
   }, [id, rev])
 
   if (!run) return null
-  const spec = RESULT_SECTIONS[SECTION_KEYS[sectionOf(run.suite)]]
-  if (!spec) return { state: 'unknown', headline: '', parts: [] }
-  if (!loaded || loaded.id !== id) return null
-  const number = (v, digits = 0) => Number(v).toLocaleString(localeFor(lang), { minimumFractionDigits: digits, maximumFractionDigits: digits })
-  return spec.view(run, loaded.findings, { t, lang, number })
+  const ready = loaded && loaded.id === id
+  if (!ready && SECTION_KEYS[sectionOf(run.suite)]) return null
+  return runView(run, ready ? loaded.findings : null, { t, lang })
 }
 
 // Traffic light of one run, by the same rules as the result page of its section. headline: with the

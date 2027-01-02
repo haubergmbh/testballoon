@@ -13,6 +13,12 @@ import { isStopped, stoppedText } from './checks.js'
 
 const TERMS = { lcp_ms: 'LCP', tbt_ms: 'TBT', fcp_ms: 'FCP', si_ms: 'Speed Index', cls: 'CLS' }
 
+// reference of an own limit: score:<part> or metric:<value>
+function limitTitle(reference, t) {
+  const key = reference.split(':')[1]
+  return t('seo.limitTitle', { name: t((TERMS[key] ? 'seo.m.' : 'seo.part.') + key) })
+}
+
 function explained([, why, todo], who, t) {
   return [
     [t('res.why'), why],
@@ -41,8 +47,7 @@ function seoView(run, findings, { t, number }) {
   const texts = (item) => {
     if (item.kind === 'error') return [t('res.errorTitle'), t('res.errorWhy'), t('res.errorTodo')]
     if (item.kind === 'limit') {
-      const key = item.id.split(':')[1]
-      return [t('seo.limitTitle', { name: TERMS[key] ? t('seo.m.' + key) : partLabel(key) }), t('seo.limitWhy'), t('seo.limitTodo')]
+      return [limitTitle(item.id, t), t('seo.limitWhy'), t('seo.limitTodo')]
     }
     return item.audit ? explain(t, 'audit.' + item.id) : [item.finding.name]
   }
@@ -245,6 +250,12 @@ export function findingTitle(section, f, t) {
   const texts = { security: SECURITY_FINDINGS, accessibility: A11Y_FINDINGS }[section]
   const known = texts ? findText(texts, f) : null
   if (known) return t(`finding.${known.id}.title`)
+  const ref = String(f.reference || '')
+  if (texts || section === 'lighthouse') {
+    if (ref.startsWith('error:')) return t('res.errorTitle')
+    if (ref === 'scan-incomplete') return t('sec.incompleteTitle')
+  }
+  if (section === 'lighthouse' && /^(score|metric):/.test(ref)) return limitTitle(ref, t)
   return section === 'lighthouse' && Object.hasOwn(AUDITS, auditId(f)) ? t(`audit.${auditId(f)}.title`) : String(f.name || '').replace(/^Test failed: /, '')
 }
 

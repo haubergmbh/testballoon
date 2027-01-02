@@ -1617,6 +1617,75 @@ html {
   --bs-list-group-active-bg: var(--tb-primary);
   --bs-list-group-active-border-color: var(--tb-primary);
 }
+/* At a glance: two lights, one arrow between them, pairs of bars */
+.sqa-glance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+.sqa-glance-lights {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+}
+.sqa-glance-run {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 9.5rem;
+}
+.sqa-glance-arrow {
+  order: 1;
+  align-self: center;
+  font-size: 1.75rem;
+  color: var(--tb-muted);
+}
+.sqa-glance-run:nth-child(2) {
+  order: 2;
+}
+.sqa-glance-bars {
+  flex: 1 1 18rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.sqa-glance-bar {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) 4.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+.sqa-glance-bar > :last-child {
+  text-align: right;
+}
+.sqa-glance-track {
+  height: 1rem;
+  border-radius: 0.3rem;
+  background: var(--tb-tint);
+  overflow: hidden;
+}
+.sqa-glance-track i {
+  display: block;
+  height: 100%;
+  border-radius: 0.3rem;
+  background: var(--tb-scale-unknown);
+  print-color-adjust: exact;
+}
+.sqa-glance-track i[data-state='ok'] {
+  background: var(--tb-scale-ok);
+}
+.sqa-glance-track i[data-state='warn'] {
+  background: var(--tb-scale-warn);
+}
+.sqa-glance-track i[data-state='down'] {
+  background: var(--tb-scale-down);
+}
+.sqa-glance-dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
 .sqa-compare-result {
   display: flex;
   flex-wrap: wrap;
