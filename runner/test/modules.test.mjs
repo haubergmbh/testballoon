@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { checksOf as a11yChecks } from '../modules/a11y.mjs'
-import { certFindings, checksOf as baseChecks, headerFindings } from '../modules/basecheck.mjs'
+import { certFindings, checksOf as baseChecks, finalAnswer, headerFindings } from '../modules/basecheck.mjs'
 import { checksOf as qaChecks, onlyArea, reportToResult, specProblem } from '../modules/qa.mjs'
 import { MODULES } from '../modules/index.mjs'
 
@@ -63,6 +63,28 @@ test('basecheck: a hardened response is clean', () => {
     'permissions-policy': 'camera=()',
   })
   assert.deepEqual(headerFindings(U, h, ['sid=1; Secure; HttpOnly; SameSite=Lax']), [])
+})
+
+test('basecheck: the headers are those of the page behind a redirect, never of another website', async () => {
+  const answers = {
+    [U]: [303, { location: '/login/index.php', 'set-cookie': 'sid=1; Path=/' }],
+    [`${U}login/index.php`]: [200, { 'x-frame-options': 'sameorigin', 'set-cookie': 'sid=2; Secure; Path=/' }],
+    [`${U}away`]: [302, { location: 'https://other.example.org/', 'x-frame-options': 'deny' }],
+    [`${U}loop`]: [302, { location: '/loop' }],
+  }
+  const asked = []
+  const get = async (url) => {
+    asked.push(url)
+    const [status, headers] = answers[url]
+    return new Response(null, { status, headers })
+  }
+  const start = await finalAnswer(U, get)
+  assert.equal(start.headers.get('x-frame-options'), 'sameorigin')
+  assert.deepEqual(start.cookies, ['sid=2; Secure; Path=/'])
+  assert.equal((await finalAnswer(`${U}away`, get)).headers.get('x-frame-options'), 'deny')
+  assert.deepEqual(asked, [U, `${U}login/index.php`, `${U}away`])
+  await finalAnswer(`${U}loop`, get)
+  assert.equal(asked.length, 9)
 })
 
 test('basecheck: certificate expiry', () => {

@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 import { AxeBuilder } from '@axe-core/playwright'
 import { axeShapeOk, axeVersion, normaliseViolations, pageErrorFinding } from '../lib/axe-shape.mjs'
 import { findPages, MAX_FOUND } from '../lib/find-pages.mjs'
-import { maskSecret, RECIPES, roleSessions, rolesProblem, saveSessions, secretsOf, usableIdentities } from '../lib/login.mjs'
+import { maskSecret, RECIPES, roleSessions, rolesProblem, saveSessions, secretsOf, signOut, usableIdentities } from '../lib/login.mjs'
 import { depthProblem, excludeProblem } from '../lib/page-rules.mjs'
 import { stateOf } from '../lib/page-state.mjs'
 import { NO_STOP } from '../lib/stop.mjs'
@@ -65,7 +65,7 @@ export function checksOf(pages, byRole, queued = []) {
 
 // Three forms: public pages only; params.app with a login: the given pages with that account, everything else as a guest;
 // params.roles: only the given pages, once per role.
-async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} }) {
+async function check({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} }) {
   const start = Date.now()
   const { preset, urls = [], roles, app = '', max_urls: most, max_depth: depth = 0, exclude = [], limit_s: limit } = job.params
   const deadline = limit ? start + (limit - UPLOAD_S) * 1000 : Infinity
@@ -223,6 +223,14 @@ async function run({ job, workdir, outDir, log, stop = NO_STOP, step = () => {} 
         }
       : {}),
   })
+}
+
+async function run(ctx) {
+  try {
+    await check(ctx)
+  } finally {
+    await signOut(ctx.job.target_url, ctx.workdir, ctx.log)
+  }
 }
 
 export default { validate, run }

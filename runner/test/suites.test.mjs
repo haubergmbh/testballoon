@@ -2,12 +2,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { allowedByDimensions, capture, followable, groupKey, MAX_TOTAL_BYTES } from '../lib/capture.mjs'
-import { roleSessions, usableIdentities } from '../lib/login.mjs'
+import { roleSessions, signOut, usableIdentities } from '../lib/login.mjs'
 import qa, { projectsOf } from '../modules/qa.mjs'
 import { collect } from '../src/jobs.mjs'
 
@@ -527,4 +527,38 @@ test('saved test: one run per identity', { skip: noBrowser, timeout: 120_000 }, 
     assert.deepEqual([refused.suite, refused.stage, refused.passed, refused.failed, refused.findings[0].name], ['custom', 'qa', 0, 1, 'Login failed'])
     assert.match(refused.findings[0].detail, /student/)
   }
+})
+
+// A session left open stays valid on the website for hours, so a run ends its own, and only those.
+test('signOut: ends the saved sessions of Moodle and WordPress', { timeout: 30_000 }, async (t) => {
+  const ended = []
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://x')
+    const sid = /=(\w+)/.exec(req.headers.cookie || '')?.[1]
+    if (url.pathname === '/login/logout.php') {
+      if (url.searchParams.get('sesskey') === `key${sid}`) ended.push(sid)
+      return res.end(`<form><input type="hidden" name="sesskey" value="key${sid}"></form>`)
+    }
+    if (url.searchParams.get('action') !== 'logout') return res.end('')
+    if (url.searchParams.get('_wpnonce') === 'abc123') ended.push(sid)
+    res.end('<a href="/wp-login.php?action=logout&amp;_wpnonce=abc123">log out</a>')
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  const dir = mkdtempSync(join(tmpdir(), 'signout-'))
+  t.after(() => {
+    server.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const cookie = (name, value) => ({ name, value, domain: '127.0.0.1', path: '/', expires: -1, httpOnly: true, secure: false, sameSite: 'Lax' })
+  const save = (i, ...cookies) => writeFileSync(join(dir, `session-${i}.json`), JSON.stringify({ cookies, origins: [] }))
+  save(0, cookie('MoodleSessionx', 'm1'))
+  save(1, cookie('wordpress_logged_in_x', 'w1'))
+  save(2, cookie('other', 'o1'))
+  const target = `http://127.0.0.1:${server.address().port}/`
+  await signOut(target, dir)
+  assert.deepEqual(ended.sort(), ['m1', 'w1'])
+  // A website that is gone does not fail the run.
+  const logged = []
+  await signOut('http://127.0.0.1:1/', dir, (m) => logged.push(m))
+  assert.equal(logged.length, 2)
 })

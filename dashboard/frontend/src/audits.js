@@ -34,6 +34,8 @@ export const AUDITS = {
   'unused-css-rules': { who: 'dev' },
   'unminified-javascript': { who: 'dev' },
   'unminified-css': { who: 'dev' },
+  'legacy-javascript-insight': { who: 'dev' },
+  'valid-source-maps': { who: 'dev' },
   'bootup-time': { who: 'dev', warn: true, speed: true },
   'mainthread-work-breakdown': { who: 'dev' },
   'unsized-images': { who: 'dev' },

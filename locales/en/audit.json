@@ -133,5 +133,11 @@
   "audit.bf-cache.todo": "Remove unload events from the scripts.",
   "audit.modern-http-insight.title": "Server uses an older way to transfer files",
   "audit.modern-http-insight.why": "With HTTP/2 or HTTP/3 the browser loads many files at the same time.",
-  "audit.modern-http-insight.todo": "Switch on HTTP/2 or HTTP/3 on the server or the CDN."
+  "audit.modern-http-insight.todo": "Switch on HTTP/2 or HTTP/3 on the server or the CDN.",
+  "audit.legacy-javascript-insight.title": "Program code for very old browsers is loaded",
+  "audit.legacy-javascript-insight.why": "Current browsers load extra code they do not need.",
+  "audit.legacy-javascript-insight.todo": "Set the build to current browsers, or update the theme and the plugins.",
+  "audit.valid-source-maps.title": "Large scripts have no source maps",
+  "audit.valid-source-maps.why": "Visitors do not notice. But finding errors in minified code is hard.",
+  "audit.valid-source-maps.todo": "Create source maps in the build if you develop the code yourself."
 }

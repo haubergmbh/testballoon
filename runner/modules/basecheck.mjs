@@ -78,6 +78,26 @@ export function checksOf(url, { findings, reachable, cookies, pages }) {
   return [...rules, ...pages.map((p) => ({ name: 'page', url: p.url, state: p.reachable ? 'ok' : 'failed', finds: p.finds }))]
 }
 
+const HOPS = 5
+
+// The answer a visitor ends up with. A start page often only redirects, to the login for example, and a redirect has no
+// content to protect. Stays on the website. cookies: those of every step, the last one of a name counts.
+export async function finalAnswer(url, get = fetch) {
+  const { origin } = new URL(url)
+  const signal = AbortSignal.timeout(20_000)
+  const cookies = new Map()
+  let at = url
+  for (let hop = 0; ; hop++) {
+    const res = await get(at, { redirect: 'manual', signal })
+    for (const c of res.headers.getSetCookie()) cookies.set(c.split('=', 1)[0].trim(), c)
+    const location = res.status >= 300 && res.status < 400 && res.headers.get('location')
+    const to = location && URL.parse(location, at)
+    if (!to || to.origin !== origin || hop === HOPS) return { headers: res.headers, cookies: [...cookies.values()] }
+    await res.body?.cancel()
+    at = to.href
+  }
+}
+
 function peerCert(host) {
   return new Promise((resolve) => {
     const sock = tls.connect({ host, port: 443, servername: host, timeout: 15_000 }, () => {
@@ -108,10 +128,10 @@ async function run({ job, outDir, log, step = () => {} }) {
   else findings.push(...certFindings(url, cert))
   step('page', { page: url, i: 1, of: more.length + 1 })
   try {
-    const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20_000) })
+    const answer = await finalAnswer(url)
     reachable = true
-    cookies = res.headers.getSetCookie().length > 0
-    findings.push(...headerFindings(url, res.headers, res.headers.getSetCookie()))
+    cookies = answer.cookies.length > 0
+    findings.push(...headerFindings(url, answer.headers, answer.cookies))
   } catch (e) {
     log(`https fetch failed: ${e.message}`)
     step('error', { page: url })
@@ -121,8 +141,8 @@ async function run({ job, outDir, log, step = () => {} }) {
   for (const [i, page] of more.entries()) {
     step('page', { page, i: i + 2, of: more.length + 1 })
     try {
-      const res = await fetch(page, { redirect: 'manual', signal: AbortSignal.timeout(20_000) })
-      const own = headerFindings(page, res.headers, res.headers.getSetCookie())
+      const answer = await finalAnswer(page)
+      const own = headerFindings(page, answer.headers, answer.cookies)
       pages.push({ url: page, reachable: true, finds: own.map((f) => f.name) })
       for (const f of own) {
         if (!seen.has(f.name)) findings.push(f)
