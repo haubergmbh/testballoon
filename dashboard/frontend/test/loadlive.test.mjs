@@ -171,7 +171,7 @@ test('start with several zones', () => {
   assert.equal(loadPayload({ ...form, plan: 'rec-uuid' }).path, undefined)
   assert.deepEqual(loadErrors({ ...form, threads: 1 }), ['threads'])
   assert.deepEqual(loadErrors({ ...form, zones: [] }), ['zones'])
-  assert.deepEqual(minutesNote(form), { key: 'trig.loadMinutes', n: 4 })
+  assert.deepEqual(minutesNote(form), { n: 4 })
   assert.deepEqual(minutesNote(form, 4), { key: 'trig.loadLeft', n: 4, left: 4 })
   assert.deepEqual(minutesNote(form, 1), { key: 'trig.loadMissing', n: 4, left: 1, missing: 3 })
 })

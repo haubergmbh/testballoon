@@ -9,6 +9,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
   Cape Town, Mumbai, Tokyo and Sydney, as far as your engine offers them. Every location shows its provider.
 - The map for the locations switches between Europe and the world. The list next to it can be searched by place, country or provider, and an
   info symbol tells which company runs the servers, where they are and which data goes there.
+- The start dialog of a load test has a new look: three steps, and next to them always what is about to start, when the result is expected and
+  how many minutes it uses at most. The locations are tiles below a larger map.
 - The maps of a load test, in the start dialog and in the live view, can be zoomed: with buttons, two fingers, Ctrl and the mouse wheel or the
   keyboard. The live view has the switch between Europe and the world too. Names appear at once and larger when you point at a location.
 - The maps have the same light colours in the dark appearance, so countries and names are easy to read.

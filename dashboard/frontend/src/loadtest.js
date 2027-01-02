@@ -225,7 +225,7 @@ export function minutesAgreed(params, offer) {
 // What to say about the minutes: the cost, with the balance if it is known, or how many are missing.
 export function minutesNote(form, balance, rates) {
   const n = loadMinutes(form, rates)
-  if (balance == null) return { key: 'trig.loadMinutes', n }
+  if (balance == null) return { n }
   return n > balance ? { key: 'trig.loadMissing', n, left: balance, missing: n - balance } : { key: 'trig.loadLeft', n, left: balance }
 }
 

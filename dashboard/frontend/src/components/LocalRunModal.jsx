@@ -19,15 +19,14 @@ import {
 } from '../loadtest.js'
 import { FieldLabel } from './Help.jsx'
 import AddressField, { asUrl } from './AddressField.jsx'
-import LoadTimes from './LoadTimes.jsx'
 import PagePick from './PagePick.jsx'
 import { PluginSlot } from './PluginView.jsx'
 import PagesNote from './PagesNote.jsx'
 import LoadConfirm from './LoadConfirm.jsx'
 import { LoadDuration, LoadLeast } from './LoadDuration.jsx'
+import LoadFrame from './LoadFrame.jsx'
 import LoadLimit from './LoadLimit.jsx'
 import LoadSummary from './LoadSummary.jsx'
-import { StepsFoot, StepsHead } from './Steps.jsx'
 import ZoneChoice from './ZoneChoice.jsx'
 import { lacksPages } from '../pagecount.js'
 import { useProof } from '../proof.js'
@@ -151,210 +150,203 @@ export default function LocalRunModal({
     )
   }
 
+  const body = (
+    <>
+      {pending.kind === 'suite' && <p className="small sqa-muted">{t('ov.suiteLocal')}</p>}
+      {at === 'Test' && chooser}
+      {qa && !noSpecs && only !== 'pages' && (
+        <div className="mb-3">
+          <FieldLabel htmlFor="lr-spec" className="small" help={t('help.tests.spec')}>
+            {t('run.spec')}
+          </FieldLabel>
+          <select id="lr-spec" className="form-select" value={spec} onChange={(e) => chooseSpec(e.target.value)} required>
+            <option value="" />
+            {only !== 'saved' && pages.length > 0 && <option value={PAGES}>{t('pages.test', { n: count })}</option>}
+            {(specs || []).map((s) => (
+              <option key={s.uuid} value={s.uuid}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {noSpecs ? (
+        <p className="mb-0">{t(onAddTest ? 'run.noSpecsHint' : 'lib.emptyNoRight')}</p>
+      ) : (
+        at === 'Test' && (
+          <>
+            <AddressField id="lr" value={url} onChange={setUrl} view={pending.view} onDomains={setDomains} />
+            {isLoad && !(cloud && plan) && targetHost(url.trim()) && (
+              <div className="mt-2">
+                <PagePick
+                  id="lr-pick"
+                  domain={targetHost(url.trim())}
+                  path={pathOf(url.trim())}
+                  onPick={(path) => setUrl(`https://${targetHost(url.trim())}${path}`)}
+                />
+              </div>
+            )}
+            {!qa &&
+              !isLoad &&
+              count > 0 &&
+              (pending.kind === 'suite' ? (
+                <p className="small mt-2 mb-0">{t('pages.suite', { n: count })}</p>
+              ) : (
+                <div className="form-check mt-2">
+                  <input id="lr-pages" type="checkbox" className="form-check-input" checked={withPages} onChange={(e) => setWithPages(e.target.checked)} />
+                  <label className="form-check-label" htmlFor="lr-pages">
+                    {t('pages.with', { n: count })}
+                  </label>
+                </div>
+              ))}
+            <PagesNote kind={pending.kind} entered={withPages ? count : 0} />
+            <div role="status">
+              {noPages && (
+                <p className="small mt-2 mb-0">
+                  {t('pages.missing', { domain: targetHost(url.trim()) })} {!onAddPages && t('pages.missingAdmin')}
+                </p>
+              )}
+            </div>
+            {qa && spec === PAGES && onAddPages && domains?.includes(targetHost(url.trim())) && (
+              <div className="mt-2">
+                <button type="button" className="btn btn-link btn-sm p-0 mb-2" onClick={() => onAddPages(targetHost(url.trim()))}>
+                  {t('pages.open')}
+                </button>
+                <PluginSlot name="pages-bar" start={start} canStart domain={targetHost(url.trim())} />
+              </div>
+            )}
+            {domains !== null && domains.length === 0 && !proof.missing(targetHost(url.trim())) && (
+              <div className="small mt-2">
+                {t('run.noDomain')}{' '}
+                <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={() => onOpenView('domains')}>
+                  {t('run.openDomains')}
+                </button>
+              </div>
+            )}
+            {isLoad && (
+              <>
+                {choice.zones.length > 0 && (
+                  <div className="mt-3">
+                    <FieldLabel htmlFor="lr-from" className="small" help={t('help.load.from')}>
+                      {t('trig.from')}
+                    </FieldLabel>
+                    <select
+                      id="lr-from"
+                      className="form-select"
+                      value={cloud ? 'cloud' : 'own'}
+                      onChange={(e) => setCloud(e.target.value === 'cloud')}
+                      aria-describedby={cloud ? 'lr-from-note' : undefined}
+                    >
+                      <option value="own">{t('trig.fromOwn')}</option>
+                      <option value="cloud">{t('trig.fromCloud')}</option>
+                    </select>
+                    {cloud && (
+                      <p id="lr-from-note" className="small sqa-muted mt-1 mb-0">
+                        {choice.minutes == null ? t('trig.cloudPaid') : t('trig.cloudPaidLeft', { n: choice.minutes })}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {cloud && plans.length > 0 && (
+                  <div className="mt-3">
+                    <FieldLabel htmlFor="lr-plan" className="small" help={t('help.load.plan')}>
+                      {t('trig.loadPlan')}
+                    </FieldLabel>
+                    <select id="lr-plan" className="form-select" value={plan} onChange={(e) => setSpec(e.target.value)}>
+                      <option value="">{t('trig.loadAddress')}</option>
+                      {plans.map((s) => (
+                        <option key={s.uuid} value={s.uuid}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="row g-2 mt-2 mb-3 align-items-end">
+                  {Object.entries(bounds)
+                    .filter(([k]) => !cloud || k !== 'duration')
+                    .map(([k, [min, max]]) => (
+                      <div className={cloud ? 'col-sm-4' : 'col-sm-6'} key={k}>
+                        <FieldLabel htmlFor={'lr-' + k} className="small" help={t('help.load.' + k)}>
+                          {t((cloud ? 'rs.' : 'trig.preview.') + k, { min, max })}
+                        </FieldLabel>
+                        <input
+                          id={'lr-' + k}
+                          type="number"
+                          className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
+                          min={min}
+                          max={max}
+                          value={load[k]}
+                          onChange={(e) => setValue(k, e.target.value)}
+                        />
+                        {errors.includes(k) && <div className="invalid-feedback">{t('trig.preview.range', { min, max })}</div>}
+                      </div>
+                    ))}
+                  {cloud && (
+                    <div className="col-sm-4">
+                      <LoadDuration id="lr-duration" form={load} choice={choice} onChange={(v) => setValue('duration', v)} />
+                    </div>
+                  )}
+                </div>
+                {cloud && <LoadLeast rates={choice.rates} form={load} />}
+                {cloud ? <LoadLimit choice={choice} /> : <p className="small sqa-muted mb-0">{t('trig.preview.hint')}</p>}
+              </>
+            )}
+          </>
+        )
+      )}
+    </>
+  )
+  if (isLoad)
+    return (
+      <LoadFrame
+        title={label}
+        names={steps.map((s) => t('trig.step' + s))}
+        step={step}
+        blocked={blocked}
+        onStep={setStep}
+        onSubmit={submit}
+        onCancel={onCancel}
+        side={
+          <LoadSummary
+            target={targetHost(url.trim())}
+            what={cloud && plan ? plans.find((s) => s.uuid === plan).name : t('trig.loadPath', { path: pathOf(url.trim()) })}
+            form={load}
+            choice={choice}
+            errors={errors}
+            cloud={cloud}
+          />
+        }
+      >
+        {body}
+        {at === 'Places' && <ZoneChoice choice={choice} form={load} errors={errors} onChange={setValue} />}
+        {at === 'Start' && (
+          <LoadConfirm form={load} choice={choice} cloud={cloud} checked={agreed === loadValues} onChange={(on) => setAgreed(on ? loadValues : '')} />
+        )}
+      </LoadFrame>
+    )
   return (
     <div className="sqa-modal-backdrop" onClick={onCancel} role="presentation">
-      <div
-        className={'sqa-card sqa-modal' + (isLoad ? ' sqa-modal--steps' : '') + (at === 'Places' ? ' sqa-modal--wide' : '')}
-        onClick={(e) => e.stopPropagation()}
-
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-      >
+      <div className="sqa-card sqa-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={label}>
         <form onSubmit={submit}>
           <div className="sqa-card-header">
             <h2 className="h6 mb-0">{label}</h2>
           </div>
-          <div className="sqa-card-body">
-            {isLoad && <StepsHead names={steps.map((s) => t('trig.step' + s))} step={step} onStep={setStep} />}
-            {pending.kind === 'suite' && <p className="small sqa-muted">{t('ov.suiteLocal')}</p>}
-            {at === 'Test' && chooser}
-            {qa && !noSpecs && only !== 'pages' && (
-              <div className="mb-3">
-                <FieldLabel htmlFor="lr-spec" className="small" help={t('help.tests.spec')}>
-                  {t('run.spec')}
-                </FieldLabel>
-                <select id="lr-spec" className="form-select" value={spec} onChange={(e) => chooseSpec(e.target.value)} required>
-                  <option value="" />
-                  {only !== 'saved' && pages.length > 0 && <option value={PAGES}>{t('pages.test', { n: count })}</option>}
-                  {(specs || []).map((s) => (
-                    <option key={s.uuid} value={s.uuid}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {noSpecs ? (
-              <p className="mb-0">{t(onAddTest ? 'run.noSpecsHint' : 'lib.emptyNoRight')}</p>
+          <div className="sqa-card-body">{body}</div>
+          <div className="d-flex justify-content-end gap-2 p-3 pt-0">
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCancel}>
+              {t('trig.cancel')}
+            </button>
+            {noSpecs && onAddTest ? (
+              <button type="button" className="btn btn-primary btn-sm" onClick={onAddTest}>
+                {t('run.pickTemplate')}
+              </button>
             ) : (
-              at === 'Test' && (
-                <>
-                  <AddressField id="lr" value={url} onChange={setUrl} view={pending.view} onDomains={setDomains} />
-                  {isLoad && !(cloud && plan) && targetHost(url.trim()) && (
-                    <div className="mt-2">
-                      <PagePick
-                        id="lr-pick"
-                        domain={targetHost(url.trim())}
-                        path={pathOf(url.trim())}
-                        onPick={(path) => setUrl(`https://${targetHost(url.trim())}${path}`)}
-                      />
-                    </div>
-                  )}
-                  {!qa &&
-                    !isLoad &&
-                    count > 0 &&
-                    (pending.kind === 'suite' ? (
-                      <p className="small mt-2 mb-0">{t('pages.suite', { n: count })}</p>
-                    ) : (
-                      <div className="form-check mt-2">
-                        <input
-                          id="lr-pages"
-                          type="checkbox"
-                          className="form-check-input"
-                          checked={withPages}
-                          onChange={(e) => setWithPages(e.target.checked)}
-                        />
-                        <label className="form-check-label" htmlFor="lr-pages">
-                          {t('pages.with', { n: count })}
-                        </label>
-                      </div>
-                    ))}
-                  <PagesNote kind={pending.kind} entered={withPages ? count : 0} />
-                  <div role="status">
-                    {noPages && (
-                      <p className="small mt-2 mb-0">
-                        {t('pages.missing', { domain: targetHost(url.trim()) })} {!onAddPages && t('pages.missingAdmin')}
-                      </p>
-                    )}
-                  </div>
-                  {qa && spec === PAGES && onAddPages && domains?.includes(targetHost(url.trim())) && (
-                    <div className="mt-2">
-                      <button type="button" className="btn btn-link btn-sm p-0 mb-2" onClick={() => onAddPages(targetHost(url.trim()))}>
-                        {t('pages.open')}
-                      </button>
-                      <PluginSlot name="pages-bar" start={start} canStart domain={targetHost(url.trim())} />
-                    </div>
-                  )}
-                  {domains !== null && domains.length === 0 && !proof.missing(targetHost(url.trim())) && (
-                    <div className="small mt-2">
-                      {t('run.noDomain')}{' '}
-                      <button type="button" className="btn btn-link btn-sm p-0 align-baseline" onClick={() => onOpenView('domains')}>
-                        {t('run.openDomains')}
-                      </button>
-                    </div>
-                  )}
-                  {isLoad && (
-                    <>
-                      {choice.zones.length > 0 && (
-                        <div className="mt-3">
-                          <FieldLabel htmlFor="lr-from" className="small" help={t('help.load.from')}>
-                            {t('trig.from')}
-                          </FieldLabel>
-                          <select
-                            id="lr-from"
-                            className="form-select"
-                            value={cloud ? 'cloud' : 'own'}
-                            onChange={(e) => setCloud(e.target.value === 'cloud')}
-                            aria-describedby={cloud ? 'lr-from-note' : undefined}
-                          >
-                            <option value="own">{t('trig.fromOwn')}</option>
-                            <option value="cloud">{t('trig.fromCloud')}</option>
-                          </select>
-                          {cloud && (
-                            <p id="lr-from-note" className="small sqa-muted mt-1 mb-0">
-                              {choice.minutes == null ? t('trig.cloudPaid') : t('trig.cloudPaidLeft', { n: choice.minutes })}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                      {cloud && plans.length > 0 && (
-                        <div className="mt-3">
-                          <FieldLabel htmlFor="lr-plan" className="small" help={t('help.load.plan')}>
-                            {t('trig.loadPlan')}
-                          </FieldLabel>
-                          <select id="lr-plan" className="form-select" value={plan} onChange={(e) => setSpec(e.target.value)}>
-                            <option value="">{t('trig.loadAddress')}</option>
-                            {plans.map((s) => (
-                              <option key={s.uuid} value={s.uuid}>
-                                {s.name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
-                      <div className="row g-2 mt-2 mb-3 align-items-end">
-                        {Object.entries(bounds)
-                          .filter(([k]) => !cloud || k !== 'duration')
-                          .map(([k, [min, max]]) => (
-                            <div className={cloud ? 'col-sm-4' : 'col-sm-6'} key={k}>
-                              <FieldLabel htmlFor={'lr-' + k} className="small" help={t('help.load.' + k)}>
-                                {t((cloud ? 'rs.' : 'trig.preview.') + k, { min, max })}
-                              </FieldLabel>
-                              <input
-                                id={'lr-' + k}
-                                type="number"
-                                className={'form-control' + (errors.includes(k) ? ' is-invalid' : '')}
-                                min={min}
-                                max={max}
-                                value={load[k]}
-                                onChange={(e) => setValue(k, e.target.value)}
-                              />
-                              {errors.includes(k) && <div className="invalid-feedback">{t('trig.preview.range', { min, max })}</div>}
-                            </div>
-                          ))}
-                        {cloud && (
-                          <div className="col-sm-4">
-                            <LoadDuration id="lr-duration" form={load} choice={choice} onChange={(v) => setValue('duration', v)} />
-                          </div>
-                        )}
-                      </div>
-                      {cloud && <LoadLeast rates={choice.rates} form={load} />}
-                      {cloud ? <LoadLimit choice={choice} /> : <p className="small sqa-muted mb-0">{t('trig.preview.hint')}</p>}
-                    </>
-                  )}
-                </>
-              )
-            )}
-            {at === 'Places' && <ZoneChoice choice={choice} form={load} errors={errors} onChange={setValue} />}
-            {at === 'Start' && (
-              <>
-                <LoadSummary
-                  target={targetHost(url.trim())}
-                  what={cloud && plan ? plans.find((s) => s.uuid === plan).name : t('trig.loadPath', { path: pathOf(url.trim()) })}
-                  form={load}
-                  cloud={cloud}
-                />
-                {cloud && <LoadTimes form={load} choice={choice} />}
-                <LoadConfirm
-                  form={load}
-                  choice={choice}
-                  errors={errors}
-                  cloud={cloud}
-                  checked={agreed === loadValues}
-                  onChange={(on) => setAgreed(on ? loadValues : '')}
-                />
-              </>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={blocked}>
+                {t('trig.confirmStart')}
+              </button>
             )}
           </div>
-          {isLoad ? (
-            <StepsFoot step={step} last={last} blocked={blocked} startLabel={t('trig.loadStart')} onBack={() => setStep(step - 1)} onCancel={onCancel} />
-          ) : (
-            <div className="d-flex justify-content-end gap-2 p-3 pt-0">
-              <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onCancel}>
-                {t('trig.cancel')}
-              </button>
-              {noSpecs && onAddTest ? (
-                <button type="button" className="btn btn-primary btn-sm" onClick={onAddTest}>
-                  {t('run.pickTemplate')}
-                </button>
-              ) : (
-                <button type="submit" className="btn btn-primary btn-sm" disabled={blocked}>
-                  {t('trig.confirmStart')}
-                </button>
-              )}
-            </div>
-          )}
         </form>
       </div>
     </div>
