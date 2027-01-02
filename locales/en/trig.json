@@ -67,6 +67,7 @@
   "trig.loadTotal": "At most {total} sources in total are possible right now.",
   "trig.needSources": "{users} users need at least {need} sources, because each one handles at most {each}.",
   "trig.loadSum": "{minutes} min × {sources} sources.",
+  "trig.loadRate": "More than {users} users per source, every minute counts {rate} times.",
   "trig.loadFree": "Start without load test minutes",
   "trig.loadFreeHint": "Small load tests use no minutes here: up to {users} users, up to {minutes} minutes, one source, {tests} tests in {hours} hours.",
   "trig.loadMinutes": "The run uses at most {n} load test minutes.",

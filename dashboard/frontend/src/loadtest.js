@@ -161,14 +161,28 @@ export function pathOf(address) {
   }
 }
 
+// What a minute of the test uses, by the users of the source with the most. rates: [{ users, minutes }], the smallest step
+// first, as TestBalloon says it; without them every minute counts once.
+export function rateOf(form, rates) {
+  const users = Math.ceil(Number(form.threads) / sourceCount(form))
+  const step = (rates || []).find((r) => users <= r.users) || (rates || []).at(-1)
+  return step ? step.minutes : 1
+}
+
 // Load test minutes a run costs at most: its test time from every source. Start and upload are free.
-export function loadMinutes(form) {
-  return Math.ceil(Number(form.duration) / 60) * sourceCount(form)
+export function loadMinutes(form, rates) {
+  return Math.ceil(Number(form.duration) / 60) * sourceCount(form) * rateOf(form, rates)
+}
+
+// What the whole test would have cost when the engine offers a smaller one: the ticket keeps its rate, so the offer tells it.
+export function minutesAgreed(params, offer) {
+  const plain = loadMinutes({ duration: params.duration, zones: Object.keys(offer.sources), sources: offer.sources })
+  return Math.round((loadMinutes(params) * offer.minutes) / plain)
 }
 
 // What to say about the minutes: the cost, with the balance if it is known, or how many are missing.
-export function minutesNote(form, balance) {
-  const n = loadMinutes(form)
+export function minutesNote(form, balance, rates) {
+  const n = loadMinutes(form, rates)
   if (balance == null) return { key: 'trig.loadMinutes', n }
   return n > balance ? { key: 'trig.loadMissing', n, left: balance, missing: n - balance } : { key: 'trig.loadLeft', n, left: balance }
 }

@@ -20,6 +20,7 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 - The engine now names the locations, so new ones appear without an update of the dashboard.
 - Load tests with the TestBalloon engine can run for up to 120 minutes, as far as the limit of your account allows. The summary before the
   start names long times in minutes.
+- Load tests with more than 100 users per source use two load test minutes per minute. The start dialog shows it before you start.
 - A load test has at least 3 users and runs for at least 60 seconds. Smaller values in saved settings are raised when you open them.
 - Start dialog of a load test: choose between "Local load generator" and "TestBalloon Cloud Engine". Below the cloud engine you see that it
   costs load test minutes and how many you have left.
