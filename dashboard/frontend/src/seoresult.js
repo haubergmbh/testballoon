@@ -38,7 +38,8 @@ export function parseDetail(detail) {
   return { ms: pick('ms'), kb: pick('KB'), places: rest.filter((l) => l.startsWith('At: ')).map((l) => l.slice(4)) }
 }
 
-export function describeFinding(f) {
+// fast: the page has a good speed score, so a general speed advice is only a note unless it saves noticeable time.
+export function describeFinding(f, fast = false) {
   const ref = String(f.reference || '')
   const id = auditId(f)
   const audit = Object.hasOwn(AUDITS, id) ? AUDITS[id] : null
@@ -46,7 +47,7 @@ export function describeFinding(f) {
   let state = 'info'
   if (ref.startsWith('error:') || (audit && audit.blocks)) state = 'down'
   else if (ref.startsWith('score:') || ref.startsWith('metric:')) state = f.severity === 'high' ? 'down' : 'warn'
-  else if ((audit && audit.warn) || info.ms >= NOTICEABLE_MS) state = 'warn'
+  else if ((audit && audit.warn && !(audit.speed && fast)) || info.ms >= NOTICEABLE_MS) state = 'warn'
   const kind = ref.startsWith('error:') ? 'error' : ref.startsWith('score:') || ref.startsWith('metric:') ? 'limit' : 'audit'
   return { ...info, finding: f, id: id || ref, kind, audit, state }
 }
@@ -61,7 +62,7 @@ export function pageStates(run, findings) {
   const kpis = (run && run.kpis) || {}
   const start = { url: run && run.target, start: true, scores: kpis.scores || {} }
   return [start, ...(kpis.pages || [])].map((p) => {
-    const mine = (findings || []).filter((f) => isShown(f) && (f.url ? f.url === p.url : p.start)).map(describeFinding)
+    const mine = (findings || []).filter((f) => isShown(f) && (f.url ? f.url === p.url : p.start)).map((f) => describeFinding(f))
     const scores = p.scores || {}
     const part = PARTS.filter((k) => scores[k] != null).sort((a, b) => scores[a] - scores[b])[0] || ''
     const error = p.error === true || mine.some((i) => i.kind === 'error')
@@ -77,11 +78,11 @@ export const byNeed = (a, b) =>
   LIGHT_ORDER.indexOf(a.state) - LIGHT_ORDER.indexOf(b.state) || Number(b.error) - Number(a.error) || (a.scores[a.part] ?? 101) - (b.scores[b.part] ?? 101)
 
 // The same cause on several pages is one item.
-function groupItems(findings, target) {
+function groupItems(findings, target, speed) {
   const groups = new Map()
   for (const f of findings) {
-    const item = describeFinding(f)
     const url = f.url || target
+    const item = describeFinding(f, speed.get(url) >= SCORE_LIMIT.good)
     const state = item.audit && item.audit.blocks ? blockerState(item.id, url === target) : item.state
     const g = groups.get(item.id)
     if (!g) {
@@ -104,7 +105,8 @@ export function seoResult(run, findings = []) {
   const scores = kpis.scores || {}
   const device = kpis.form_factor === 'desktop' ? 'desktop' : 'mobile'
   const target = run && run.target
-  const items = groupItems(findings.filter(isShown), target)
+  const speed = new Map([[target, scores.performance], ...(kpis.pages || []).map((p) => [p.url, (p.scores || {}).performance])])
+  const items = groupItems(findings.filter(isShown), target, speed)
   const atStart = items.filter((i) => i.pages.includes(target))
   const pageError = atStart.find((i) => i.kind === 'error')
   const parts = PARTS.filter((key) => scores[key] != null).map((key) => {
