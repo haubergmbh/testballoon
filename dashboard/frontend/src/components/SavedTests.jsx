@@ -9,6 +9,7 @@ import { requestErrText } from '../runerror.js'
 import { parseSpecFile, SPEC_MAX_BYTES } from '../specfile.js'
 import { FieldLabel } from './Help.jsx'
 import PlanUpload from './PlanUpload.jsx'
+import { UnprovenMark } from './Proof.jsx'
 import { PluginSlot } from './PluginView.jsx'
 import { ActionMenu, TableCard } from './tablekit.jsx'
 
@@ -607,7 +608,9 @@ export default function SavedTests({
                     <strong>{s.name}</strong>
                     <span className="small sqa-muted sqa-wide d-block">{[kind, ids > 0 && t('lib.idsCount', { n: ids })].filter(Boolean).join(' · ')}</span>
                   </td>
-                  <td>{s.target || targetHost(s.address) || '—'}</td>
+                  <td>
+                    {s.target || targetHost(s.address) || '—'} <UnprovenMark site={siteOfSpec(s)} />
+                  </td>
                   <td data-label={t('lib.lastRun')} className="sqa-muted">
                     {s.lastrun ? <RunTime value={String(s.lastrun)} /> : t('lib.never')}
                   </td>

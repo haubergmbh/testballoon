@@ -1419,6 +1419,23 @@ html {
 .sqa-nodomain > span {
   flex: 1 1 12rem;
 }
+/* A website whose proof is missing: grey, always with the words beside it. */
+.sqa-unproven,
+.sqa-unproven strong {
+  color: var(--tb-muted);
+}
+.sqa-site .sqa-unproven-text {
+  font-weight: 600;
+}
+.sqa-unproven-mark {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border: 1px solid var(--tb-line);
+  border-radius: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--tb-muted);
+  white-space: nowrap;
+}
 /* Quick start on the overview */
 .sqa-quick-ok {
   color: var(--tb-passed-text);

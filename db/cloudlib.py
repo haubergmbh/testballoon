@@ -40,6 +40,7 @@ TICKET_REASONS = {
     "no_credit",
     "no_subscription",
     "ownership_unverified",
+    "proof_silent",
     "no_target",
     "engine_token",
     "zone_unavailable",

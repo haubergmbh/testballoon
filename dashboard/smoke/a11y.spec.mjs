@@ -64,6 +64,24 @@ test('axe finds nothing in the quick start and the note about a missing domain',
   }
 })
 
+test('axe finds nothing where a website has no proof', async ({ page }) => {
+  const targets = [
+    { domain: 'app.example.com', verified_at: null, checked_at: 1766000000 },
+    { domain: 'shop.example.com', verified_at: 1766000000, checked_at: 1766000100, silent: true },
+  ]
+  await page.route('**/api/target/list', (route) => route.fulfill({ json: { file: 'tb-uuid.txt', targets } }))
+  await page.route('**/api/sites?*', (route) =>
+    route.fulfill({ json: targets.map((d, i) => ({ site: d.domain, runs: 2 - i, hidden: 0, last: `2026-12-${30 - i}T10:00:00Z` })) }),
+  )
+  await open(page, '/qa')
+  await expect(page.locator('.sqa-nodomain')).toBeVisible()
+  await page.locator('.sqa-site-button').click()
+  await expect(page.locator('.sqa-site-item.sqa-unproven')).toBeVisible()
+  await check(page, '/qa')
+  await open(page, '/domains')
+  await check(page, '/domains')
+})
+
 for (const [size, viewport] of Object.entries({ computer: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } })) {
   for (const [name, paths] of Object.entries(PAGES)) {
     test(`axe finds nothing on a ${size}: ${name}`, async ({ page }) => {

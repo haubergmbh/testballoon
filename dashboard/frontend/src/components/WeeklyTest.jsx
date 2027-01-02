@@ -6,6 +6,8 @@ import { startErrText } from '../runerror.js'
 import { fmtDateTime, profileTz, timezones } from '../time.js'
 import Clock from './Clock.jsx'
 import { FieldLabel } from './Help.jsx'
+import { useProof } from '../proof.js'
+import { ProofNote, SiteOption } from './Proof.jsx'
 import SettingsCard from './SettingsCard.jsx'
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7]
@@ -16,6 +18,7 @@ const nameOf = (t, kind) => (kind === 'set' ? t('wk.all') : sectionLabel(t, suit
 // General settings: one test that starts by itself once a week. Not shown when a plugin brings schedules of its own.
 export default function WeeklyTest({ readOnly = false }) {
   const { t, lang } = useLang()
+  const { missing } = useProof()
   const [data, setData] = useState(null)
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -27,7 +30,7 @@ export default function WeeklyTest({ readOnly = false }) {
       api.weekly().then((r) => {
         setData(r)
         if (!r.available) return
-        const start = { kind: 'set', spec_uuid: '', domain: r.domains[0] || '', day: 1, at: '02:30', tz: profileTz(), enabled: true }
+        const start = { kind: 'set', spec_uuid: '', domain: '', day: 1, at: '02:30', tz: profileTz(), enabled: true }
         setForm(r.plan ? Object.fromEntries(FIELDS.map((f) => [f, r.plan[f]])) : start)
       }),
     [],
@@ -38,6 +41,7 @@ export default function WeeklyTest({ readOnly = false }) {
   if (!data?.available || !form) return null
 
   const { plan } = data
+  const domain = form.domain || data.domains.find((d) => !missing(d)) || data.domains[0] || ''
   const set = (patch) => {
     setForm((old) => ({ ...old, ...patch }))
     setNote(null)
@@ -57,10 +61,10 @@ export default function WeeklyTest({ readOnly = false }) {
   }
   const save = (e) => {
     e.preventDefault()
-    send(api.weeklySave(form), 'rs.saved')
+    send(api.weeklySave({ ...form, domain }), 'rs.saved')
   }
   const off = readOnly || busy
-  const known = data.domains.includes(form.domain)
+  const known = data.domains.includes(domain)
 
   return (
     <SettingsCard title={t('wk.title')} words="weekly" status={plan && <span className="small sqa-muted">{t(plan.enabled ? 'wk.on' : 'wk.off')}</span>}>
@@ -104,14 +108,13 @@ export default function WeeklyTest({ readOnly = false }) {
           <FieldLabel htmlFor="wk-domain" help={t('help.wk.domain')}>
             {t('wk.domain')}
           </FieldLabel>
-          <select id="wk-domain" className="form-select mb-3" value={form.domain} disabled={off} onChange={(e) => set({ domain: e.target.value })}>
-            {!known && <option value={form.domain}>{form.domain}</option>}
+          <select id="wk-domain" className="form-select mb-3" value={domain} disabled={off} onChange={(e) => set({ domain: e.target.value })}>
+            {!known && <SiteOption site={domain} />}
             {data.domains.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
+              <SiteOption key={d} site={d} locked={d !== domain} />
             ))}
           </select>
+          <ProofNote site={domain} />
           <div className="row">
             <div className="col-sm-4 mb-3">
               <FieldLabel htmlFor="wk-day" help={t('help.wk.day')}>
@@ -170,7 +173,7 @@ export default function WeeklyTest({ readOnly = false }) {
           )}
           {!readOnly && (
             <div className="d-flex flex-wrap gap-2 mt-3">
-              <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !form.domain}>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !domain}>
                 {t(busy ? 'rs.saving' : 'rs.save')}
               </button>
               {plan && (

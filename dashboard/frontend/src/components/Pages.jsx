@@ -7,6 +7,7 @@ import { useLang } from '../i18n.js'
 import { landingUrl } from '../links.js'
 import { filterPages, markedOf, pageRows, switched } from '../pagelist.js'
 import PageExcludes from './PageExcludes.jsx'
+import { ProofNote, SiteOption } from './Proof.jsx'
 import { PluginSlot } from './PluginView.jsx'
 import SettingsCard from './SettingsCard.jsx'
 import { FieldLabel } from './Help.jsx'
@@ -176,11 +177,12 @@ export default function Pages({
             }}
           >
             {domains.map((d) => (
-              <option key={d}>{d}</option>
+              <SiteOption key={d} site={d} />
             ))}
           </select>
         </div>
       )}
+      <ProofNote site={domain} />
       {domain && !readOnly && (
         <form onSubmit={add} className="mb-3">
           <FieldLabel htmlFor="pages-new" help={t('help.pages.add')}>

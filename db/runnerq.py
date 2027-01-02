@@ -57,6 +57,7 @@ ERROR_CODES = (
     "no_credit",
     "no_subscription",
     "ownership_unverified",
+    "proof_silent",
     "no_target",
 )
 # Runner kinds → kinds of a ticket for the engine. The basic check counts as a security run.
@@ -250,6 +251,13 @@ def proven_targets(conn, fetch, now):
     return out
 
 
+def proof_kept(conn, domain):
+    """True when the domain was proven and gave no usable answer since."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM dash_target WHERE domain = %s AND verified_at < checked_at", (normalize_domain(domain),))
+        return cur.fetchone() is not None
+
+
 def remove_target(conn, domain):
     """Forget a domain and its proof; runs and settings stay. True when it was there."""
     with conn.cursor() as cur:
@@ -266,8 +274,11 @@ def with_tokens(conn, targets):
 
 def list_targets(conn):
     with conn.cursor() as cur:
-        cur.execute("SELECT domain, extract(epoch FROM verified_at), extract(epoch FROM checked_at) FROM dash_target ORDER BY domain")
-        return [{"domain": r[0], "verified_at": int(r[1]) if r[1] else None, "checked_at": int(r[2]) if r[2] else None} for r in cur.fetchall()]
+        cur.execute("SELECT domain, extract(epoch FROM verified_at), extract(epoch FROM checked_at), verified_at < checked_at FROM dash_target ORDER BY domain")
+        return [
+            {"domain": r[0], "verified_at": int(r[1]) if r[1] else None, "checked_at": int(r[2]) if r[2] else None, **({"silent": True} if r[3] else {})}
+            for r in cur.fetchall()
+        ]
 
 
 # --- jobs ---------------------------------------------------------------------------------------------------
@@ -287,7 +298,7 @@ def create(conn, kind, target_url, params, created_by, verified, cloud=False, mo
     if not isinstance(params, dict) or len(json.dumps(params)) > PARAMS_MAX:
         raise JobError("invalid_params")
     if not verified(domain):
-        raise JobError("ownership_unverified")
+        raise JobError("proof_silent" if proof_kept(conn, domain) else "ownership_unverified")
     job_uuid, run_uuid = str(uuidlib.uuid4()), str(uuidlib.uuid4())
     with conn.cursor() as cur:
         cur.execute(

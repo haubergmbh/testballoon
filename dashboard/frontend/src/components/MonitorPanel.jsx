@@ -9,7 +9,9 @@ import { fmtDateTime, localeFor } from '../time.js'
 import useReturns from '../usereturns.js'
 import MonitorDetail, { percent } from './MonitorDetail.jsx'
 import MonitorForm from './MonitorForm.jsx'
+import { useProof } from '../proof.js'
 import NoDomain from './NoDomain.jsx'
+import { ProofNote } from './Proof.jsx'
 import { Light, Verdict } from './ResultBlocks.jsx'
 
 const POLL_MS = 15000
@@ -19,6 +21,7 @@ const STATES = ['down', 'warn', 'ok', 'unknown']
 // Section "Monitoring": verdict and one tile per check; a tile opens everything about its check.
 export default function MonitorPanel({ readOnly = false, onOpenDomains, onOpenSettings }) {
   const { t, lang } = useLang()
+  const { missing } = useProof()
   const [data, setData] = useState(null)
   const [domains, setDomains] = useState(null) // needed only to add a check
   const [failed, setFailed] = useState(false)
@@ -109,7 +112,8 @@ export default function MonitorPanel({ readOnly = false, onOpenDomains, onOpenSe
     setAsking(false)
     setError('')
   }
-  const noDomain = !readOnly && !own && domains?.length === 0
+  const proven = domains?.filter((d) => !missing(d))
+  const noDomain = !readOnly && !own && proven?.length === 0
 
   return (
     <div>
@@ -140,7 +144,7 @@ export default function MonitorPanel({ readOnly = false, onOpenDomains, onOpenSe
               {t('mon.checks')}
               {data.max != null && ` · ${t('mon.of', { n: own, max: data.max })}`}
             </h2>
-            {!readOnly && !full && domains && domains.length > 0 && (
+            {!readOnly && !full && proven?.length > 0 && (
               <button type="button" className="btn btn-sm btn-primary" onClick={add}>
                 {t('mon.add')}
               </button>
@@ -238,6 +242,7 @@ export default function MonitorPanel({ readOnly = false, onOpenDomains, onOpenSe
           <p className="mb-3">
             <Light state={stateIn(check)} /> {text(check)}
           </p>
+          {!isSelf(check) && !check.proven && <ProofNote site={check.domain} />}
           {asking && (
             <div className="alert alert-warning" role="alert">
               <p className="mb-2">{t('mon.deleteAsk', { name: nameOf(check) })}</p>
