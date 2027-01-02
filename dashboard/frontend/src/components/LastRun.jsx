@@ -21,7 +21,13 @@ export default function LastRun({ section, run, runs, rev, older, open, onOpen, 
   if (!view) return <section className="sqa-card sqa-last mb-3" aria-label={title} aria-busy="true"></section>
   const number = tileOf(SECTION_KEYS[section], run, view, t)
   const first = (view.items || []).find((i) => ['down', 'warn'].includes(i.state))
-  const why = first ? (section === 'smoke' ? t('last.failed', { what: first.title }) : first.title) : view.state === 'ok' ? '' : view.count || view.detail
+  const why = first
+    ? section === 'smoke' && first.state === 'down'
+      ? t('last.failed', { what: first.title })
+      : first.title
+    : view.state === 'ok'
+      ? ''
+      : view.count || view.detail
   // By its light, not by its status: a finished check with findings is stored as failed.
   const pastWord = past && t(past.state === 'unknown' ? 'st.' + before.status : 'light.' + past.state)
   return (

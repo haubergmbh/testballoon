@@ -900,6 +900,45 @@ test('QA: the magnifier leads to the details, missing screenshots are explained'
   ).toHaveCount(1)
 })
 
+test('QA: a run that followed links to missing pages is yellow, and nothing says that it failed', async ({ page }) => {
+  await pinEnglish(page)
+  const run = {
+    id: 9,
+    run_uuid: 'run-c9',
+    suite: 'scope',
+    status: 'passed',
+    target: 'https://app.example.com/',
+    created_at: '2026-12-29T14:23:00Z',
+    duration_ms: 4000,
+    passed: 40,
+    failed: 0,
+    skipped: 0,
+    origin: 'manual',
+    hidden: false,
+    kpis: { crawl: { truncated: false } },
+  }
+  const missing = {
+    id: 1,
+    tool: 'playwright',
+    severity: 'medium',
+    name: 'Page answers with 404',
+    url: '/gone',
+    reference: '/forum',
+    detail: 'Linked from /forum',
+  }
+  await page.route('**/api/qa-runs?*', (r) => r.fulfill({ json: [run] }))
+  await page.route('**/api/findings?*', (r) => r.fulfill({ json: [missing] }))
+  await page.route('**/api/screenshots?*', (r) => r.fulfill({ json: [] }))
+  await page.goto(BASE + 'qa')
+  const last = page.locator('.sqa-last')
+  await expect(last.getByRole('heading', { name: 'Not every linked page opens' })).toBeVisible()
+  await expect(last).toContainText('Linked pages do not open')
+  await expect(last).not.toContainText('Failed')
+  await expect(page.getByText('Everything works')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Open details/ }).click()
+  await expect(page.locator('.sqa-finding').getByText('/forum')).toBeVisible()
+})
+
 test('accessibility: without screenshots there is no empty card', async ({ page }) => {
   await page.route('**/api/screenshots?*', (r) => r.fulfill({ json: [] }))
   await openAccessibility(page)
