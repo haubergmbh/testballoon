@@ -4,6 +4,8 @@ What users notice, the newest version first. Versions before 0.1.80 were not pub
 
 ## Unreleased
 
+- The first, short AI tip for a finding (Enterprise) appears faster: the model is asked to think only briefly about it. Detailed answers,
+  evaluations and task lists still take the time they need.
 - SEO & speed: the headline names the weakest page only when a score is weak. In PDF reports of Enterprise the first page says that its scores are
   those of the start page.
 - Load tests with TestBalloon Turbine: new locations Zurich, Querétaro (Mexico) and Hong Kong, as far as they are open to your account.

@@ -161,6 +161,24 @@ def test_formats():
     path, headers, body = SEEN[0]
     assert path == "/v1/messages" and headers["x-api-key"] == "key2" and headers["anthropic-version"]
     assert "authorization" not in headers and body["system"] == "sys" and body["max_tokens"] > 0
+    assert "output_config" not in body
+
+
+def test_quick():
+    """Short answers ask for little thinking; a model that refuses the setting gets the question without it."""
+    for e, field, value in ((entry(), "reasoning_effort", "low"), (entry("anthropic", ""), "output_config", {"effort": "low"})):
+        answer = {"content": [{"type": "text", "text": "OK"}]} if e["provider"] == "anthropic" else OPENAI_OK
+        reply(answer)
+        assert loopback(lambda: ailib.complete(e, "k", "s", "u", False, 5, quick=True))[0] == "OK"
+        assert [b.get(field) for _, _, b in SEEN] == [value]
+        for status in (400, 422):
+            reply({}, status)
+            assert loopback(lambda: code(ailib.complete, e, "k", "s", "u", False, 5, quick=True)) == "ai_request_refused"
+            assert [b.get(field) for _, _, b in SEEN] == [value, None]
+            reply({}, status)
+            assert loopback(lambda: code(ailib.complete, e, "k", "s", "u", False, 5)) == "ai_request_refused" and len(SEEN) == 1
+        reply({}, 401)
+        assert loopback(lambda: code(ailib.complete, e, "k", "s", "u", False, 5, quick=True)) == "ai_key_rejected" and len(SEEN) == 1
 
 
 def test_error_codes():
