@@ -1482,10 +1482,14 @@ html {
   stroke-dasharray: 5 4;
   cursor: zoom-in;
 }
+.sqa-zonemap-dot {
+  fill: var(--tb-muted);
+}
 .sqa-zonemap-zone:not(.away) {
   cursor: pointer;
 }
 .sqa-zonemap-zone text {
+  pointer-events: none; /* the frame of Europe below it is clicked */
   font-size: 22px;
   font-weight: 600;
   fill: var(--tb-ink);

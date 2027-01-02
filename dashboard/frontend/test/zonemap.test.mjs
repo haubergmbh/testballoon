@@ -2,21 +2,33 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { EUROPE } from '../src/europemap.js'
 import { MAP_VIEW } from '../src/worldmap.js'
-import { inEurope, nameSpots, spread } from '../src/zonemap.js'
+import { inEurope, nameSpots, onMap, spread } from '../src/zonemap.js'
 import { countryName, learnZones, pointOf, zoneFits, ZONES } from '../src/zones.js'
 
 // Scaleway is not offered at the moment, ash and sin only belong to earlier runs.
 const NOW = ZONES.filter((z) => !['ash', 'sin', 'spar', 'sams', 'swaw'].includes(z))
 
 test('every zone can be clicked: none covers another, and each stays near its place', () => {
+  const away = NOW.filter((z) => !inEurope(z))
   for (const k of [1, 1.8]) {
-    const points = spread(NOW, k)
-    assert.deepEqual(Object.keys(points), NOW)
-    for (const a of NOW) {
-      assert.ok(Math.hypot(points[a][0] - pointOf(a)[0], points[a][1] - pointOf(a)[1]) < 50 * k, a)
-      for (const b of NOW) if (a < b) assert.ok(Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) > 26 * k, `${a} ${b}`)
+    const points = spread(away, k)
+    assert.deepEqual(Object.keys(points), away)
+    for (const a of away) {
+      assert.ok(Math.hypot(points[a][0] - pointOf(a)[0], points[a][1] - pointOf(a)[1]) < 30 * k, a)
+      for (const b of away) if (a < b) assert.ok(Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]) > 26 * k, `${a} ${b}`)
     }
   }
+})
+
+test('on the world map the chosen zones of Europe stay in their region, the others are small dots', () => {
+  for (const chosen of [['nbg1'], ['nbg1', 'afra'], ['nbg1', 'fsn1', 'afra'], ['hel1', 'asto', 'amil']]) {
+    const { small, marks } = onMap(NOW, chosen, false)
+    assert.deepEqual([...small, ...marks].sort(), [...NOW].sort())
+    assert.deepEqual(marks.filter((z) => inEurope(z)).sort(), [...chosen].sort())
+    const points = spread(marks, 1.8)
+    for (const z of chosen) assert.ok(Math.hypot(points[z][0] - pointOf(z)[0], points[z][1] - pointOf(z)[1]) < 20, `${chosen} ${z}`)
+  }
+  assert.deepEqual(onMap(NOW, ['nbg1'], true), { small: [], marks: NOW.filter((z) => inEurope(z)) })
 })
 
 test('names of the chosen zones do not cover each other and stay on the map', () => {
