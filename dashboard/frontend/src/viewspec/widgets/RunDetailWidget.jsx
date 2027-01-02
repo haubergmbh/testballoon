@@ -39,7 +39,7 @@ export default function RunDetailWidget({ ctx }) {
       </div>
       <div className="sqa-card-body">
         {ctx.traces.length > 0 && (
-          <div className="mb-3 small">
+          <div className="mb-3 small d-print-none">
             <span className="sqa-muted me-2">{t('runs.traces')}:</span>
             {ctx.traces.map((tr) => {
               const b = import.meta.env.BASE_URL || '/'

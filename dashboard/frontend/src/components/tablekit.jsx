@@ -28,7 +28,7 @@ function loadPageSize(storeKey, first) {
 }
 
 // True while the browser prints. The page must have changed before beforeprint returns, so React may not wait.
-function usePrinting() {
+export function usePrinting() {
   const [printing, setPrinting] = useState(false)
   useEffect(() => {
     const on = () => flushSync(() => setPrinting(true))
