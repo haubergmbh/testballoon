@@ -5,7 +5,8 @@ import { MAP_VIEW } from '../src/worldmap.js'
 import { inEurope, nameSpots, spread } from '../src/zonemap.js'
 import { countryName, learnZones, pointOf, zoneFits, ZONES } from '../src/zones.js'
 
-const NOW = ZONES.filter((z) => z !== 'ash' && z !== 'sin')
+// Scaleway is not offered at the moment, ash and sin only belong to earlier runs.
+const NOW = ZONES.filter((z) => !['ash', 'sin', 'spar', 'sams', 'swaw'].includes(z))
 
 test('every zone can be clicked: none covers another, and each stays near its place', () => {
   for (const k of [1, 1.8]) {
@@ -20,7 +21,7 @@ test('every zone can be clicked: none covers another, and each stays near its pl
 
 test('names of the chosen zones do not cover each other and stay on the map', () => {
   const points = spread(NOW)
-  const names = { nbg1: 'Nuremberg', fsn1: 'Falkenstein', spar: 'Paris' }
+  const names = { nbg1: 'Nuremberg', fsn1: 'Falkenstein', apar: 'Paris' }
   const spots = nameSpots(points, names)
   const boxes = Object.entries(spots).map(([z, [dx, dy, anchor]]) => {
     const width = names[z].length * 12.5
@@ -41,7 +42,8 @@ test('the map of Europe shows all of it, from Portugal to Finland and Italy', ()
     { zone: 'xhel', lat: 60.17, lon: 24.94, country: 'FI' },
     { zone: 'xpal', lat: 38.12, lon: 13.36, country: 'IT', provider: 'aws', names: { en: 'Palérmo' } },
   ])
-  for (const z of ['xlis', 'xhel', 'xpal', 'nbg1', 'fsn1', 'afra', 'spar', 'sams', 'swaw', 'bmad', 'bsto']) assert.ok(inEurope(z), z)
+  for (const z of ['xlis', 'xhel', 'xpal', 'nbg1', 'fsn1', 'hel1', 'afra', 'apar', 'amil', 'asto', 'spar', 'sams', 'swaw', 'bmad', 'bsto'])
+    assert.ok(inEurope(z), z)
   for (const z of ['aiad', 'asin', 'asao', 'acpt', 'abom', 'atyo', 'nowhere']) assert.ok(!inEurope(z), z)
   const own = ['nbg1', 'fsn1', 'afra', 'bfra', 'spar', 'sams', 'swaw']
   for (const k of [1, 1.8]) {
