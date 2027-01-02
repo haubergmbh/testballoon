@@ -270,6 +270,9 @@ def test_zone_of_a_new_provider():
     answers["/v1/zones"] = (200, {"zones": [*rows, {"zone": "Bad!", "ready": True, "load": True}], "max_sources_zone": 3, "providers": {"newcloud": 1}})
     save(engine)
     offered = {z["zone"]: z for z in engine.zones()}
+    assert ("GET", "/v1/zones", None, TOKEN) in calls  # the license key goes along, in the header
+    bad = {"provider": "../x", "level": "<b>", "lat": "1", "lon": 1, "names": {"en": "a\nb", "<i>": "x", "de": 7}, "key": "secret"}
+    assert cloudlib._place(bad) == {}
     assert set(offered) == {"xosl", "nbg1"} and {k: offered["xosl"][k] for k in place} == place
     assert not set(place) & set(offered["nbg1"]) and engine.start_choice()["providers"] == {"newcloud": 1}
     load = {"threads": 10, "rampup": 0, "duration": 60, "zones": ["xosl"], "path": "/"}
@@ -283,6 +286,22 @@ def test_zone_of_a_new_provider():
     engine.dispatch = lambda *a: "running"
     engine.start_load("7", {**load, "zones": ["xosl", "nbg1"]}, "app.example.com")
     assert seen[0][2]["zones"] == ["nbg1", "xosl"] and seen[0][2]["places"] == {"xosl": place}
+    # The names stay while the engine is away, a zone it does not offer any more stays too, and a new name replaces the old one.
+    del engine._db
+    nbg = {"provider": "hetzner", "level": "de", "names": {"de": "Nürnberg"}}
+    stored = lambda: engine._db(loadlib.read_zone_places)  # noqa: E731
+    assert set(stored()) == {"xosl"}
+    answers["/v1/zones"] = (200, {"zones": [{"zone": "nbg1", "ready": True, "load": True, **nbg}]})
+    engine._reset()
+    engine.zones()
+    answers["/v1/zones"] = (503, {})
+    engine._reset()
+    assert engine.zones() == [] and stored()["nbg1"] == nbg and stored()["xosl"]["names"] == {"en": "Oslo"}
+    answers["/v1/zones"] = (200, {"zones": rows[:1]})
+    rows[0]["names"] = {"en": "Oslo 2"}
+    engine._reset()
+    engine.zones()
+    assert stored()["xosl"]["names"] == {"en": "Oslo 2"} and "nbg1" in stored()
 
 
 def test_sources_per_zone():

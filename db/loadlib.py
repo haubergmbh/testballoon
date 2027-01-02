@@ -10,15 +10,16 @@ import math
 import re
 from urllib.parse import urlsplit
 
-# Zones with a name and a place of our own. The engine says which ones it offers; of any other zone it names cloud and place itself.
+# Zones with a name of our own, for an older engine and earlier runs. The engine names all it offers, with cloud and place.
 HETZNER_ZONES = ("nbg1", "fsn1", "ash", "sin")  # ash and sin only in earlier runs
 SCALEWAY_ZONES = ("spar", "sams", "swaw")
 BUNNY_ZONES = ("bfra", "bmad", "bsto", "blax", "bsao", "bjnb", "btyo", "bsyd")  # our names of the Bunny locations
-AWS_ZONES = ("aiad", "asin", "asao", "acpt", "abom", "atyo", "asyd")
+AWS_ZONES = ("afra", "aiad", "asin", "asao", "acpt", "abom", "atyo", "asyd")
 CLOUDS = {"hetzner": HETZNER_ZONES, "scaleway": SCALEWAY_ZONES, "bunny": BUNNY_ZONES, "aws": AWS_ZONES}
 ZONES = HETZNER_ZONES + SCALEWAY_ZONES + BUNNY_ZONES + AWS_ZONES
 _ZONE_RE = re.compile(r"[a-z0-9]{2,12}")
 ZONES_MAX = 3  # of one load test
+ZONE_PLACES_MAX = 200
 SOURCES_MAX = 3  # per zone; how many the engine really offers it says itself
 USERS_PER_SOURCE = 500
 USERS_MIN = 3  # of one load test, all sources together
@@ -26,6 +27,7 @@ DURATION_MIN_S = 60
 BOUNDS = {"threads": (USERS_MIN, USERS_PER_SOURCE * ZONES_MAX * SOURCES_MAX), "rampup": (0, 3600), "duration": (DURATION_MIN_S, 3600)}
 LIMIT = {"users": USERS_PER_SOURCE, "minutes": 15}  # of one load test in our engine; the support raises it per account
 DEFAULTS = {"threads": 10, "rampup": 10, "duration": 60}  # without stored settings, as in settingsdefaults.js
+ZONE_PLACES_KEY = "zone_places"  # dash_kv: {zone: place} as the engine named them last
 RUNNER_PLACE_KEY = "runner_place"  # dash_kv: belongs to this installation, never exported
 # Preview on the dashboard's own runner, also in the open source edition. The runner checks the upper limits too.
 LOCAL_ZONE = "local"
@@ -372,6 +374,25 @@ def save_place(conn, domain, place):
                 "SET lat = EXCLUDED.lat, lon = EXCLUDED.lon, updated_at = now()",
                 (domain, place["lat"], place["lon"]),
             )
+    conn.commit()
+
+
+def read_zone_places(conn):
+    """{zone: {"provider", "level", "lat", "lon", "names"}} of every zone the engine ever named: earlier runs still need them."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT v FROM dash_kv WHERE k = %s", (ZONE_PLACES_KEY,))
+        row = cur.fetchone()
+    return json.loads(row[0]) if row else {}
+
+
+def save_zone_places(conn, places):
+    """Keep what the engine says now; a zone it does not name any more stays."""
+    known = read_zone_places(conn)
+    merged = {**known, **places}
+    if merged == known or len(merged) > ZONE_PLACES_MAX:
+        return
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO dash_kv (k, v) VALUES (%s, %s) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", (ZONE_PLACES_KEY, json.dumps(merged)))
     conn.commit()
 
 

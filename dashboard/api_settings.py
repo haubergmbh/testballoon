@@ -7,6 +7,7 @@ import json
 import time
 
 import configlib
+import loadlib
 import monitorlib
 import registerlib
 import weeklylib
@@ -19,6 +20,13 @@ class SettingsRequests:
             return self.app._runner_db(self.app._timezone_read)
         except Exception:  # noqa: BLE001 - the page must load without it
             return ""
+
+    def _places(self):
+        """Names and places of the load test zones, as the engine named them last."""
+        try:
+            return self.app._runner_db(loadlib.read_zone_places)
+        except Exception:  # noqa: BLE001 - the page must load without it
+            return {}
 
     def _timezone_post(self, body):
         """Choose the time zone (auth and CSRF checked by do_POST); '' = automatic."""

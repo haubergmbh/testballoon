@@ -1,7 +1,7 @@
 // Client of the API in server.py. The session cookie signs in; writes also send a header that a form on another site cannot
 // set (CSRF).
 import { errorCode } from './errors.js'
-import { learnZones } from './zones.js'
+import { learnZones, placeRows } from './zones.js'
 
 const base = import.meta.env.BASE_URL
 
@@ -202,7 +202,7 @@ export const api = {
   runSteps: (run, after) => get('api/run/steps' + qs({ run, after })),
   loadLive: (run, after) =>
     get('api/load/live' + qs({ run, after })).then((r) => {
-      learnZones(Object.entries(r.params?.places || {}).map(([zone, place]) => ({ zone, ...place })))
+      learnZones(placeRows(r.params?.places), true)
       return r
     }),
   // Starts every check of a website at once: { status, app_type, tasks: [{kind, task_uuid}], skipped: [{kind, reason}] }.

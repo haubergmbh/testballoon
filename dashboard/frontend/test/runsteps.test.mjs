@@ -24,17 +24,17 @@ test('steps in words: how far, page, role, device', () => {
 test('load test: every source says what it did', () => {
   assert.deepEqual(stepWords({ n: 1, step: 'load', source: 'nbg1-2', users: 5, seconds: 60, connect_ms: 0, image: 'v0.1.8' }, t), {
     what: 'Lasttest beginnt',
-    about: ['Nürnberg (Quelle 2)', '5 Nutzer', '60 s Dauer', 'Verbindung zur Website in 0 ms aufgebaut', 'Lasttest-Version v0.1.8'],
+    about: ['Nürnberg (Hetzner) (Quelle 2)', '5 Nutzer', '60 s Dauer', 'Verbindung zur Website in 0 ms aufgebaut', 'Lasttest-Version v0.1.8'],
     problem: false,
   })
   assert.deepEqual(stepWords({ n: 2, step: 'loadnow', source: 'nbg1', t: 10, users: 5, requests: 52, errors: 0, avg_ms: 28, p95_ms: 66 }, t), {
     what: 'Zwischenstand nach 10 s',
-    about: ['Nürnberg', '5 Nutzer', '52 Anfragen, 0 Fehler', '28 ms im Mittel, 95 % in höchstens 66 ms'],
+    about: ['Nürnberg (Hetzner)', '5 Nutzer', '52 Anfragen, 0 Fehler', '28 ms im Mittel, 95 % in höchstens 66 ms'],
     problem: false,
   })
   assert.deepEqual(stepWords({ n: 3, step: 'loadfailed', source: 'nbg1', why: 'plan' }, t), {
     what: 'Lasttest nicht möglich',
-    about: ['Nürnberg', 'JMeter-Plan wurde abgelehnt'],
+    about: ['Nürnberg (Hetzner)', 'JMeter-Plan wurde abgelehnt'],
     problem: true,
   })
   assert.equal(stepWords({ n: 4, step: 'load', source: 'nbg1' }, t).problem, true)
@@ -57,8 +57,8 @@ test('log: what the job knows stands around the steps, a waiting load test names
     lines.map((l) => [l.at, l.what]),
     [
       [160, 'Test gestoppt'],
-      [102, 'Nürnberg'],
-      [101, 'Nürnberg'],
+      [102, 'Nürnberg (Hetzner)'],
+      [101, 'Nürnberg (Hetzner)'],
       [100, 'Test angelegt'],
     ],
   )

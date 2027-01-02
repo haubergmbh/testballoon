@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addSamples, byZone, clock, looksBlocked, nextAfter, overview, series, shownPlace, targetPlace, trend } from '../src/loadlive.js'
 import { loadErrors, loadPayload, minutesNote, usersText } from '../src/loadtest.js'
-import { cloudOf, learnZones, levelOf, LEVELS, LOCAL_ZONE, pointOf, sourcesOf, ZONES, zoneColors, zoneName, zoneNames } from '../src/zones.js'
+import { cloudOf, learnZones, placeRows, levelOf, LEVELS, LOCAL_ZONE, pointOf, sourcesOf, ZONES, zoneColors, zoneName, zoneNames } from '../src/zones.js'
 import { project, unproject } from '../src/worldmap.js'
 import { CITIES } from '../src/cities.js'
 import { findCities, nearestCity, parseCities } from '../src/citysearch.js'
@@ -89,7 +89,7 @@ test('several sources of a zone are one line; a moment still missing a source wa
   assert.equal(nextAfter(rows, ids), 2)
   assert.equal(
     zoneNames((k) => k, 'nbg1 (2), ash, Dev'),
-    'zone.nbg1 (2), zone.ash, Dev',
+    'zone.nbg1 (trig.cloud.hetzner) (2), zone.ash (trig.cloud.hetzner), Dev',
   )
 })
 
@@ -194,11 +194,14 @@ test('a zone this version does not know takes name, cloud, level and place from 
   assert.equal(pointOf('xosl'), null)
   learnZones([
     { zone: 'xosl', provider: 'newcloud', level: 'world', lat: 59.9, lon: 10.7, names: { en: 'Oslo' } },
-    { zone: 'nbg1', provider: 'newcloud', names: { en: 'wrong' } },
+    { zone: 'nbg1', provider: 'hetzner', names: { en: 'Nuremberg 2' } },
   ])
-  assert.deepEqual([cloudOf('xosl'), levelOf('xosl'), zoneName((k) => k, 'xosl')], ['newcloud', 'world', 'Oslo'])
+  assert.deepEqual([cloudOf('xosl'), levelOf('xosl'), zoneName((k) => k, 'xosl')], ['newcloud', 'world', 'Oslo (newcloud)'])
   assert.ok(pointOf('xosl')[1] < pointOf('nbg1')[1])
-  assert.deepEqual([cloudOf('nbg1'), zoneName((k) => k, 'nbg1')], ['hetzner', 'zone.nbg1'])
+  assert.deepEqual([cloudOf('nbg1'), zoneName((k) => k, 'nbg1')], ['hetzner', 'Nuremberg 2 (trig.cloud.hetzner)'])
+  assert.deepEqual([levelOf('nbg1'), pointOf('nbg1').length], ['de', 2]) // what the engine does not say stays
+  learnZones(placeRows({ xosl: { provider: 'newcloud', names: { en: 'old name' } }, xrig: { provider: 'newcloud', names: { en: 'Riga' } } }), true)
+  assert.deepEqual([zoneName((k) => k, 'xosl'), zoneName((k) => k, 'xrig')], ['Oslo (newcloud)', 'Riga (newcloud)']) // an earlier run
   assert.equal(new Set(Object.values(zoneColors(['xosl', 'spar', 'nbg1']))).size, 3)
 })
 
