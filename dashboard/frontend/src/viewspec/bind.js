@@ -1,4 +1,4 @@
-// Pure binding + formatting helpers for the ViewSpec widgets and the comparison. No React/DOM —
+// Pure binding + formatting helpers for the ViewSpec widgets. No React/DOM —
 // unit-tested in test/viewspec.test.mjs. getPath reads a dotted path off a run; formatStat renders a KPI value
 // ('—' for missing = honest "not available"); the *Segments build donut inputs with the fixed palette.
 import { SEVERITY_ORDER, SEVERITY_COLOR } from './severity.js'
@@ -56,34 +56,6 @@ export function rankFindings(findings, groupBy, top) {
     .map(([label, value]) => ({ label, value }))
     .sort((a, b) => b.value - a.value)
     .slice(0, top || 8)
-}
-
-// Stable identity of a finding across runs: tool + name + normalised url +
-// reference (which already carries the cwe/wcag/template id). Client-side, from the fields the dashboard already has. Pure. A URL is normalised by dropping the scheme + any query/fragment + a trailing slash so cosmetic
-// URL changes don't look like a new finding.
-export function findingFingerprint(f) {
-  if (!f) return ''
-  const url = String(f.url || '')
-    .replace(/^https?:\/\//i, '')
-    .replace(/[?#].*$/, '')
-    .replace(/\/+$/, '')
-  return [String(f.tool || ''), String(f.name || ''), url, String(f.reference || '')].join('|')
-}
-
-// Cross-run finding diff: classify each finding vs a BASELINE run. `recurring` = present in both,
-// `fixed` = in the baseline but gone, `added` ("new") = appeared since the baseline. One representative finding
-// object per fingerprint is kept (the newer side for recurring/added, the baseline side for fixed). Pure.
-export function diffFindings(baseline, other) {
-  const baseMap = new Map()
-  for (const f of baseline || []) baseMap.set(findingFingerprint(f), f)
-  const otherMap = new Map()
-  for (const f of other || []) otherMap.set(findingFingerprint(f), f)
-  const added = []
-  const recurring = []
-  const fixed = []
-  for (const [fp, f] of otherMap) (baseMap.has(fp) ? recurring : added).push(f)
-  for (const [fp, f] of baseMap) if (!otherMap.has(fp)) fixed.push(f)
-  return { added, recurring, fixed }
 }
 
 // Findings hotspot : a top-N

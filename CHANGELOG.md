@@ -2,6 +2,14 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
+## Unreleased
+
+- Comparisons start with "At a glance": both traffic lights, what changed in one sentence, the values as bars, the response times of
+  two load tests in one chart, and every function test by name.
+- Findings in comparisons have the same names as on the result page, and the same finding on several pages is one entry.
+- Comparisons of the basic security check show what was fixed and what is new.
+- Accessibility tests also check what a page loads after its first display.
+
 ## 0.1.82
 
 - Load tests with the TestBalloon engine: choose locations by three groups, Germany, the EU outside Germany and worldwide outside the

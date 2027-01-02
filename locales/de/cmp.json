@@ -61,5 +61,18 @@
   "cmp.empty": "Noch kein Vergleich gespeichert. Klicke auf „Neuer Vergleich“ und wähle zwei bis fünf Läufe.",
   "cmp.show": "Vergleich öffnen",
   "cmp.filter": "Vergleiche filtern…",
-  "cmp.runCount": "{n} Läufe"
+  "cmp.runCount": "{n} Läufe",
+  "cmp.pages": "auf {n} Seiten",
+  "cmp.pagesWere": "auf {n} statt {old} Seiten",
+  "cmp.o.title": "Auf einen Blick",
+  "cmp.o.up": "Verbessert von „{a}“ auf „{b}“:",
+  "cmp.o.down": "Verschlechtert von „{a}“ auf „{b}“:",
+  "cmp.o.same": "Weiterhin „{b}“:",
+  "cmp.o.sumFindings": "Befunde: {f} behoben, {n} neu.",
+  "cmp.o.sumTests": "Tests: {f} behoben, {n} neu kaputt.",
+  "cmp.o.curves": "Antwortzeit im Verlauf (ms)",
+  "cmp.o.test": "Test",
+  "cmp.o.change": "Änderung",
+  "cmp.o.fixed": "behoben",
+  "cmp.o.broken": "neu kaputt"
 }

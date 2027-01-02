@@ -6,7 +6,7 @@ import { fmtDateTime, fmtDur, fmtParts } from '../time.js'
 import { aiErrText } from '../runerror.js'
 import { testLabel } from '../runtests.js'
 import { stoppedText } from '../checks.js'
-import { diffFindings } from '../viewspec/bind.js'
+import { diffCauses } from '../viewspec/compareoverview.js'
 import { FINDING_SUITES, VISUAL_SUITES } from '../viewspec/capabilities.js'
 import { SEVERITY_ORDER } from '../viewspec/severity.js'
 import { VERDICT_BADGE, compareScore, isPartial, metricRows, newestOther, orderRuns, paramsDiffer } from '../viewspec/compare.js'
@@ -14,6 +14,7 @@ import { registry } from '../plugins.js'
 import AiProgress, { aiRunning } from './AiProgress.jsx'
 import { AiEvalEntry } from './AiEval.jsx'
 import { PluginSlot } from './PluginView.jsx'
+import CompareOverview from './CompareOverview.jsx'
 import ScreenshotCompare from './ScreenshotCompare.jsx'
 import { optionalText } from '../texts.js'
 
@@ -94,27 +95,28 @@ function Metrics({ rows, runs }) {
 function FindingList({ label, items, tone }) {
   const { t } = useLang()
   const [all, setAll] = useState(false)
-  const rank = (f) => {
-    const i = SEVERITY_ORDER.indexOf(f.severity)
-    return i < 0 ? 9 : i
-  }
-  const sorted = [...items].sort((a, b) => rank(a) - rank(b))
   return (
     <div className="col-md-4">
       <div className="fw-semibold mb-1">
         {label} <span className={'badge ' + tone}>{items.length}</span>
       </div>
       <ul className="list-unstyled small mb-0">
-        {sorted.map((f, i) => (
-          <li key={i} className={'mb-1' + (all || i < 12 ? '' : ' d-none d-print-block')} style={{ overflowWrap: 'anywhere' }}>
-            {f.name} <span className="sqa-muted">· {SEVERITY_ORDER.includes(f.severity) ? t('sev.' + f.severity) : f.severity}</span>
+        {items.map((f, i) => (
+          <li key={f.title} className={'mb-1' + (all || i < 12 ? '' : ' d-none d-print-block')} style={{ overflowWrap: 'anywhere' }}>
+            {f.title}{' '}
+            <span className="sqa-muted">
+              · {SEVERITY_ORDER.includes(f.severity) ? t('sev.' + f.severity) : f.severity}
+              {f.before > 0 && f.before !== f.pages
+                ? ' · ' + t('cmp.pagesWere', { n: f.pages, old: f.before })
+                : f.pages > 1 && ' · ' + t('cmp.pages', { n: f.pages })}
+            </span>
           </li>
         ))}
         {!items.length && <li className="sqa-muted">{t('cmp.none')}</li>}
       </ul>
-      {!all && sorted.length > 12 && (
+      {!all && items.length > 12 && (
         <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setAll(true)}>
-          {t('cmp.showAll', { n: sorted.length })}
+          {t('cmp.showAll', { n: items.length })}
         </button>
       )}
     </div>
@@ -129,7 +131,7 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
   const [missing, setMissing] = useState(0)
   const [saved, setSaved] = useState(null) // {uuid, name, runs: [uuid], evals} as stored
   const [name, setName] = useState('')
-  const [diff, setDiff] = useState(null) // findings, newest run against the baseline
+  const [pair, setPair] = useState(null) // findings of the baseline and of the newest other run
   const [diffFailed, setDiffFailed] = useState(false)
   const [evalId, setEvalId] = useState(null)
   const [busy, setBusy] = useState('') // '' | save | ai
@@ -192,15 +194,16 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
   const baseId = base ? base.run_uuid : ''
   const lastId = last ? last.run_uuid : ''
   const partial = Boolean(base && (isPartial(base) || isPartial(last))) // a missing finding may be on a page not checked
-  const hasFindings = Boolean(base && !partial && FINDING_SUITES.has(base.suite) && FINDING_SUITES.has(last.suite))
+  const judged = Boolean(base && !partial)
+  const hasFindings = Boolean(judged && FINDING_SUITES.has(base.suite) && FINDING_SUITES.has(last.suite))
   useEffect(() => {
-    setDiff(null)
+    setPair(null)
     setDiffFailed(false)
-    if (!hasFindings) return undefined
+    if (!judged) return undefined
     let current = true
     Promise.all([api.findings(baseId, includeHidden), api.findings(lastId, includeHidden)])
       .then(([a, b]) => {
-        if (current) Array.isArray(a) && Array.isArray(b) ? setDiff(diffFindings(a, b)) : setDiffFailed(true)
+        if (current) Array.isArray(a) && Array.isArray(b) ? setPair([a, b]) : setDiffFailed(true)
       })
       .catch(() => {
         if (current) setDiffFailed(true)
@@ -208,7 +211,8 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
     return () => {
       current = false
     }
-  }, [baseId, lastId, hasFindings, includeHidden])
+  }, [baseId, lastId, judged, includeHidden])
+  const diff = useMemo(() => (pair && hasFindings ? diffCauses(section, pair[0], pair[1], t) : null), [pair, hasFindings, section, t])
 
   const rows = useMemo(() => (enough ? metricRows(section, runs) : []), [enough, section, runs])
   const score = useMemo(() => (enough ? compareScore(section, runs) : null), [enough, section, runs])
@@ -327,12 +331,12 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
   const canAsk = registry.slots['compare-ai'].length > 0 && !readOnly && enough && !missing
 
   return (
-    <div className="sqa-compare" aria-busy={hasFindings && !diff && !diffFailed}>
+    <div className="sqa-compare" aria-busy={judged && !pair && !diffFailed}>
       <div className="d-flex flex-wrap gap-2 mb-3">
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onBack}>
           <i className="bi bi-arrow-left" aria-hidden="true"></i> {backLabel}
         </button>
-        {enough && <PluginSlot name="compare-bar" section={section} title={name.trim()} runs={runs} loading={hasFindings && !diff && !diffFailed} />}
+        {enough && <PluginSlot name="compare-bar" section={section} title={name.trim()} runs={runs} loading={judged && !pair && !diffFailed} />}
       </div>
       <div className="sqa-card mb-3">
         <div className="sqa-card-header sqa-compare-head">
@@ -427,6 +431,7 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
           )}
         </div>
       </div>
+      {pair && <CompareOverview section={section} runs={[base, last]} findings={pair} letters={['A', labels[lastId]]} diff={diff} />}
       {(evals.length > 0 || canAsk) && (
         <Card
           title={
@@ -455,7 +460,7 @@ export default function CompareView({ section, source, includeHidden, readOnly, 
         </Card>
       )}
       {rows.length > 0 && <Metrics rows={rows} runs={runs} />}
-      {diffFailed && (
+      {diffFailed && hasFindings && (
         <div className="alert alert-warning" role="alert">
           {t('cmp.findingsFailed')}
         </div>
