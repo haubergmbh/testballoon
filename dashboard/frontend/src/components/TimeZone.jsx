@@ -28,7 +28,7 @@ export default function TimeZone({ readOnly = false }) {
   }
 
   return (
-    <SettingsCard title={t('tz.title')} words="timezone">
+    <SettingsCard title={t('tz.title')} words="timezone" hint={t('set.hint.timezone')} status={chosenTz() || automaticTz()}>
       <form onSubmit={save}>
         <FieldLabel htmlFor="tz-zone" help={t('help.timezone')}>
           {t('tz.label')}

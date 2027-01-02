@@ -19,6 +19,7 @@ export default function SettingsSearch({ children }) {
         card.hidden = !matches(query, `${head ? head.textContent : ''} ${card.dataset.search || ''}`)
         if (!card.hidden) found += 1
       }
+      for (const group of box.current.querySelectorAll('.sqa-setgroup')) group.hidden = ![...group.querySelectorAll('.sqa-card')].some((card) => !card.hidden)
       setNone(found === 0)
     }
     filter()
@@ -29,8 +30,8 @@ export default function SettingsSearch({ children }) {
 
   return (
     <>
-      <div style={{ maxWidth: 720 }}>
-        <h2 className="h6 sqa-muted text-uppercase small mb-2">{t('rs.section')}</h2>
+      <div className="sqa-settings">
+        <h2 className="h4 mb-3">{t('rs.section')}</h2>
         <input
           type="search"
           className="form-control mb-3"
@@ -42,7 +43,9 @@ export default function SettingsSearch({ children }) {
         />
         <div role="status">{none && <p className="sqa-muted">{t('rs.searchNone')}</p>}</div>
       </div>
-      <div ref={box}>{children}</div>
+      <div ref={box} className="sqa-settings">
+        {children}
+      </div>
     </>
   )
 }

@@ -50,8 +50,9 @@ export default function EngineCard({ readOnly = false, open = false }) {
     <SettingsCard
       title={t('engine.title')}
       words="engine"
+      hint={t('set.hint.engine')}
       defaultOpen={open}
-      status={data && (connected || data.unreadable) && <ConnectionLight works={works} failed />}
+      status={data && (connected || data.unreadable ? <ConnectionLight works={works} failed /> : 'none')}
     >
       <p className="small">{t('engine.intro')}</p>
       {data && !connected && !readOnly && (

@@ -43,6 +43,7 @@ export const SLOTS = [
   'overview-stats',
   'overlay',
 ]
+const SETTING_GROUPS = ['website', 'notices', 'reports', 'access']
 const LOAD_TIMEOUT_MS = 8000
 
 export function createRegistry() {
@@ -81,9 +82,10 @@ export function pluginApi(entry, host) {
       if (!label || !label.en || !component) throw new Error('a dialog needs label.en and component')
       own.dialogs.push({ key: `${entry.name}-${own.dialogs.length}`, label, icon: icon || 'bi-puzzle', component, plugin: entry.name })
     },
-    slot(name, component) {
+    // group: where a card of the slot settings stands: website, notices, reports or access (the last one without a group).
+    slot(name, component, { group = '' } = {}) {
       if (!SLOTS.includes(name) || !component) throw new Error(`unknown slot ${name}`)
-      own.slots.push({ name, component, plugin: entry.name })
+      own.slots.push({ name, component, plugin: entry.name, ...(SETTING_GROUPS.includes(group) ? { group } : {}) })
     },
     // Browser side of api.control, where the domains and accounts of the dashboard are kept elsewhere: the domains page, the target domain
     // ('' = none), its proof { has_domain, verified } and, if load tests cost minutes there, credit { balance, topup }.

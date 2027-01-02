@@ -1,4 +1,4 @@
-"""Plugin loader for the dashboard and ingest services (contracts v1 to v28).
+"""Plugin loader for the dashboard and ingest services (contracts v1 to v29).
 
 OS = the core alone; Enterprise = the same core plus plugin packages in DASH_PLUGINS_DIR (default /app/plugins).
 Each plugin is a Python package with
@@ -117,6 +117,10 @@ Contract v28 ("api": 28, pages only): websites without a proof look the same eve
 ui.SiteOption is an entry of a <select>, ui.UnprovenMark the mark beside a name and ui.ProofNote the reason with the way to the domains.
 A page gets target.unproven, the domains without a proof.
 
+Contract v29 ("api": 29, pages only): the general settings are one page with four groups. ui.slot("settings", Card, { group }) puts a card
+into website, notices, reports or access; without a group it stands in access. A card names itself with sqa-card-title, sqa-card-hint (what
+it is for) and sqa-card-state (what applies now).
+
 Older plugins keep working. Any problem (import error, wrong api version, duplicate CLI/route, clash
 with a core name) raises PluginError: the service must not start rather than silently fall back to OS.
 The core never imports a plugin by name. Stdlib only, shared by dashboard + ingest.
@@ -130,7 +134,7 @@ import sys
 
 import langpack
 
-API_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28)
+API_VERSIONS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29)
 ALWAYS_FREE = frozenset({"export"})  # the data stays exportable without a license
 INGEST_PATHS = ("/health", "/ingest", "/screenshot", "/trace", "/live")
 AI_AREAS = ("qa", "performance", "security", "accessibility", "lighthouse")

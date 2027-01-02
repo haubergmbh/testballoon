@@ -991,6 +991,65 @@ html {
   padding: 0.8rem 1.1rem 1rem;
 }
 
+/* General settings: groups of rows that open. */
+.sqa-settings {
+  max-width: 860px;
+  margin-bottom: 1.5rem;
+}
+.sqa-setgroup {
+  margin-bottom: 1.5rem;
+}
+.sqa-setlist {
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.sqa-setlist > div:not(.sqa-card) {
+  max-width: none !important;
+}
+.sqa-setlist > .sqa-card,
+.sqa-setlist > div > .sqa-card {
+  max-width: none !important;
+  margin: -1px 0 0 !important;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+.sqa-setlist .sqa-card-toggle > .sqa-card-header {
+  flex-wrap: nowrap;
+  gap: 1rem;
+}
+.sqa-card-name {
+  flex: 1;
+  min-width: 0;
+}
+.sqa-card-hint {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--tb-muted);
+  font-size: 0.875rem;
+}
+.sqa-card-state {
+  color: var(--tb-muted);
+  font-size: 0.875rem;
+  text-align: right;
+}
+.sqa-setlist .form-select {
+  max-width: 26rem;
+}
+@media (max-width: 575.98px) {
+  /* What applies stands below the name, so the name keeps its width. */
+  .sqa-setlist .sqa-card-toggle > .sqa-card-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 0.75rem;
+  }
+  .sqa-setlist .sqa-card-state {
+    grid-row: 2;
+    text-align: left;
+  }
+}
+
 /* ---- Tables: one look everywhere, hairlines instead of boxes ----------------- */
 .sqa-table-head {
   display: flex;

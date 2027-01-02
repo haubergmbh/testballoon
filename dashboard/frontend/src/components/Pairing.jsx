@@ -144,8 +144,9 @@ export default function Pairing({ open = false, readOnly = false }) {
       id="pairing"
       title={t('pair.title')}
       words="pairing"
+      hint={t('set.hint.pairing')}
       defaultOpen={open}
-      status={state && <Light state={state} label={t(STATE_TEXT[state])} />}
+      status={state ? <Light state={state} label={t(STATE_TEXT[state])} /> : data && 'none'}
     >
       <p className="sqa-muted">
         {t('pair.intro')} <PluginSlot name="pairing" />

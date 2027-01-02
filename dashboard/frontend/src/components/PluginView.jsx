@@ -49,8 +49,10 @@ export function PluginDialog({ name, onClose }) {
   )
 }
 
-export function PluginSlot({ name, ...props }) {
-  return registry.slots[name].map(({ plugin, component: Slot }, i) => (
+// only: just what stands in this group of the settings.
+export function PluginSlot({ name, only, ...props }) {
+  const list = only ? registry.slots[name].filter((s) => (s.group || 'access') === only) : registry.slots[name]
+  return list.map(({ plugin, component: Slot }, i) => (
     <Boundary key={plugin + i}>
       <Slot {...props} />
     </Boundary>
