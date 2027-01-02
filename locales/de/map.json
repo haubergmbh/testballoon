@@ -1,0 +1,8 @@
+{
+  "map.zoom": "Zoom",
+  "map.in": "Vergrößern",
+  "map.out": "Verkleinern",
+  "map.all": "Ganze Karte zeigen",
+  "map.keys": "Karte. Pfeiltasten verschieben sie, Plus und Minus zoomen.",
+  "map.rps": "{n} Anfragen/s"
+}

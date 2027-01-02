@@ -1,13 +1,13 @@
 // Where the zones and their names stand on the map of the start dialog. No React, unit-tested in test/zonemap.test.mjs.
 import { EUROPE } from './europemap.js'
+import { onView } from './mapview.js'
 import { WORLD } from './worldmap.js'
 import { pointOf } from './zones.js'
 
 // Is the zone on the map of Europe?
 export function inEurope(zone) {
-  const [x, y] = pointOf(zone, EUROPE) || []
-  const [left, top, width, height] = EUROPE.view
-  return x > left && x < left + width && y > top && y < top + height
+  const at = pointOf(zone, EUROPE)
+  return !!at && onView(EUROPE.view, at)
 }
 
 const NEAR = 29 // map units between two zones, so that each can be clicked

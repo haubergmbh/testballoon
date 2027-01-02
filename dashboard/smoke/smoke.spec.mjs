@@ -1350,7 +1350,7 @@ test('load test: values are chosen at the start and shown with the results', asy
   await zone(/Nuremberg/).uncheck()
   await expect(next).toBeDisabled()
   await dialog.getByRole('button', { name: 'World', exact: true }).click()
-  await dialog.locator('.sqa-zonemap-zone', { hasText: 'USA' }).click() // the map chooses as well
+  await dialog.locator('.sqa-zonemap-zone[data-zone="ash"]').click() // the map chooses as well
   await expect(zone('Ashburn, USA (Hetzner)')).toBeChecked()
   await expect(chosen).toContainText('Ashburn, USA (Hetzner) starts after 3 to 10 minutes')
   await expect(dialog.getByText('Result expected after 13 to 20 min.')).toBeVisible()
@@ -1591,7 +1591,7 @@ test('own runner: a small load test with fixed limits, live curves, a map once t
   await live.getByRole('button', { name: 'Berlin (DE)' }).click()
   await live.getByRole('searchbox', { name: /Where is your website/ }).fill('singap')
   await live.getByRole('button', { name: /^Singapore/ }).click()
-  await expect(live.getByRole('img', { name: 'World map with your runner and your website. Your runner: Berlin. 8 users' })).toBeVisible()
+  await expect(live.getByRole('img', { name: 'Map with your runner and your website. Your runner: Berlin. 8 users' })).toBeVisible()
   await expect(live.getByText('Your site, location set by you: Singapore')).toBeVisible()
   await expect(live.locator('.sqa-map-arc')).toHaveCount(1)
   expect(places.map((p) => [p.run, p.of])).toEqual([
@@ -3036,6 +3036,29 @@ test('load test: sources per zone, small tests without minutes, blocked address'
   const live = page.getByRole('region', { name: 'Live view' })
   await expect(live.getByRole('row', { name: /Nuremberg \(Hetzner\) \(2 sources\) 20 120 20/ })).toBeVisible()
   await expect(live.getByRole('alert')).toContainText('probably blocks the address')
+  // The site is not in Europe, so the whole world is shown. Zooming works with buttons and keys, the plain wheel still scrolls the page.
+  const map = live.locator('.sqa-map')
+  const section = () => map.getAttribute('viewBox')
+  const all = await section()
+  await map.locator('[data-name^="Nuremberg"]').hover()
+  await expect(live.locator('.sqa-map-tip')).toContainText('Nuremberg (Hetzner)')
+  await live.getByRole('button', { name: 'Zoom in' }).click()
+  expect(await section()).not.toBe(all)
+  await live.getByRole('button', { name: 'Show the whole map' }).click()
+  expect(await section()).toBe(all)
+  await live.getByRole('group', { name: /^Map\. Arrow keys/ }).focus()
+  await page.keyboard.press('+')
+  const near = await section()
+  expect(near).not.toBe(all)
+  await page.keyboard.press('ArrowLeft')
+  expect(await section()).not.toBe(near)
+  await map.hover()
+  const at = await section()
+  await page.mouse.wheel(0, 40)
+  expect(await section()).toBe(at)
+  await live.getByRole('button', { name: 'Europe', exact: true }).click()
+  await expect(live.getByRole('img', { name: /^Map of Europe with the zones/ })).toBeVisible()
+  await live.getByRole('button', { name: 'World', exact: true }).click()
   await expect(live.locator('.sqa-map-arc')).toHaveCount(2)
   await expect(live.getByText('Each line stands for one source, at most 5 per location.')).toBeVisible()
 
@@ -3127,7 +3150,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await more('Frankfurt')
   await expect(dialog.getByRole('img', { name: 'Map of Europe, chosen locations: Nuremberg (Hetzner) × 3, Frankfurt (bunny.net) × 3' })).toBeVisible()
   await dialog.getByRole('button', { name: 'World', exact: true }).click()
-  await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click() // on the map
+  await dialog.locator('.sqa-zonemap-zone[data-name^="Tokyo"]').click() // on the map
   await more('Tokyo')
   const chosen = dialog.getByRole('list', { name: 'Chosen locations' })
   await expect(chosen.getByRole('listitem')).toHaveCount(3)
@@ -3148,7 +3171,7 @@ test('load test: Hetzner and Bunny mixed', async ({ page }) => {
   await dialog.getByRole('button', { name: 'World', exact: true }).click()
   await chosen.getByRole('button', { name: 'Remove Tokyo' }).click()
   await expect(chosen.getByRole('listitem')).toHaveCount(2)
-  await dialog.locator('.sqa-zonemap-zone').filter({ hasText: 'Tokyo' }).click()
+  await dialog.locator('.sqa-zonemap-zone[data-name^="Tokyo"]').click()
   await expect(dialog.getByRole('group', { name: 'Sources in Tokyo' })).toContainText('1 source') // starts over with one
   await more('Tokyo')
   await expect(dialog.getByRole('checkbox', { name: /Sydney/ })).toBeDisabled() // three locations are the most
