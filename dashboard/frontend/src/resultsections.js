@@ -83,7 +83,8 @@ function seoView(run, findings, { t, number }) {
       weakest.state !== 'ok' &&
       (weakest.error
         ? t('res.worstError', { page: pagePath(weakest.url) })
-        : weakest.part && t('res.worstPage', { page: pagePath(weakest.url), part: partLabel(weakest.part), n: weakest.scores[weakest.part] })),
+        : weakest.scores[weakest.part] < SCORE_LIMIT.good &&
+          t('res.worstPage', { page: pagePath(weakest.url), part: partLabel(weakest.part), n: weakest.scores[weakest.part] })),
     startOnly: several,
     // The tile on the overview shows what decided the light, also when that is another page.
     lead:

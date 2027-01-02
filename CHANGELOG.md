@@ -2,6 +2,11 @@
 
 What users notice, the newest version first. Versions before 0.1.80 were not public.
 
+## Unreleased
+
+- SEO & speed: the headline names the weakest page only when a score is weak. In PDF reports of Enterprise the first page says that its scores are
+  those of the start page.
+
 ## 0.1.82
 
 - Our service for large load tests is now called TestBalloon Turbine, with its own symbol. Before, it was named "Load tests from our zones" or
