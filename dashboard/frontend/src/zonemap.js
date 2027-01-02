@@ -11,7 +11,14 @@ export function inEurope(zone) {
 }
 
 const NEAR = 29 // map units between two zones, so that each can be clicked
+const CLOSE = 14 // in Europe on the world map: marks may overlap a little, otherwise they end up in another country
 const ROUNDS = 80
+
+// On the world map the zones of Europe are too close together to be clicked: those not chosen are only small dots there.
+export function onMap(zones, chosen, europe) {
+  const small = europe ? [] : zones.filter((z) => inEurope(z) && !chosen.includes(z))
+  return { small, marks: zones.filter((z) => (europe ? inEurope(z) : !small.includes(z))) }
+}
 
 // { zone: [x, y] }: zones that lie too close together are pushed apart, two in the same city too. k: how much larger the marks are.
 export function spread(zones, k = 1, map = WORLD) {
@@ -21,9 +28,10 @@ export function spread(zones, k = 1, map = WORLD) {
       at.slice(i + 1).forEach((b) => {
         const way = [b.p[0] - a.p[0], b.p[1] - a.p[1]]
         const far = Math.hypot(...way)
-        if (far >= NEAR * k) return
+        const near = k * (map === WORLD && inEurope(a.zone) && inEurope(b.zone) ? CLOSE : NEAR)
+        if (far >= near) return
         const [dx, dy] = far < 0.1 ? [0.6, 0.8] : way.map((v) => v / far)
-        const push = (NEAR * k - far) / 2
+        const push = (near - far) / 2
         a.p = [a.p[0] - dx * push, a.p[1] - dy * push]
         b.p = [b.p[0] + dx * push, b.p[1] + dy * push]
       }),
